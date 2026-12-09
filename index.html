@@ -1330,23 +1330,30 @@ function zExplode(z){if(z.boomed)return;z.boomed=true;zSound('boomer','boom',z.p
 /* ================= 합주실 경비 + 바리케이드 ================= */
 const GUARDS=[],BARRS=[];
 function initGuards(){N=O;const sc=STUDIO.c||STUDIO.entry,ci=gx(sc.x),cj=gz(sc.y===undefined?sc.z:sc.z),SR=new THREE.Vector3(1,0,-1).normalize();
-  // 합주실 중심에서 사방으로 길이 열린 정도를 재서, 서로 80도 이상 떨어진 가장 넓은 3방향을 고름
-  const rays=[];for(let k=0;k<36;k++){const a=k/36*Math.PI*2,dx=Math.cos(a),dy=Math.sin(a);let d=2,inB=true,edge=0;
-    for(;d<60;d+=.5){const c=idx(Math.floor(ci+dx*d),Math.floor(cj+dy*d));if(c<0)break;const st=lotOf[c]===STUDIO_LOT;if(inB){if(!st){inB=false;edge=d;}continue;}if(!O.walk[c])break;}rays.push({a,dx,dy,len:d-edge,edge});}
-  const pick=[];[...rays].sort((p,q)=>q.len-p.len).forEach(r=>{if(pick.length<3&&pick.every(p=>{let d=Math.abs(p.a-r.a);d=Math.min(d,Math.PI*2-d);return d>Math.PI*.44;}))pick.push(r);});
+  // 좀비가 실제로 오는 길 찾기: 사방 먼 곳에서 합주실 길찾기 지도를 따라 내려와, 합주실 10칸 앞을 지나는 곳을 모음
+  const cellXY=c=>[c%O.GW,(c/O.GW)|0],down=c=>{const [i,j]=cellXY(c);let b=c,bd=fd(FS,c);for(const [a,b2] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const n=idx(i+a,j+b2);const v=fd(FS,n);if(v<bd){bd=v;b=n;}}return b;};
+  const walkTo=(c,D)=>{let k=0;while(fd(FS,c)>D&&k++<400){const n=down(c);if(n===c)break;c=n;}return c;};
+  const bins=Array.from({length:36},()=>({n:0,sx:0,sz:0}));
+  for(let k=0;k<180;k++){const a=k/180*Math.PI*2;for(const R0 of [45,70,95]){const c0=nearestWalk(Math.floor(ci+Math.cos(a)*R0),Math.floor(cj+Math.sin(a)*R0),8);if(c0<0||fd(FS,c0)>=65535)continue;
+    const c=walkTo(c0,10),[i,j]=cellXY(c);const an=Math.atan2(j+.5-cj,i+.5-ci);const bI=((Math.floor((an+Math.PI)/(Math.PI*2)*36))%36+36)%36;bins[bI].n++;bins[bI].sx+=i+.5;bins[bI].sz+=j+.5;}}
+  const score=bins.map((b,k)=>({k,n:b.n+.6*(bins[(k+1)%36].n+bins[(k+35)%36].n)}));score.sort((p,q)=>q.n-p.n);
+  const pickB=[];for(const sc0 of score){if(pickB.length>=3)break;if(pickB.every(p=>{const d=Math.abs(p-sc0.k);return Math.min(d,36-d)>=4;}))pickB.push(sc0.k);}
+  for(const sc0 of score){if(pickB.length>=3)break;if(!pickB.includes(sc0.k))pickB.push(sc0.k);}
+  const routes=pickB.map(k=>{let n=0,sx=0,sz=0;for(const d of [-1,0,1]){const b=bins[(k+d+36)%36];n+=b.n;sx+=b.sx;sz+=b.sz;}const i=n?sx/n:ci+Math.cos(k/36*6.28-Math.PI)*20,j=n?sz/n:cj+Math.sin(k/36*6.28-Math.PI)*20;
+    const cB=nearestWalk(Math.floor(i),Math.floor(j),6),cG=walkTo(cB,4);const P=c=>new THREE.Vector3(wx(cellXY(c)[0]+.5),0,wz(cellXY(c)[1]+.5));const bp=P(cB),gp=P(cG);
+    const ed=bp.clone().sub(gp);ed.y=0;if(ed.lengthSq()<.01)ed.set(Math.cos(k/36*6.28),0,Math.sin(k/36*6.28));ed.normalize();return {bp,gp,ed,a:Math.atan2(ed.z,ed.x)};});
   // 화면 왼쪽→오른쪽 순서로 JAE, Herb, Bene
-  const scr=r=>{const wxv=r.dx,wzv=r.dy;return wxv*SR.x+wzv*SR.z;};pick.sort((p,q)=>scr(p)-scr(q));
-  const spot=(r,f)=>{const i=ci+r.dx*(r.edge+f),j=cj+r.dy*(r.edge+f);const c=nearestWalk(Math.floor(i),Math.floor(j),6);return new THREE.Vector3(wx(c%O.GW+.5),0,wz(((c/O.GW)|0)+.5));};
-  const defs=[{n:'JAE',c:'guitar',shirt:'#2a2a30',pants:'#1c2433',hair:'#141010',skin:'#d0a888',range:8,cd:.85,pow:1},
-    {n:'Herb',c:'vocal',shirt:'#6a2a24',pants:'#24242a',hair:'#2a1a10',skin:'#c99a78',range:11,cd:1.1,pow:.9},
-    {n:'Bene',c:'bass',shirt:'#24384a',pants:'#2a2a2a',hair:'#0c0a0a',skin:'#c6a083',range:7,cd:1.3,pow:1.5}];
+  routes.sort((p,q)=>(p.ed.x*SR.x+p.ed.z*SR.z)-(q.ed.x*SR.x+q.ed.z*SR.z));
+  const defs=[{n:'JAE',c:'guitar',shirt:'#2a2a30',pants:'#1c2433',hair:'#141010',skin:'#d0a888',range:14,cd:.5,pow:1.1},
+    {n:'Herb',c:'vocal',shirt:'#6a2a24',pants:'#24242a',hair:'#2a1a10',skin:'#c99a78',range:16,cd:.75,pow:.9},
+    {n:'Bene',c:'bass',shirt:'#24384a',pants:'#2a2a2a',hair:'#0c0a0a',skin:'#c6a083',range:12,cd:.85,pow:1.5}];
   const wood=STD('#6a5238'),bag=STD('#7a6a4a'),metal=STD('#4a4e54');BARRS.length=0;
-  defs.forEach((d,k)=>{const r=pick[k]||rays[k*12];const len=Math.min(r.len,14),gf=Math.max(3,len*.35),bf=Math.max(5,len*.6);
-    const h=human({shirt:STD(d.shirt),sleeve:STD(d.shirt),skin:STD(d.skin),pants:STD(d.pants)});addHair(h,STD(d.hair));h.body.add(makeInst(d.c,[3,2,4][k]));const p=spot(r,gf);
-    const ed=new THREE.Vector3(r.dx,0,r.dy).normalize(),side=new THREE.Vector3(-ed.z,0,ed.x);dressUp(h,[{hat:2,top:2,pants:2,shoes:2},{hat:null,top:1,pants:1,shoes:1},{hat:4,top:4,pants:4,shoes:4}][k]);h.g.position.copy(p);h.g.rotation.y=Math.atan2(ed.x,ed.z);joints(h);OUT.add(h.g);
+  defs.forEach((d,k)=>{const r=routes[k];
+    const h=human({shirt:STD(d.shirt),sleeve:STD(d.shirt),skin:STD(d.skin),pants:STD(d.pants)});addHair(h,STD(d.hair));h.body.add(makeInst(d.c,[3,2,4][k]));const p=r.gp.clone();
+    const ed=r.ed.clone(),side=new THREE.Vector3(-ed.z,0,ed.x);dressUp(h,[{hat:2,top:2,pants:2,shoes:2},{hat:null,top:1,pants:1,shoes:1},{hat:4,top:4,pants:4,shoes:4}][k]);h.g.position.copy(p);h.g.rotation.y=Math.atan2(ed.x,ed.z);joints(h);OUT.add(h.g);
     GUARDS.push(Object.assign({},d,{i:k,m:h,pos:p,home:p.clone(),face:h.g.rotation.y,swing:0,cdT:k*.3,shoutT:3,t:Math.random()*6}));
     // 이 방향 바리케이드: 경비 앞을 가로지르는 곡선
-    const bc=spot(r,bf);BARRS.push({cx:bc.x,cz:bc.z,ed,side});
+    const bc=r.bp.clone();BARRS.push({cx:bc.x,cz:bc.z,ed,side});
     for(let q=-5;q<=5;q++){const t=q/5,x=bc.x+side.x*q*1.05-ed.x*Math.abs(t)*1.4,z=bc.z+side.z*q*1.05-ed.z*Math.abs(t)*1.4;const n0=cellAt(x,z);if(n0<0||!O.walk[n0])continue;const ang=Math.atan2(side.x,side.z)+t*.35;
       if(q%3===0){const g=new THREE.Group();for(const sgn of [-1,1]){const b1=shadowy(new THREE.Mesh(new THREE.BoxGeometry(.12,1.3,.12),metal));b1.position.set(sgn*.45,.55,0);b1.rotation.z=sgn*.7;g.add(b1);const b2=shadowy(new THREE.Mesh(new THREE.BoxGeometry(.12,1.3,.12),metal));b2.position.set(sgn*.45,.55,0);b2.rotation.x=sgn*.7;g.add(b2);}g.position.set(x,0,z);g.rotation.y=ang;OUT.add(g);}
       else{for(let rr2=0;rr2<2;rr2++){const b=shadowy(new THREE.Mesh(new THREE.BoxGeometry(1,.34,.5),bag));b.position.set(x,.17+rr2*.32,z);b.rotation.y=ang+(rr2?.15:0);OUT.add(b);}
@@ -1354,16 +1361,27 @@ function initGuards(){N=O;const sc=STUDIO.c||STUDIO.entry,ci=gx(sc.x),cj=gz(sc.y
 function nearBarr(p){for(const B of BARRS){const dx=p.x-B.cx,dz=p.z-B.cz,along=dx*B.side.x+dz*B.side.z,depth=dx*B.ed.x+dz*B.ed.z;if(Math.abs(along)<6&&Math.abs(depth+Math.abs(along)*.25)<1.1)return true;}return false;}
 // 방장(또는 혼자)만 계산: 합주실 반경 안의 좀비를 공격
 function simGuards(dt){const e=STUDIO.entry,n=G.night,D=DIFF[MP.diff]||DIFF[0];
-  for(const g of GUARDS){g.cdT-=dt;g.shoutT-=dt;if(g.cdT>0)continue;let best=null,bd=g.range;
-    for(const z of zombies){if(z.dead)continue;if(Math.hypot(z.pos.x-(STUDIO.c||e).x,z.pos.z-(STUDIO.c||e).z)>26)continue;const d=Math.hypot(z.pos.x-g.pos.x,z.pos.z-g.pos.z);if(d<bd){bd=d;best=z;}}
-    if(!best)continue;g.cdT=g.cd;const dmg=Math.round((34+n*9)*g.pow*Math.sqrt(D.hp));gAttack(g,best,dmg);if(MP.role==='host')bcast({t:'gatk',g:g.i,x:+best.pos.x.toFixed(1),z:+best.pos.z.toFixed(1)});}}
+  for(const g of GUARDS){if(!g.F){g.F=makeField(O);g.FH=makeField(O);bfs(g.FH,[cellAt(g.home.x,g.home.z)],400);}
+    let inR=false;for(const z of zombies){if(!z.dead&&z.by>-.2&&Math.hypot(z.pos.x-g.pos.x,z.pos.z-g.pos.z)<g.range){inR=true;break;}}
+    let goal=null;if(!inR){let th=null,td=1e9;for(const z of zombies){if(z.dead)continue;const dh=Math.hypot(z.pos.x-g.home.x,z.pos.z-g.home.z);if(dh>40)continue;if(fd(FS,cellAt(z.pos.x,z.pos.z))>3)continue;const d=Math.hypot(z.pos.x-g.pos.x,z.pos.z-g.pos.z);if(d<td){td=d;th=z;}}
+      if(th){g.rT=(g.rT||0)-dt;if(g.rT<=0||g.tz!==th){g.rT=.5;g.tz=th;bfs(g.F,[cellAt(th.pos.x,th.pos.z)],120);}goal=g.F;}
+      else if(Math.hypot(g.pos.x-g.home.x,g.pos.z-g.home.z)>1)goal=g.FH;}
+    g.mv=false;if(goal){const t=stepDir(goal,g.pos.x,g.pos.z);if(t){const dx=t[0]-g.pos.x,dz=t[1]-g.pos.z,l=Math.hypot(dx,dz)||1,sp=6.5*dt;moveEnt(g.pos,dx/l*sp,dz/l*sp,.3);g.face=Math.atan2(dx,dz);g.mv=true;}}
+    g.m.g.position.set(g.pos.x,0,g.pos.z);
+    g.cdT-=dt;g.shoutT-=dt;if(g.cdT>0)continue;let best=null,bs=1e9;
+    for(const z of zombies){if(z.dead||z.by<-.2)continue;const d=Math.hypot(z.pos.x-g.pos.x,z.pos.z-g.pos.z);if(d>g.range)continue;const sc=fd(FS,cellAt(z.pos.x,z.pos.z))*3+d;if(sc<bs){bs=sc;best=z;}}
+    if(!best)continue;g.cdT=g.cd;const dmg=Math.round((42+n*12)*g.pow*Math.sqrt(D.hp));gAttack(g,best,dmg);if(MP.role==='host')bcast({t:'gatk',g:g.i,x:+best.pos.x.toFixed(1),z:+best.pos.z.toFixed(1)});}}
 function gAttack(g,z,dmg){sfx.castAt(g.c,g.pos.x,g.pos.z);const dx=z.pos.x-g.pos.x,dz=z.pos.z-g.pos.z,dir=scrAng(dx,dz);g.face=Math.atan2(dx,dz);g.swing=.35;
   if(!inside){if(g.c==='guitar')fx('slash',z.pos.x,z.pos.z,{size:.7,y:.4,cap:.35,dir});else if(g.c==='bass')fx('smash',z.pos.x,z.pos.z,{size:.55,cap:.45,dir});else fx('disc',z.pos.x,z.pos.z,{size:.5,y:.8,cap:.4});}
   if(!dmg||!z.id&&z.id!==0)return;if(MP.role==='client')return;
   const mod=g.c==='bass'?'knock':'';applyDmg(z,dmg,{by:'npc',mod,ax:g.pos.x,az:g.pos.z,basic:true});if(!inside)floatTxt(z.pos,dmg,'#9fe0ff');
-  if(g.c==='vocal'&&g.shoutT<=0){g.shoutT=5;wfx('nova',z.pos.x,z.pos.z,{size:.9,cap:.7,tint:0x9fe0ff});wring(z.pos.x,z.pos.z,4,'#9fe0ff',.45);for(const o of zombies)if(!o.dead&&o!==z&&Math.hypot(o.pos.x-z.pos.x,o.pos.z-z.pos.z)<4)applyDmg(o,Math.round(dmg*.6),{by:'npc',basic:true});}}
-function animGuards(dt){for(const g of GUARDS){g.t+=dt;g.swing-=dt;let r=g.face-g.m.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));g.m.g.rotation.y+=r*Math.min(1,dt*10);
-  g.m.armR.rotation.x=g.swing>0?-2.2*Math.sin((.35-g.swing)/.35*Math.PI):Math.sin(g.t*1.3)*.08;g.m.armL.rotation.x=-.35;g.m.body.rotation.y=Math.sin(g.t*.7)*.06;joints(g.m);}}
+  if(g.c==='bass'){for(const o of zombies)if(!o.dead&&o!==z&&Math.hypot(o.pos.x-z.pos.x,o.pos.z-z.pos.z)<2.6)applyDmg(o,Math.round(dmg*.6),{by:'npc',mod:'knock',ax:g.pos.x,az:g.pos.z,basic:true});}
+  if(g.c==='guitar'){let o2=null,od=3.5;for(const o of zombies){if(o.dead||o===z)continue;const d=Math.hypot(o.pos.x-z.pos.x,o.pos.z-z.pos.z);if(d<od){od=d;o2=o;}}if(o2)applyDmg(o2,Math.round(dmg*.7),{by:'npc',basic:true});}
+  if(g.c==='vocal'&&g.shoutT<=0){g.shoutT=3;wfx('nova',z.pos.x,z.pos.z,{size:.9,cap:.7,tint:0x9fe0ff});wring(z.pos.x,z.pos.z,4,'#9fe0ff',.45);for(const o of zombies)if(!o.dead&&o!==z&&Math.hypot(o.pos.x-z.pos.x,o.pos.z-z.pos.z)<4)applyDmg(o,Math.round(dmg*.6),{by:'npc',basic:true});}}
+function animGuards(dt){for(const g of GUARDS){if(MP.role==='client'&&g.tx!=null){const dx=g.tx-g.pos.x,dz=g.tz-g.pos.z,l=Math.hypot(dx,dz);g.mv=l>.3;if(l>.05){const k=Math.min(1,dt*4);g.pos.x+=dx*k;g.pos.z+=dz*k;if(l>.3)g.face=Math.atan2(dx,dz);}g.m.g.position.set(g.pos.x,0,g.pos.z);}
+  g.t+=dt;g.swing-=dt;let r=g.face-g.m.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));g.m.g.rotation.y+=r*Math.min(1,dt*10);
+  g.ph=(g.ph||0)+(g.mv?dt*11:0);g.ra=(g.ra||0)+((g.mv?1:0)-(g.ra||0))*Math.min(1,dt*8);runPose(g.m,g.ph,g.ra);
+  if(g.swing>0){g.m.armR.rotation.x=-2.2*Math.sin((.35-g.swing)/.35*Math.PI);g.m.armR.elbow.rotation.x=-.3;}else if(g.ra<.3){g.m.armR.rotation.x=Math.sin(g.t*1.3)*.08;g.m.armL.rotation.x=-.35;}g.m.body.rotation.y=g.ra<.3?Math.sin(g.t*.7)*.06:0;}}
 
 /* ================= 지하 출입 ================= */
 function enterInterior(){inside=true;N=I;OUT.visible=false;IN.visible=true;nearPiles=[];
@@ -1551,7 +1569,7 @@ async function onSig(m){try{if(m.sdp){if(m.sdp.type==='offer'){if(MP.role!=='hos
 function updStatus(){if(!MP.room)return;const n=MP.members.length||1;if(MP.role==='host'){let d=0,f=0;for(const [,p] of MP.peers){if(p.r&&p.r.readyState==='open')d++;else f++;}netStatus(`무전기 · [${MP.room.name}] 방장 · ${n}명 (직접 연결 ${d}${f?` · 중계 ${f}`:''})`);}
   else{const p=MP.peers.get(MP.hostId);netStatus(`무전기 · [${MP.room.name}] ${n}명 · ${p&&p.r&&p.r.readyState==='open'?'방장과 직접 연결':'중계 연결'}`);}}
 // ---------- 상태 보내기 ----------
-function gMsg(){return {t:'g',pi:G.pi,tt:+G.t.toFixed(1),n:G.night,dy:G.day,b:Math.round(G.base),bm:G.baseMax};}
+function gMsg(){return {t:'g',pi:G.pi,tt:+G.t.toFixed(1),n:G.night,dy:G.day,b:Math.round(G.base),bm:G.baseMax,gp:GUARDS.map(g=>[+g.pos.x.toFixed(1),+g.pos.z.toFixed(1)])};}
 function sendG(){bcast(gMsg());}
 function sendState(id){const dead=[];for(const pl of piles)if(!pl.alive)dead.push(pl.idx);sendTo(id,Object.assign(gMsg(),{t:'state',dead,diff:MP.diff}));}
 function myPos(){return {id:NET.uid,n:MYNAME,c:stat().cls,g:gearKey(S.eq),x:+player.pos.x.toFixed(2),z:+player.pos.z.toFixed(2),f:+P.g.rotation.y.toFixed(2),i:inside?1:0,d:player.dead?1:0,l:CUR&&CUR.look};}
@@ -1599,7 +1617,7 @@ function onMsg(from,m){if(m instanceof ArrayBuffer){if(MP.role==='client'&&from=
     case 'reset':$('over').classList.add('hide');newGame();state='play';break;
     case 'bye':MP.deadHosts.add(MP.hostId);checkHost();break;
     case 'full':banner('인원이 가득 찼어요');setTimeout(()=>$('swap').onclick(),1500);break;}}
-function applyG(m,first){if(m.pi!==G.pi){const old=G.pi;setPhase(m.pi);if(first)banner('');if(!first&&m.pi===0)zombies.forEach(z=>{if(!z.dead){z.dead=true;z.deadT=0;}});}G.t=m.tt;G.night=m.n;G.day=m.dy;G.base=m.b;G.baseMax=m.bm;}
+function applyG(m,first){if(m.pi!==G.pi){const old=G.pi;setPhase(m.pi);if(first)banner('');if(!first&&m.pi===0)zombies.forEach(z=>{if(!z.dead){z.dead=true;z.deadT=0;}});}G.t=m.tt;G.night=m.n;G.day=m.dy;G.base=m.b;G.baseMax=m.bm;if(m.gp)m.gp.forEach((q,k)=>{const g=GUARDS[k];if(g){g.tx=q[0];g.tz=q[1];}});}
 function netCast(s,cp){if(MP.role==='solo'||!MP.ch)return;const sz=+fxSize(s.fx,(s.radius||s.range||3)*1.6).toFixed(2),m={t:'cast',k:s.fx,x:+cp.x.toFixed(1),z:+cp.z.toFixed(1),s:sz};if(MP.role==='client')sendHost(m);else bcast(m);}
 function mpTick(dt){if(MP.role==='solo'||!MP.ch||state==='menu')return;const now=performance.now();
   if(MP.role==='client'){MP.meT-=dt;if(MP.meT<=0){const p=MP.peers.get(MP.hostId),direct=p&&p.u&&p.u.readyState==='open';MP.meT=direct?.1:.25;sendHost(Object.assign({t:'me'},myPos()),true);}
@@ -2011,7 +2029,7 @@ Promise.all([loadMap(),loadFx()]).then(()=>{N=O;buildWorld();buildInterior();N=O
   S.eq.weapon=makeItem('weapon',0,'guitar');refreshInv();updMats();newGame();$('tSub').textContent='준비 완료';requestAnimationFrame(loop);boot();
 }).catch(e=>{$('loginMsg').textContent='게임 데이터를 불러오지 못했어요';console.error(e);});
 $('again').onclick=()=>{if(MP.role==='client')return;$('over').classList.add('hide');newGame();state='play';if(MP.role==='host'){bcast({t:'reset'});for(const [id] of MP.peers)sendState(id);}};
-window.__g={MP:()=>MP,simTargets,acct:()=>ACCT,startWith,sprites,FXT,FXM:()=>FXM,fx,get G(){return G},player,zombies:()=>zombies,S:()=>S,castSkill,SKMAP,enter:()=>enterInterior(),exit:()=>exitInterior(),npcs:NPCS,openDlg,get inside(){return inside},stat,makeItem,makeLegend,refreshInv,onEquipChange,hurt,buildCodex,buildCraft,dmgTxt,setCraft:t=>{craftTab=t;},LEGW,P:()=>P,camShake:v=>{camShake=v;},occluded,walkable,NET:()=>NET,STASH:()=>STASH,TR:()=>TR};
+window.__g={MP:()=>MP,simTargets,acct:()=>ACCT,startWith,sprites,FXT,FXM:()=>FXM,fx,get G(){return G},player,zombies:()=>zombies,S:()=>S,castSkill,SKMAP,enter:()=>enterInterior(),exit:()=>exitInterior(),npcs:NPCS,openDlg,get inside(){return inside},stat,makeItem,makeLegend,refreshInv,onEquipChange,hurt,buildCodex,buildCraft,dmgTxt,setCraft:t=>{craftTab=t;},LEGW,P:()=>P,camShake:v=>{camShake=v;},occluded,walkable,spawnAt,GUARDS,BARRS,STUDIO,NET:()=>NET,STASH:()=>STASH,TR:()=>TR};
 }
 </script>
 </body>
