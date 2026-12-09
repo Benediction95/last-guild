@@ -73,6 +73,8 @@ svg.g{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .it{width:58px;height:58px;display:grid;place-items:center;border:2px solid;background:#1c1912;cursor:grab;position:relative}
 .it svg{width:36px;height:36px;stroke:currentColor;fill:none;stroke-width:2}
 .it i{position:absolute;right:3px;bottom:1px;font:10px 'Black Han Sans',sans-serif;font-style:normal}
+.legc{display:flex;gap:6px;margin:0 0 8px}.legc button{padding:5px 12px;background:#2a1e10;color:#ffb35a;border:1px solid #6a4a20;cursor:pointer;font:700 13px 'Noto Sans KR'}.legc button.on{border-color:#ff8a1a;background:#4a2a08;color:#fff}
+.legbook{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}.legbook div{background:#17130c;border:1px solid #3a2a14;padding:6px 8px}.legbook span{display:block;font-size:12px;color:#cfc4ab;margin-top:2px}
 .asg{display:flex;gap:4px;margin-top:4px}.asg button{width:26px;height:22px;font:12px 'Black Han Sans',sans-serif;background:#2a1e10;color:#ffb35a;border:1px solid #ff8a1a;cursor:pointer;padding:0}.asg button.on{background:#ff8a1a;color:#1a0e00}
 .it em.atk{position:absolute;left:3px;bottom:1px;font:11px 'Black Han Sans',sans-serif;font-style:normal;color:#ff6a4a;text-shadow:0 0 3px #000}
 .it.leg{border-width:3px;background:radial-gradient(circle,#3a1e06 0%,#1c1208 70%);animation:legGlow 1.6s ease-in-out infinite}
@@ -639,22 +641,26 @@ function drawPortrait(cv,l,c){l=l||{};const g=cv.getContext('2d'),k=cv.width/48;
   else if(c==='keys'){Rr(6,32,36,5,'#f0f0f0');for(let x=8;x<40;x+=3)Rr(x,32,1,3,'#151515');}
   else if(c==='vocal'){Rr(36,25,3,11,'#222');Rr(35,21,5,5,'#9a9a9a');}}
 let INST=null;
-function setInstrument(c,tier){if(INST){P.body.remove(INST);}INST=c?makeInst(c,tier||0):new THREE.Group();P.body.add(INST);}
-function makeInst(c,tier=0){const INST=new THREE.Group();const M=(g,col,x,y,z,rz,o)=>{const m=shadowy(new THREE.Mesh(g,STD(col,Object.assign({roughness:.5},o||{}))));m.position.set(x,y,z);if(rz)m.rotation.z=rz;INST.add(m);return m;};const Bx=(a,b,d)=>new THREE.BoxGeometry(a,b,d);
+function setInstrument(c,tier,lid){if(INST){P.body.remove(INST);}INST=c?makeInst(c,tier||0,lid||0):new THREE.Group();P.body.add(INST);}
+function makeInst(c,tier=0,lid=0){const INST=new THREE.Group();const M=(g,col,x,y,z,rz,o)=>{const m=shadowy(new THREE.Mesh(g,STD(col,Object.assign({roughness:.5},o||{}))));m.position.set(x,y,z);if(rz)m.rotation.z=rz;INST.add(m);return m;};const Bx=(a,b,d)=>new THREE.BoxGeometry(a,b,d);
   const GOLD={metalness:.8,roughness:.25,emissive:'#5a3a00',emissiveIntensity:.6},MET={metalness:.7,roughness:.35};
-  if(tier===5){const BK={metalness:.5,roughness:.3},GL={emissive:'#ff6a00',emissiveIntensity:2};
+  if(tier===5){const LL=(LEGW[c]||[])[lid]||{col:'#ff8a1a',body:'#120c0a',shape:0},GC=LL.col,BC=LL.body,BK={metalness:.5,roughness:.3},GL={emissive:GC,emissiveIntensity:2};
+    {const sh=LL.shape,cx=c==='vocal'?.3:c==='drum'?0:.1,cy=c==='drum'?1.02:1.25,cz=.24;
+      if(sh===1){const r=M(new THREE.TorusGeometry(.34,.018,6,24),GC,cx,cy+.1,cz-.12,0,GL);}
+      if(sh===2)for(let k=0;k<4;k++)M(new THREE.ConeGeometry(.035,.16,5),GC,cx-.24+k*.16,cy+.3,cz,(k-1.5)*.25,GL);
+      if(sh===3){M(new THREE.SphereGeometry(.06,8,6),GC,cx+.3,cy+.45,cz,0,GL);M(new THREE.SphereGeometry(.045,8,6),GC,cx-.3,cy+.35,cz,0,GL);}}
     if(c==='guitar'||c==='bass'){const B=c==='bass',bx=.05,by=B?1.17:1.2;
-      M(Bx(.16,.56,.1),'#120c0a',-.02,by-.02,.2,-.3,BK);M(Bx(.16,.56,.1),'#120c0a',.14,by-.02,.2,-1.5,BK);
-      M(Bx(.03,.56,.11),'#ff8a1a',-.1,by-.02,.2,-.3,GL);M(Bx(.03,.56,.11),'#ff8a1a',.14,by-.15,.2,-1.5,GL);
-      M(Bx(.06,B?.95:.75,.05),'#1a1210',B?.56:.46,B?1.68:1.6,.2,-.9,BK);M(Bx(.015,B?.9:.7,.055),'#ffb030',B?.56:.46,B?1.68:1.6,.21,-.9,GL);
-      M(Bx(.12,.1,.06),'#ff8a1a',B?.88:.72,B?2.0:1.86,.2,-.9,GL);}
-    else if(c==='drum'){M(new THREE.CylinderGeometry(.3,.26,.34,14),'#120c0a',0,1.02,.28,0,BK);
-      for(const y of[.86,1.18]){const r=M(new THREE.TorusGeometry(.29,.025,6,18),'#ff8a1a',0,y,.28,0,GL);r.rotation.x=Math.PI/2;}
+      M(Bx(.16,.56,.1),BC,-.02,by-.02,.2,-.3,BK);M(Bx(.16,.56,.1),BC,.14,by-.02,.2,-1.5,BK);
+      M(Bx(.03,.56,.11),GC,-.1,by-.02,.2,-.3,GL);M(Bx(.03,.56,.11),GC,.14,by-.15,.2,-1.5,GL);
+      M(Bx(.06,B?.95:.75,.05),'#1a1210',B?.56:.46,B?1.68:1.6,.2,-.9,BK);M(Bx(.015,B?.9:.7,.055),GC,B?.56:.46,B?1.68:1.6,.21,-.9,GL);
+      M(Bx(.12,.1,.06),GC,B?.88:.72,B?2.0:1.86,.2,-.9,GL);}
+    else if(c==='drum'){M(new THREE.CylinderGeometry(.3,.26,.34,14),BC,0,1.02,.28,0,BK);
+      for(const y of[.86,1.18]){const r=M(new THREE.TorusGeometry(.29,.025,6,18),GC,0,y,.28,0,GL);r.rotation.x=Math.PI/2;}
       M(new THREE.CylinderGeometry(.27,.27,.02,14),'#ffd27a',0,1.2,.28,0,{emissive:'#ff9a30',emissiveIntensity:.8});
-      M(Bx(.045,.52,.045),'#ff8a1a',.45,1.3,.2,.4,GL);M(Bx(.045,.52,.045),'#ff8a1a',-.45,1.3,.2,-.4,GL);}
-    else if(c==='keys'){M(Bx(1,.12,.26),'#120c0a',0,1.15,.26,-.6,BK);M(Bx(.96,.04,.1),'#ffb030',0,1.22,.31,-.6,GL);M(Bx(.08,.42,.06),'#120c0a',.44,1.46,.26,-.6,BK);M(Bx(.1,.06,.08),'#ff8a1a',.56,1.64,.26,-.6,GL);}
-    else{M(new THREE.CylinderGeometry(.03,.03,1.1,6),'#120c0a',.42,.65,.25,0,BK);M(new THREE.CylinderGeometry(.03,.03,.3,6),'#120c0a',.3,1.1,.2,0,BK);
-      M(new THREE.SphereGeometry(.075,10,8),'#ff8a1a',.3,1.29,.2,0,GL);const r=M(new THREE.TorusGeometry(.1,.012,6,16),'#ffd27a',.3,1.29,.2,0,GL);r.rotation.x=Math.PI/2;}
+      M(Bx(.045,.52,.045),GC,.45,1.3,.2,.4,GL);M(Bx(.045,.52,.045),GC,-.45,1.3,.2,-.4,GL);}
+    else if(c==='keys'){M(Bx(1,.12,.26),BC,0,1.15,.26,-.6,BK);M(Bx(.96,.04,.1),GC,0,1.22,.31,-.6,GL);M(Bx(.08,.42,.06),BC,.44,1.46,.26,-.6,BK);M(Bx(.1,.06,.08),GC,.56,1.64,.26,-.6,GL);}
+    else{M(new THREE.CylinderGeometry(.03,.03,1.1,6),BC,.42,.65,.25,0,BK);M(new THREE.CylinderGeometry(.03,.03,.3,6),BC,.3,1.1,.2,0,BK);
+      M(new THREE.SphereGeometry(.075,10,8),GC,.3,1.29,.2,0,GL);const r=M(new THREE.TorusGeometry(.1,.012,6,16),GC,.3,1.29,.2,0,GL);r.rotation.x=Math.PI/2;}
     return INST;}
   if(c==='guitar'||c==='bass'){const B=c==='bass',col=B?['#5a4a3a','#2f4f7a','#3a3a40','#141414','#d4a020'][tier]:['#8b5a2b','#8e2b22','#4a4a52','#141414','#d4a020'][tier],o=tier===4?GOLD:{};
     const neckL=B?.95:.7,bx=.05,by=B?1.17:1.2;
@@ -720,9 +726,25 @@ function dressUp(h,gear,base){for(const m of h.gear)m.parent&&m.parent.remove(m)
     if(ht===4){add(h.body,UG.sph,col,0,1.9,-.01,.175,.19,.18,{metalness:.4,roughness:.4});const v=add(h.body,UG.box,'#0a1018',0,1.86,.16,.16,.1,.02,{metalness:.9,roughness:.1});add(h.body,UG.box,col,0,1.76,.12,.14,.04,.06);}
     if(ht===5){add(h.body,UG.cyl,col,0,1.98,0,.17,.07,.18,{metalness:.6,roughness:.3});add(h.body,UG.cyl,'#ff8a1a',0,1.95,0,.175,.015,.185,LGL);
       for(let i=0;i<5;i++){const a=i/5*Math.PI*2;add(h.body,UG.box,'#ff8a1a',Math.sin(a)*.15,2.06,Math.cos(a)*.16,.03,.08,.03,LGL);}}}}
+// ---- 레전더리 세트 오러 ----
+const AURAS=new Set();
+function auraCol(gk){if(!gk||gk.slice(0,4)!=='5555')return null;const m=gk.slice(4).match(/^([a-z]+)5_(\d+)$/);return m&&LEGW[m[1]]?LEGW[m[1]][+m[2]].col:'#ff8a1a';}
+function setAura(h,col){if(h.aura&&h.aura.col===col)return;if(h.aura){h.g.remove(h.aura.g);AURAS.delete(h.aura);h.aura=null;}if(!col)return;
+  const g=new THREE.Group(),C=new THREE.Color(col);
+  const shMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{uC:{value:C},uT:{value:0}},
+    vertexShader:'varying vec2 vU;varying float vR;void main(){vU=uv;vec3 n=normalize(normalMatrix*normal);vR=1.-abs(n.z);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform vec3 uC;uniform float uT;varying vec2 vU;varying float vR;void main(){float f=pow(1.-vU.y,1.4);float w=.5+.5*sin(vU.x*37.7+uT*4.-vU.y*9.);float fl=.6+.4*sin(vU.x*18.85-uT*6.+vU.y*14.);float r=pow(vR,2.2);gl_FragColor=vec4(uC*(1.2+(1.-vU.y)*.5),f*w*fl*r*.9+f*.04);}'});
+  const sh=new THREE.Mesh(new THREE.CylinderGeometry(.62,.46,2.4,24,1,true),shMat);sh.position.y=1.15;g.add(sh);
+  const sh2=new THREE.Mesh(new THREE.CylinderGeometry(.48,.36,2.0,20,1,true),shMat);sh2.position.y=1.0;g.add(sh2);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.6,.85,32),addMat(col,.3));ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
+  const N=22,pos=new Float32Array(N*3),ph=[];for(let i=0;i<N;i++)ph.push({a:Math.random()*6.28,h:Math.random()*2.4,r:.5+Math.random()*.25,s:.8+Math.random()*1.2});
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:col,size:2,sizeAttenuation:false,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));g.add(pts);
+  h.g.add(g);h.aura={g,col,mat:shMat,sh,sh2,ring,pts,ph,pos,t:Math.random()*10};AURAS.add(h.aura);}
+function updAuras(dt){for(const a of AURAS){a.t+=dt;a.mat.uniforms.uT.value=a.t;a.sh.rotation.y+=dt*.8;a.sh2.rotation.y-=dt*1.3;const k=1+Math.sin(a.t*3)*.08;a.ring.scale.set(k,k,k);a.ring.material.opacity=.2+.1*Math.sin(a.t*4);
+  for(let i=0;i<a.ph.length;i++){const q=a.ph[i];q.h+=dt*q.s;q.a+=dt*2;if(q.h>2.5){q.h=0;q.a=Math.random()*6.28;}const r=q.r*(1-q.h/3.2);a.pos[i*3]=Math.cos(q.a)*r;a.pos[i*3+1]=q.h;a.pos[i*3+2]=Math.sin(q.a)*r;}a.pts.geometry.attributes.position.needsUpdate=true;}}
 function gTier(it){return it.leg?5:it.tier;}
 function gearOf(eq){const g={};for(const sl of SLOTS)g[sl]=eq[sl]?gTier(eq[sl]):null;return g;}
-function gearKey(eq){return SLOTS.map(sl=>eq[sl]?gTier(eq[sl]):'-').join('')+(eq.weapon?eq.weapon.cls+gTier(eq.weapon):'x');}
+function gearKey(eq){return SLOTS.map(sl=>eq[sl]?gTier(eq[sl]):'-').join('')+(eq.weapon?eq.weapon.cls+gTier(eq.weapon)+(eq.weapon.leg?'_'+(eq.weapon.lid||0):''):'x');}
 
 
 /* ================= 아이템 · 인벤토리 ================= */
@@ -739,10 +761,26 @@ const ANAMES={hat:['낡은 두건','털모자','야구모자','공사장 안전�
 const SLOTW={hat:.5,top:1,pants:.7,shoes:.4};
 const SETS={1:{n:'거리공연 세트',b2:{spd:.05},b4:{spd:.1,cdr:.08}},2:{n:'록스타 세트',b2:{atkp:.06},b4:{atkp:.15,crit:.06}},3:{n:'작업반 세트',b2:{hp:40},b4:{hp:120,regen:2}},4:{n:'진압대 세트',b2:{def:8},b4:{def:25,hp:80}}};
 SETS.L={n:'헤드라이너 세트',b2:{atkp:.12,crit:.06},b4:{atkp:.25,critd:.5,hp:150}};
-const LEG={weapon:{guitar:{n:'불타는 헤드라이너',aff:{crit:.10,critd:.4},p:'치명타 피해가 크게 오른 공연용 기타'},bass:{n:'지옥의 저음',aff:{hp:150,def:10},p:'단단한 몸과 묵직한 방어'},drum:{n:'천둥 군단',aff:{atkp:.15,hp:80},p:'모든 공격이 더 아프다'},keys:{n:'별빛 오르간',aff:{cdr:.15,crit:.06},p:'스킬을 더 자주 쓴다'},vocal:{n:'마지막 앙코르',aff:{regen:4,spd:.1},p:'계속 회복하며 빠르게 움직인다'}},
+const LEGN={guitar:'불타는 헤드라이너,피의 피크,지옥불 리프,마지막 솔로,폭풍의 디스토션,검은 플라잉V,천둥 파워코드,붉은 피드백,무너진 무대의 기타,낙성대의 전설,유령 와미,강철 비브라토,핏빛 트레몰로,태양의 하모닉스,얼어붙은 스트링,별똥별 슬라이드,칼날 바레코드,광란의 앰프 기타,새벽의 아르페지오,종말의 마지막 코드',
+  bass:'지옥의 저음,대지의 울림,심연의 4현,거인의 슬랩,무덤 흔드는 베이스,강철 그루브,검은 파도,지진 썸핑,용암 핑거,어둠의 워킹 라인,화산 베이스,지하철 굉음,고래의 노래,철의 심장,진동하는 묘비,낮은 천둥,폭풍 전야,묵직한 맹세,끝없는 저역,세상의 밑바닥',
+  drum:'천둥 군단,전쟁의 북,심장박동 스네어,불꽃 심벌,거인의 킥,폭풍 탐탐,강철 하이햇,해골 드럼 세트,지옥의 블라스트,번개 롤,대지 가르는 스틱,붉은 크래시,전진의 행진북,무너지는 리듬,쇠사슬 팀파니,화산 더블킥,망자의 카운트,우레의 필인,종소리 라이드,최후의 드럼 솔로',
+  keys:'별빛 오르간,은하수 신시사이저,얼음 피아노,유성우 건반,시간의 메트로놈,달빛 소나타,번개 모듈러,수정 하프시코드,오로라 키타,무한의 아르페지에이터,검은 그랜드,유령 멜로트론,성운 패드,차원의 루프 머신,빛의 코드,꿈꾸는 일렉피아노,혜성 리드,우주 오케스트라,새벽별 건반,마지막 협주곡',
+  vocal:'마지막 앙코르,천사의 목소리,사이렌의 노래,포효하는 확성기,황금 마이크,피의 절규,성가대의 메아리,불사조 고음,폭풍의 샤우트,달의 자장가,무대 위의 왕,영혼의 하모니,메아리치는 비명,은빛 가성,전장의 응원가,불멸의 비브라토,심장 울리는 그로울,별을 부르는 노래,종말의 아리아,다시 일어서는 함성'};
+const LPASS={reso:[12,18,v=>`공격할 때 ${v}% 확률로 공명 폭발 (주변 적에게 공격력 80%)`],chain:[14,22,v=>`공격할 때 ${v}% 확률로 번개가 주변 적 3명에게 튐 (공격력 60%)`],burn:[30,50,v=>`모든 공격에 화상 (3초 동안 공격력 ${v}%씩)`],
+  vamp:[3,6,v=>`준 피해의 ${v}%만큼 체력 회복`],exec:[40,80,v=>`체력이 30% 아래인 적에게 피해 +${v}%`],critboom:[70,120,v=>`치명타가 터지면 작은 폭발 (주변 적에게 공격력 ${v}%)`],
+  frost:[20,35,v=>`공격할 때 ${v}% 확률로 적을 느리게 함`],stun:[8,15,v=>`공격할 때 ${v}% 확률로 적 기절`],reset:[8,15,v=>`적을 쓰러뜨리면 ${v}% 확률로 모든 스킬 재사용 초기화`],
+  shield:[6,12,v=>`적을 쓰러뜨리면 최대 체력 ${v}%만큼 보호막`],haste:[2,4,v=>`적을 쓰러뜨리면 ${v}초 동안 가속`],night:[25,45,v=>`저녁과 밤에 공격력 +${v}%`],elite:[40,70,v=>`특수 좀비에게 피해 +${v}%`],knock:[25,40,v=>`공격할 때 ${v}% 확률로 적을 밀쳐냄`]};
+const LPK=Object.keys(LPASS),LCOL=['#ff8a1a','#ff3a2a','#ffd23a','#3ac8ff','#a35aff','#3aff8a','#ff4ab0','#f0f0ff','#ff6a00','#6a8aff'],LBODY=['#120c0a','#1a1a24','#2a0a08','#e8e0d0','#0a1a2a'];
+const LAFF=['crit','atkp','hp','cdr','regen','spd','def','critd'],LAFV={crit:.08,atkp:.12,hp:120,cdr:.12,regen:3,spd:.08,def:10,critd:.35};
+const LEGW={};{let seed=7;const rr=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  Object.entries(LEGN).forEach(([c,names],ci)=>{LEGW[c]=names.split(',').map((n,i)=>{const k=LPK[(i*3+ci*5)%LPK.length],P=LPASS[k],v=Math.round(P[0]+(P[1]-P[0])*rr());
+    const a1=LAFF[(i+ci*2)%LAFF.length],a2=LAFF[(i*5+ci+3)%LAFF.length],aff={};aff[a1]=+(LAFV[a1]*(.8+rr()*.5)).toFixed(3);if(a2!==a1)aff[a2]=+(LAFV[a2]*(.6+rr()*.4)).toFixed(3);
+    return {n,k,v,p:P[2](v),col:LCOL[(i*7+ci*3)%LCOL.length],body:LBODY[(i+ci)%LBODY.length],shape:i%4,aff};});});}
+function legOf(w){return w&&w.leg&&w.kind==='weapon'?LEGW[w.cls][w.lid||0]:null;}
+const LEG={
   hat:{n:'무대 조명 왕관',aff:{crit:.04}},top:{n:'헤드라이너 가죽 코트',aff:{hp:60}},pants:{n:'앙코르 무대 바지',aff:{def:6}},shoes:{n:'스테이지 다이브 부츠',aff:{spd:.06}}};
-function makeLegend(kind,c){const it={uid:S.uid++,kind,tier:4,rar:4,up:0,leg:true},m=RAR[4].m;
-  if(kind==='weapon'){const L=LEG.weapon[c];it.cls=c;it.atk=Math.round((60+ri(8,12))*m);const pool=SKILL_DB[c].map(s=>s.id),pick=[];while(pick.length<4){const id=pool[(Math.random()*pool.length)|0];if(!pick.includes(id))pick.push(id);}it.skills=pick;it.name=L.n;it.aff=Object.assign({},L.aff);}
+function makeLegend(kind,c,lid){const it={uid:S.uid++,kind,tier:4,rar:4,up:0,leg:true},m=RAR[4].m;
+  if(kind==='weapon'){if(lid==null)lid=ri(0,19);it.lid=lid;const L=LEGW[c][lid];it.cls=c;it.atk=Math.round((60+ri(8,12))*m);const pool=SKILL_DB[c].map(s=>s.id),pick=[];while(pick.length<4){const id=pool[(Math.random()*pool.length)|0];if(!pick.includes(id))pick.push(id);}it.skills=pick;it.name=L.n;it.aff=Object.assign({},L.aff);}
   else{const w=SLOTW[kind],L=LEG[kind];it.def=Math.round(22*w*m);it.hp=Math.round(130*w*m);it.name=L.n;it.aff=Object.assign({},L.aff);}
   return it;}
 function setKey(it){return it.leg?'L':it.tier;}
@@ -758,7 +796,7 @@ SLOTS.forEach(sl=>{const w=SLOTW[sl];
   [{cloth:4,wire:1},{cloth:6,leather:1,scrap:2},{leather:4,cloth:4,scrap:4},{leather:5,scrap:8,elec:2,plate:1},{scrap:14,leather:6,elec:4,amp:2,plate:2,vocalcord:1}]
     .forEach((need,t)=>{const n={};for(const k in need)n[k]=RAREMAT.has(k)?need[k]:Math.max(1,Math.round(need[k]*(.6+w*.6)));RECIPES.push({tab:sl,kind:sl,tier:t,name:ANAMES[sl][t],need:n});});});
 [{scrap:3,string:2},{elec:4,wire:4},{elec:6,scrap:6,amp:1,vocalcord:1}].forEach((need,t)=>RECIPES.push({tab:'acc',kind:'acc',tier:t,name:ACCN[t],need}));
-['guitar','bass','drum','keys','vocal'].forEach(c=>{const s=c==='drum'?'wood':c==='vocal'?'wire':'string';RECIPES.push({tab:'leg',leg:true,kind:'weapon',cls:c,tier:4,name:LEG.weapon[c].n,need:{scrap:40,elec:14,amp:8,[s]:12,speaker:4,vocalcord:2,baton:3}});});
+['guitar','bass','drum','keys','vocal'].forEach(c=>{const s=c==='drum'?'wood':c==='vocal'?'wire':'string';RECIPES.push({tab:'leg',leg:true,kind:'weapon',cls:c,tier:4,name:`${CLASS_INFO[c].name} 레전더리 악기 (20종 중 하나)`,need:{scrap:40,elec:14,amp:8,[s]:12,speaker:4,vocalcord:2,baton:3}});});
 SLOTS.forEach(sl=>RECIPES.push({tab:'leg',leg:true,kind:sl,tier:4,name:LEG[sl].n,need:{scrap:20,leather:10,elec:6,amp:4,plate:4,vocalcord:2,baton:1}}));
 let S={bag:Array(30).fill(null),eq:{weapon:null,hat:null,top:null,pants:null,shoes:null,acc:null},mats:{},uid:1,gift:false,sup:{},hunger:100,thirst:100};
 Object.keys(MATS).forEach(k=>S.mats[k]=0);
@@ -1060,9 +1098,21 @@ const meRing=flat(new THREE.RingGeometry(.5,.62,28),addMat('#9fe0ff',.55),0,0,.0
 const shieldMesh=new THREE.Mesh(new THREE.SphereGeometry(1.1,16,10),addMat('#7ac8ff',.18));shieldMesh.visible=false;scene.add(shieldMesh);
 
 /* ================= 전투 ================= */
-function hurt(z,d,o={}){if(z.dead)return;const st=stat();const crit=Math.random()<st.crit+(o.crit||0);d=Math.round(d*(crit?1.9+st.critd:1)*rnd(.9,1.1));
-  const w=S.eq.weapon;if(w&&w.leg&&!o.reso&&Math.random()<.12){const zx=z.pos.x,zz=z.pos.z;oring(zx,zz,3,'#ff8a1a',.45);ofx('crit',zx,zz,{size:1,cap:.6});floatTxt(z.pos.clone().setY(3.4),'공명!','#ff8a1a');
-    later(.08,()=>{for(const q of zombies)if(!q.dead&&q!==z&&Math.hypot(q.pos.x-zx,q.pos.z-zz)<3)hurt(q,st.atk*.8,{reso:true,col:'#ff8a1a'});});}
+function legHit(z,d,crit,o,st){const L=legOf(S.eq.weapon);if(!L||o.reso)return o;const k=L.k,v=L.v,ch=Math.random()*100<v,zx=z.pos.x,zz=z.pos.z,col=L.col;
+  const near=(r,n)=>zombies.filter(q=>!q.dead&&q!==z&&Math.hypot(q.pos.x-zx,q.pos.z-zz)<r).slice(0,n||99);
+  if(k==='reso'&&ch){oring(zx,zz,3,col,.45);ofx('crit',zx,zz,{size:1,cap:.6});floatTxt(z.pos.clone().setY(3.4),'공명!',col);later(.08,()=>near(3).forEach(q=>hurt(q,st.atk*.8,{reso:true,col})));}
+  if(k==='chain'&&ch){floatTxt(z.pos.clone().setY(3.4),'번개!',col);near(7,3).forEach((q,i)=>later(.06*(i+1),()=>{if(!q.dead){ofx('zap',q.pos.x,q.pos.z,{size:.7,cap:.5});hurt(q,st.atk*.6,{reso:true,col});}}));}
+  if(k==='critboom'&&crit){oring(zx,zz,2.6,col,.4);ofx('boom',zx,zz,{size:.8,cap:.6});later(.05,()=>near(2.6).forEach(q=>hurt(q,st.atk*v/100,{reso:true,col})));}
+  if(k==='vamp'){const h=d*v/100;player.hp=Math.min(st.maxHp,player.hp+h);}
+  if(!o.mod){if(k==='burn')o=Object.assign({},o,{mod:'burn'});if(k==='frost'&&ch)o=Object.assign({},o,{mod:'slow'});if(k==='stun'&&ch)o=Object.assign({},o,{mod:'stun'});if(k==='knock'&&ch)o=Object.assign({},o,{mod:'knock'});}
+  return o;}
+function legMul(z){const L=legOf(S.eq.weapon);if(!L)return 1;if(L.k==='exec'&&z.max&&z.hp/z.max<.3)return 1+L.v/100;if(L.k==='elite'&&ZT[z.kind]&&(ZT[z.kind].elite||z.kind!=='walker'))return 1+L.v/100;if(L.k==='night'&&(G.phase==='dusk'||G.phase==='night'))return 1+L.v/100;return 1;}
+function legKill(){const L=legOf(S.eq.weapon);if(!L)return;const ch=Math.random()*100<L.v;
+  if(L.k==='reset'&&ch){for(const x in cds)delete cds[x];floatTxt(player.pos.clone().setY(3.4),'재사용 초기화!',L.col);}
+  if(L.k==='shield'){player.shield=Math.max(player.shield||0,stat().maxHp*L.v/100);player.shieldT=4;}
+  if(L.k==='haste'){player.buffs.haste=Math.max(player.buffs.haste,L.v);}}
+function hurt(z,d,o={}){if(z.dead)return;const st=stat();const crit=Math.random()<st.crit+(o.crit||0);d=Math.round(d*(crit?1.9+st.critd:1)*rnd(.9,1.1)*(o.reso?1:legMul(z)));
+  o=legHit(z,d,crit,o,st);
   if(MP.role==='client'){const shown=z.kind==='ampman'&&!o.basic?Math.round(d*.5):d;dmgTxt(z.pos,shown,crit,o.col);z.flash=.12;if(o.hitfx!==false)fx(crit?'crit':'hit',z.pos.x,z.pos.z,{size:crit?.7:.55,y:.6,cap:.4});
     zSound(z.kind,'hit',z.pos.x,z.pos.z);sendHost({t:'dmg',id:z.id,d,m:o.mod||'',b:o.basic?1:0,ax:+player.pos.x.toFixed(1),az:+player.pos.z.toFixed(1),bd:Math.round(st.atk*.25)});return;}
   applyDmg(z,d,Object.assign({},o,{crit,show:true}));}
@@ -1081,7 +1131,7 @@ function killZombie(z,noBoom,by){if(z.dead)return;z.dead=true;z.deadT=0;if(z.kin
   if(z.kind==='boomer'&&!noBoom){if(by==='me')G.kills++;later(.05,()=>zExplode(z));return;}
   if(!by||by==='me')zReward(z.kind);}
 
-function zReward(kind){G.kills++;const z={kind};
+function zReward(kind){G.kills++;legKill();const z={kind};
   {const rr=ZRARE[z.kind];if(rr&&Math.random()<rr[1])addMats({[rr[0]]:1});}
   if(z.kind==='conductor'){if(Math.random()<.08){const ks=['weapon',...SLOTS],k=ks[ri(0,4)],cs=Object.keys(CLASS_INFO);const L=makeLegend(k,cs[ri(0,4)]);if(addItem(L)){banner(`★ 레전더리 획득! ${L.name}`);sysMsg(`★ 레전더리 [${L.name}] 획득!`);camShake=.3;sfx.horn&&sfx.horn();}}const it=lootItem(4);addItem(it);addMats({amp:ri(1,3),elec:ri(2,4),string:ri(2,3),baton:1,speaker:ri(0,1)});addSup({can:1,ion:1});sysMsg(`지휘자 처치! [${RAR[it.rar].n}] ${it.name} 획득`);banner('지휘자를 쓰러뜨렸다');return;}
   if(ZDROP[z.kind]&&Math.random()<.3){const d=ZDROP[z.kind]();for(const k in d)d[k]=Math.ceil(d[k]*.6);addMats(d);return;}
@@ -1328,7 +1378,7 @@ $('cOk').onclick=async()=>{const name=($('cname').value||'').trim();if(!name){$(
 function startWith(c){CUR=c;S=JSON.parse(JSON.stringify(c.data&&c.data.bag?c.data:freshSave('guitar')));migrateSave(S);S.sup=S.sup||{};if(S.hunger==null)S.hunger=100;if(S.thirst==null)S.thirst=100;CUR.data=S;
   MYNAME=c.name;applyLook(c.look);lastCls=undefined;refreshInv();updMats();$('chars').classList.add('hide');ac();showLobby();}
 $('swap').onclick=()=>{if(state!=='play'&&state!=='over')return;save();if(NET.dirty)pushSave();leaveRoom();['inv','skw','wm','craft'].forEach(w=>toggleWin(w,false));closeDlg();if(inside)exitInterior(true);$('over').classList.add('hide');showLobby();};
-function clearOthers(){for(const [,o] of NET.others)scene.remove(o.m.g);NET.others.clear();}
+function clearOthers(){for(const [,o] of NET.others){scene.remove(o.m.g);if(o.m.aura)AURAS.delete(o.m.aura);}NET.others.clear();}
 async function chatOn(){if(NET.chat||ACCT.mode!=='online')return;NET.chat=true;
   try{const sb=NET.sb;await sb.from('profiles').upsert({id:NET.uid,nickname:MYNAME,cls:stat().cls,updated_at:new Date().toISOString()});
     const h=await sb.from('chat_messages').select('user_id,nickname,cls,text,created_at').order('created_at',{ascending:false}).limit(30);
@@ -1338,10 +1388,10 @@ async function chatOn(){if(NET.chat||ACCT.mode!=='online')return;NET.chat=true;
 function pushSave(){if(ACCT.mode!=='online'||!CUR||!NET.sb)return;NET.dirty=false;NET.sb.from('characters').update({data:S,updated_at:new Date().toISOString()}).eq('id',CUR.id).then(r=>{if(r.error){NET.dirty=true;console.warn(r.error);}});}
 function onPos(p){if(!p||!p.id||p.id===NET.uid||p.id==='me')return;let o=NET.others.get(p.id);
   if(!o){const L=p.l||{},col=L.outfit||(CLASS_INFO[p.c]||{color:'#8a8a8a'}).color;const h=human({shirt:STD(col),sleeve:STD(col),skin:STD(L.skin||'#c6a083'),pants:STD('#2a3342')});addHair(h,STD(L.hair||'#18120e'),STD(L.band||'#a8322a'));scene.add(h.g);o={m:h,x:p.x,z:p.z,tx:p.x,tz:p.z,phase:0};NET.others.set(p.id,o);}
-  if(p.g&&p.g!==o.gk){o.gk=p.g;const g={};SLOTS.forEach((sl,k)=>{const ch=p.g[k];g[sl]=ch==='-'||ch===undefined?null:+ch;});dressUp(o.m,g,p.l||{});if(o.inst)o.m.body.remove(o.inst);const wm=p.g.slice(4).match(/^([a-z]+)(\d)$/);o.inst=wm?makeInst(wm[1],+wm[2]):null;if(o.inst)o.m.body.add(o.inst);}
+  if(p.g&&p.g!==o.gk){o.gk=p.g;const g={};SLOTS.forEach((sl,k)=>{const ch=p.g[k];g[sl]=ch==='-'||ch===undefined?null:+ch;});dressUp(o.m,g,p.l||{});if(o.inst)o.m.body.remove(o.inst);const wm=p.g.slice(4).match(/^([a-z]+)(\d)(?:_(\d+))?$/);o.inst=wm?makeInst(wm[1],+wm[2],+(wm[3]||0)):null;if(o.inst)o.m.body.add(o.inst);setAura(o.m,auraCol(p.g));}
   Object.assign(o,{tx:p.x,tz:p.z,f:p.f,inside:!!p.i,dead:!!p.d,n:p.n,c:p.c,l:p.l,g:p.g,seen:performance.now()});}
 function netTick(dt){NET.saveT-=dt;if(NET.saveT<=0&&ACCT.mode==='online'){NET.saveT=4;if(NET.dirty)pushSave();}mpTick(dt);
-  const now=performance.now();for(const [id,o] of NET.others){if(now-o.seen>(MP.role==='host'?8000:4000)){scene.remove(o.m.g);NET.others.delete(id);continue;}
+  const now=performance.now();for(const [id,o] of NET.others){if(now-o.seen>(MP.role==='host'?8000:4000)){scene.remove(o.m.g);if(o.m.aura)AURAS.delete(o.m.aura);NET.others.delete(id);continue;}
     const dx=o.tx-o.m.g.position.x,dz=o.tz-o.m.g.position.z,d=Math.hypot(dx,dz);if(d>12){o.m.g.position.set(o.tx,0,o.tz);}else{o.m.g.position.x+=dx*Math.min(1,dt*10);o.m.g.position.z+=dz*Math.min(1,dt*10);}
     o.phase+=d>.05?dt*10:0;const s=Math.sin(o.phase)*(d>.05?.7:0);o.m.legL.rotation.x=s;o.m.legR.rotation.x=-s;o.m.armL.rotation.x=-s*.6;o.m.armR.rotation.x=s*.6;joints(o.m);o.m.g.rotation.y=o.f||0;
     o.m.g.visible=o.inside===inside&&!o.dead;}}
@@ -1509,10 +1559,10 @@ function refreshInv(){$('bag').innerHTML=S.bag.map((it,i)=>`<div class="cell" da
   const st=stat();$('stats').innerHTML=`직업 <b>${st.cls?CLASS_INFO[st.cls].name:'맨손'}</b><br>공격력 <b>${Math.round(st.atk)}</b> · 방어 <b>${st.def}</b><br>최대 체력 <b>${Math.round(st.maxHp)}</b> · 치명타 <b>${Math.round(st.crit*100)}%</b><br>이동 속도 <b>${st.spd.toFixed(1)}</b> · 재사용 감소 <b>${Math.round(st.cdr*100)}%</b>${st.regen?` · 초당 회복 <b>${st.regen.toFixed(1)}</b>`:''}${sets?'<br>세트: '+sets:''}`;
   onEquipChange();}
 let lastCls=undefined;
-function onEquipChange(){const gk=gearKey(S.eq);if(gk!==lastCls){if(state==='play'&&lastCls!==undefined)sfx.equip();lastCls=gk;const w=S.eq.weapon;setInstrument(w&&w.cls,w&&gTier(w));dressUp(P,gearOf(S.eq),CUR&&CUR.look);}const st=stat();$('clsName').textContent=st.cls?`${CLASS_INFO[st.cls].name} · ${itemName(S.eq.weapon)}`:'맨손 (악기를 장착하세요)';buildSlots();player.hp=Math.min(player.hp,st.maxHp);}
+function onEquipChange(){const gk=gearKey(S.eq);if(gk!==lastCls){if(state==='play'&&lastCls!==undefined)sfx.equip();lastCls=gk;const w=S.eq.weapon;setInstrument(w&&w.cls,w&&gTier(w),w&&w.lid);setAura(P,auraCol(gearKey(S.eq)));dressUp(P,gearOf(S.eq),CUR&&CUR.look);}const st=stat();$('clsName').textContent=st.cls?`${CLASS_INFO[st.cls].name} · ${itemName(S.eq.weapon)}`:'맨손 (악기를 장착하세요)';buildSlots();player.hp=Math.min(player.hp,st.maxHp);}
 function tipFor(it){const r=RAR[it.rar],um=upMul(it);let h=`<h4 style="color:${r.c}${it.leg?';text-shadow:0 0 8px #ff8a1a':''}">[${r.n}] ${esc(itemName(it))}</h4><div style="color:#a99f88;font-size:12px">${SLOTN[it.kind]||''} · ${it.leg?'<b style="color:#ff8a1a">★ 레전더리</b>':ROMAN[it.tier]+'단계'}${it.up?` · 강화 +${it.up}`:''}</div>`;
   if(it.kind==='weapon'){const A=Math.round(it.atk*um);h+=`${CLASS_INFO[it.cls].name} 악기<div style="font:18px 'Black Han Sans',sans-serif;color:#ff6a4a;margin:4px 0">공격력 ${A} <span style="font:12px 'Noto Sans KR';color:#cfc4ab">· 기본 공격 피해 ${Math.round(A*.9)}~${Math.round(A*1.1)} · 치명타 ${Math.round(A*1.9)}~</span></div>`;
-    if(it.leg)h+=`<div style="color:#ffb35a;font-size:12px;margin-bottom:4px">★ 레전더리 효과: ${esc(LEG.weapon[it.cls].p)}<br>★ 공격할 때 12% 확률로 <b>공명</b> 폭발 (주변 적에게 공격력의 80%)<br>★ <b>스킬을 마음대로 고를 수 있어요</b> (K 스킬 도감에서 Q·W·E·R 지정)</div>`;
+    if(it.leg)h+=`<div style="color:#ffb35a;font-size:12px;margin-bottom:4px">★ 고유 효과: <b>${esc(legOf(it).p)}</b><br>★ <b>스킬을 마음대로 고를 수 있어요</b> (K 스킬 도감에서 Q·W·E·R 지정)</div>`;
     h+='<div class="sks">'+it.skills.map((id,i)=>{const s=SKMAP[id];return `<div><b style="color:var(--amber)">${'QWER'[i]}</b> ${esc(s.name)}${s.pow?` <b style="color:#ff6a4a">${Math.round(A*s.pow)}${s.count>1?'×'+s.count:''}</b>`:''} <span style="color:#a99f88">— ${esc(s.desc)}</span></div>`;}).join('')+'</div>';}
   if(SLOTS.includes(it.kind)){h+=`방어 <b>${Math.round(it.def*um)}</b> · 최대 체력 <b>+${Math.round(it.hp*um)}</b>`;if(it.tier>=1||it.leg){const st2=SETS[setKey(it)];h+=`<div style="margin-top:4px;color:#8fe0c0;font-size:12px">${st2.n}: 2개 ${Object.entries(st2.b2).map(([k,v])=>ACCST[k][0]+' '+ACCST[k][1](v)).join(', ')} / 4개 ${Object.entries(st2.b4).map(([k,v])=>ACCST[k][0]+' '+ACCST[k][1](v)).join(', ')}</div>`;}}
   if(it.aff)h+='<div style="margin-top:4px">'+Object.entries(it.aff).map(([k,v])=>`<span style="color:#7ad46a">추가 · ${ACCST[k][0]} ${ACCST[k][1](v)}</span>`).join('<br>')+'</div>';
@@ -1537,11 +1587,15 @@ let craftTab='guitar';
 function buildCraft(){const tabs=[['guitar','기타'],['bass','베이스'],['drum','드럼'],['keys','키보드'],['vocal','보컬'],['hat','모자'],['top','상의'],['pants','하의'],['shoes','신발'],['acc','악세서리'],['leg','★ 레전더리'],['up','⚒ 강화']];
   if(craftTab==='up'){$('cTabs').innerHTML=tabs.map(([k,n])=>`<button data-t="${k}" class="${k===craftTab?'on':''}">${n}</button>`).join('');buildUpgrade();return;}
   $('cTabs').innerHTML=tabs.map(([k,n])=>`<button data-t="${k}" class="${k===craftTab?'on':''}">${n}</button>`).join('');
-  $('clist').innerHTML=(craftTab==='leg'?'<p class="s" style="margin:4px 0 8px;color:#ffb35a">버크 훌리: "주황빛 전설의 장비다. 희귀 재료가 잔뜩 필요해. 레전더리 악기는 스킬을 네 마음대로 고를 수 있고, 방어구 4개를 다 모으면 헤드라이너 세트 효과가 붙는다."</p>':'')+RECIPES.map((r,i)=>[r,i]).filter(([r])=>r.tab===craftTab).map(([r,i])=>{const ok=Object.entries(r.need).every(([k,v])=>S.mats[k]>=v);
-    if(r.leg){const L=r.kind==='weapon'?LEG.weapon[r.cls]:LEG[r.kind];const what=(r.kind==='weapon'?`${CLASS_INFO[r.cls].name} 악기 · 공격력 ${Math.round(68*1.9)}~ · ${esc(L.p)}`:`${SLOTN[r.kind]} · 방어 ${Math.round(22*SLOTW[r.kind]*1.9)} · 헤드라이너 세트`)+' · '+Object.entries(L.aff).map(([k,v])=>ACCST[k][0]+' '+ACCST[k][1](v)).join(', ');
+  let legBook='';if(craftTab==='leg')legBook=`<h4 style="margin:12px 0 6px;color:#ff8a1a">★ ${CLASS_INFO[legCls].name} 레전더리 도감 (20종)</h4><div class="legbook">`+LEGW[legCls].map((L,i)=>`<div><b style="color:${L.col};text-shadow:0 0 6px ${L.col}">${i+1}. ${esc(L.n)}</b><span>${esc(L.p)} · ${Object.entries(L.aff).map(([k,v])=>ACCST[k][0]+' '+ACCST[k][1](v)).join(', ')}</span></div>`).join('')+'</div>';
+  $('clist').innerHTML=(craftTab==='leg'?'<p class="s" style="margin:4px 0 8px;color:#ffb35a">버크 훌리: "주황빛 전설의 장비다. 직업마다 20가지가 있고, 하나하나 고유 효과가 달라. 스킬은 네 마음대로 고를 수 있고, 방어구 4개를 다 입으면 몸에서 오러가 피어오른다."</p><div class="legc">'+Object.entries(CLASS_INFO).map(([k,v])=>`<button data-lc="${k}" class="${k===legCls?'on':''}">${v.name}</button>`).join('')+'</div>':'')+RECIPES.map((r,i)=>[r,i]).filter(([r])=>r.tab===craftTab).map(([r,i])=>{const ok=Object.entries(r.need).every(([k,v])=>S.mats[k]>=v);
+    if(r.leg&&r.kind==='weapon'&&r.cls!==legCls)return '';
+    if(r.leg){const L=r.kind==='weapon'?null:LEG[r.kind];const what=r.kind==='weapon'?`공격력 ${Math.round(68*1.9)}~ · 아래 20종 중 하나가 무작위로 나와요`:`${SLOTN[r.kind]} · 방어 ${Math.round(22*SLOTW[r.kind]*1.9)} · 헤드라이너 세트 · `+Object.entries(L.aff).map(([k,v])=>ACCST[k][0]+' '+ACCST[k][1](v)).join(', ');
       return `<div class="rc" style="border-color:#ff8a1a"><div><b style="color:#ff8a1a">★ ${esc(r.name)}</b> <span>${what}</span><span class="need">${Object.entries(r.need).map(([k,v])=>`<i class="${S.mats[k]>=v?'':'no'}" ${RAREMAT.has(k)?'style="color:#c08aff"':''}>${MATS[k]} ${S.mats[k]}/${v}</i>`).join('')}</span></div><button data-r="${i}" ${ok?'':'disabled'}>제작</button></div>`;}
     const what=`${ROMAN[r.tier]}단계 · `+(r.kind==='weapon'?`${CLASS_INFO[r.cls].name} 악기 · 공격력 ${[16,24,34,46,60][r.tier]}~ · 랜덤 스킬 4개`:SLOTS.includes(r.kind)?`방어 ${Math.max(1,Math.round([3,6,10,15,22][r.tier]*SLOTW[r.kind]))}~ · 체력 +${Math.round([20,40,65,95,130][r.tier]*SLOTW[r.kind])}~${r.tier?` · ${SETS[r.tier].n}`:''}`:'무작위 능력치 2개')+(r.tier===4&&r.kind!=='acc'?' · <b style="color:#ffa53a">최고 단계</b>':'');
-    return `<div class="rc"><div><b>${esc(r.name)}</b> <span>${what}</span><span class="need">${Object.entries(r.need).map(([k,v])=>`<i class="${S.mats[k]>=v?'':'no'}" ${RAREMAT.has(k)?'style="color:#c08aff"':''}>${MATS[k]} ${S.mats[k]}/${v}</i>`).join('')}</span></div><button data-r="${i}" ${ok?'':'disabled'}>제작</button></div>`;}).join('');}
+    return `<div class="rc"><div><b>${esc(r.name)}</b> <span>${what}</span><span class="need">${Object.entries(r.need).map(([k,v])=>`<i class="${S.mats[k]>=v?'':'no'}" ${RAREMAT.has(k)?'style="color:#c08aff"':''}>${MATS[k]} ${S.mats[k]}/${v}</i>`).join('')}</span></div><button data-r="${i}" ${ok?'':'disabled'}>제작</button></div>`;}).join('')+legBook;}
+let legCls='guitar';
+$('clist').addEventListener('click',e=>{const b=e.target.closest('button[data-lc]');if(b){legCls=b.dataset.lc;buildCraft();}});
 $('cTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){craftTab=b.dataset.t;buildCraft();}});
 $('clist').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;const r=RECIPES[+b.dataset.r];if(!Object.entries(r.need).every(([k,v])=>S.mats[k]>=v))return;if(S.bag.indexOf(null)<0){sysMsg('가방이 꽉 찼어요');return;}
   for(const k in r.need)S.mats[k]-=r.need[k];const it=r.leg?makeLegend(r.kind,r.cls):makeItem(r.kind,r.tier,r.cls,r.name);addItem(it);if(it.leg){sfx.horn&&sfx.horn();camShake=.25;}updMats();sfx.craft();if(it.rar>=2)sfx.item();fx('feathers',player.pos.x,player.pos.z,{size:.5,cap:.8});
@@ -1811,7 +1865,7 @@ function render(){renderer.setRenderTarget(rt);renderer.render(scene,cam);render
 
 let last=performance.now(),mmT=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(state==='play'){update(dt);const hz=pickZombie(),hn=pickNPC(),hp=pickPile();glc.style.cursor=hz?'crosshair':(hn||hp)?'pointer':'default';
+  updAuras(dt);if(state==='play'){update(dt);const hz=pickZombie(),hn=pickNPC(),hp=pickPile();glc.style.cursor=hz?'crosshair':(hn||hp)?'pointer':'default';
     hovRing.visible=!!(hz||hp)&&hz!==player.target;if(hz)hovRing.position.set(hz.pos.x,.09,hz.pos.z);else if(hp)hovRing.position.set(hp.x,.09,hp.z);
     tgtRing.visible=!!player.target;if(player.target)tgtRing.position.set(player.target.pos.x,.09,player.target.pos.z);
     netTick(dt);updHUD();mmT-=dt;if(mmT<=0){mmT=.1;drawMinimap();if($('wm').classList.contains('on'))drawWM();}}
@@ -1824,7 +1878,7 @@ Promise.all([loadMap(),loadFx()]).then(()=>{N=O;buildWorld();buildInterior();N=O
   S.eq.weapon=makeItem('weapon',0,'guitar');refreshInv();updMats();newGame();$('tSub').textContent='준비 완료';requestAnimationFrame(loop);boot();
 }).catch(e=>{$('loginMsg').textContent='게임 데이터를 불러오지 못했어요';console.error(e);});
 $('again').onclick=()=>{if(MP.role==='client')return;$('over').classList.add('hide');newGame();state='play';if(MP.role==='host'){bcast({t:'reset'});for(const [id] of MP.peers)sendState(id);}};
-window.__g={MP:()=>MP,simTargets,acct:()=>ACCT,startWith,sprites,FXT,FXM:()=>FXM,fx,get G(){return G},player,zombies:()=>zombies,S:()=>S,castSkill,SKMAP,enter:()=>enterInterior(),exit:()=>exitInterior(),npcs:NPCS,openDlg,get inside(){return inside},stat,makeItem,makeLegend,refreshInv,onEquipChange,hurt,buildCodex,buildCraft,dmgTxt,setCraft:t=>{craftTab=t;}};
+window.__g={MP:()=>MP,simTargets,acct:()=>ACCT,startWith,sprites,FXT,FXM:()=>FXM,fx,get G(){return G},player,zombies:()=>zombies,S:()=>S,castSkill,SKMAP,enter:()=>enterInterior(),exit:()=>exitInterior(),npcs:NPCS,openDlg,get inside(){return inside},stat,makeItem,makeLegend,refreshInv,onEquipChange,hurt,buildCodex,buildCraft,dmgTxt,setCraft:t=>{craftTab=t;},LEGW,P:()=>P,camShake:v=>{camShake=v;}};
 }
 </script>
 </body>
