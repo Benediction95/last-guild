@@ -1198,7 +1198,7 @@ function spawnPoint(){N=O;let c=-1;for(let k=0;k<12;k++){c=nearestWalk(Math.floo
 let AC=null;const AUD={last:{}};
 function ac(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();setupAudio(AC);}if(AC.state==='suspended')AC.resume();}catch(e){}return AC;}
 function setupAudio(a){AUD.master=a.createGain();AUD.master.gain.value=muted?0:1;const comp=a.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;AUD.master.connect(comp);comp.connect(a.destination);
-  AUD.sfx=a.createGain();AUD.sfx.gain.value=.9;AUD.sfx.connect(AUD.master);AUD.mus=a.createGain();AUD.mus.gain.value=.3;AUD.mus.connect(AUD.master);setTimeout(applyOpt,0);
+  AUD.sfx=a.createGain();AUD.sfx.gain.value=.9;AUD.sfx.connect(AUD.master);AUD.mus=a.createGain();AUD.mus.gain.value=.12*OPT.mus/100;AUD.mus.connect(AUD.master);setTimeout(applyOpt,0);
   const ir=a.createBuffer(2,a.sampleRate*2.2,a.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.6);}
   AUD.rev=a.createConvolver();AUD.rev.buffer=ir;const rg=a.createGain();rg.gain.value=.5;AUD.rev.connect(rg);rg.connect(AUD.master);
   const nb=a.createBuffer(1,a.sampleRate*2,a.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;AUD.noise=nb;
@@ -1974,7 +1974,7 @@ let camShake=0,PAUSED=false;
 const OPT={master:100,mus:100,sfx:100,dmg:true,shake:true};try{Object.assign(OPT,JSON.parse(localStorage.getItem('nlg_opt')||'{}'));}catch(e){}
 
 function saveOpt(){try{localStorage.setItem('nlg_opt',JSON.stringify(OPT));}catch(e){}}
-function applyOpt(){if(AUD.master&&!muted)AUD.master.gain.value=OPT.master/100;if(AUD.mus)AUD.mus.gain.value=.3*OPT.mus/100;if(AUD.sfx)AUD.sfx.gain.value=.9*OPT.sfx/100;}
+function applyOpt(){if(AUD.master&&!muted)AUD.master.gain.value=OPT.master/100;if(AUD.mus)AUD.mus.gain.value=.12*OPT.mus/100;if(AUD.sfx)AUD.sfx.gain.value=.9*OPT.sfx/100;}
 function dmgTxt(p,d,crit,col){if(!OPT.dmg)return;const q=p.clone().setY(2.3+Math.random()*.4);q.x+=rnd(-.45,.45);q.z+=rnd(-.45,.45);
   if(crit){floats.push({p:q,txt:String(d),t:1.35,T:1.35,crit:true,col:'#ffe14a'});if(OPT.shake)camShake=Math.max(camShake,.16);}
   else floats.push({p:q,txt:String(d),t:.9,T:.9,dmg:true,col:col||'#ffffff'});
