@@ -2660,7 +2660,7 @@ const DEFS=[['rep','입구 수리','입구 체력을 최대치의 30% 고친다'
 const SHOP={tab:'gun',sub:null};
 function scrap(){return S.mats.scrap||0;}
 function pay(n){if(scrap()<n){floatTxt(player.pos.clone().setY(3.4),`고철이 ${n-scrap()}개 모자라요`,'#ff9a7a');sfx.empty&&sfx.empty();return false;}S.mats.scrap-=n;updMats();save();sfx.craft&&sfx.craft();return true;}
-function openShop(tab){SHOP.tab=tab||SHOP.tab;if(!S.own)S.own=[];if(!S.att)S.att={};if(!S.arm)S.arm={};toggleWin('shop',true);shopRender();}
+function openShop(tab){SHOP.tab=tab||SHOP.tab;SHOP.sub=null;if(!Array.isArray(S.own))S.own=[];if(!S.att||typeof S.att!=='object')S.att={};if(!S.arm||typeof S.arm!=='object')S.arm={};if(!S.ld||!Array.isArray(S.ld.w))shInit();if(!S.mats)S.mats={};if(!S.sup)S.sup={};if(!S.ammo)S.ammo=Object.assign({},AMMO0);toggleWin('shop',true);try{shopRender();}catch(e){console.error(e);$('shList').innerHTML=`<p class="s" style="color:#ff9a7a">목록을 그리다 문제가 생겼어요: ${esc(String(e&&e.message||e))}</p>`;}}
 function shopRender(){const T=[['gun','🔫 총기 제작'],['att','🔧 부품'],['arm','🪖 방어구 제작'],['sup','🥫 보급품'],['def','🛡 방어 시설']];
   $('shT').textContent={gun:'버크 훌리의 총기 제작소',att:'버크 훌리의 개조 작업대',arm:'버크 훌리의 방어구 제작소',sup:'서울촌놈의 보급 창고',def:'합주실 방어 시설'}[SHOP.tab];
   $('shS').innerHTML=`가진 고철 <span class="scr">${scrap()}</span>개 · 고철은 골목의 고철 더미·보급 상자·하메팀에게서 나와요`;
