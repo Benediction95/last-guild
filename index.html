@@ -2028,7 +2028,7 @@ function brSummary(m){sysMsg(`🎲 [${m.n}] 보상 추첨 — 기여한 사람 $
 function brApply(r,k){const T=ZT[k],got=[];let best=-1;
   if(r.m){const sc=T.wb?ri(120,200):ri(40,70)+(r.n||1)*12;addMats({scrap:sc});got.push(`고철 ${sc}`);addAmmo(pickAmmo(T.wb?3:1.5));got.push('탄약 꾸러미');}
   if(r.g!=null){const o=T.wb?{medkit:1,ration:2,bandage:2}:{bandage:2,ration:1};addSup(o);got.push('보급품 상자');best=Math.max(best,2);}
-  if(r.l){const c=myCls(),L=GUNS.filter(g=>g.c===c&&!(S.own||[]).includes(g.id));if(L.length){const w=L[ri(Math.max(0,L.length-8),L.length-1)];(S.own=S.own||[]).push(w.id);got.push(`★ ${w.n}`);best=4;banner(`★ 보상 총 획득! ${w.n}`);camShake=.3;sfx.horn&&sfx.horn();}}
+  if(r.l){const c=GCLS(myCls()),L=GUNS.filter(g=>g.c===c&&!(S.own||[]).includes(g.id));if(L.length){const w=L[ri(Math.max(0,L.length-8),L.length-1)];(S.own=S.own||[]).push(w.id);got.push(`★ ${w.n}`);best=4;banner(`★ 보상 총 획득! ${w.n}`);camShake=.3;sfx.horn&&sfx.horn();}}
   save();
   if(!got.length){sysMsg(`🎲 [${T.n}] 보상 추첨… 이번엔 꽝! 다음 기회에`);floatTxt(player.pos.clone().setY(3.4),'꽝…','#aaa');return;}
   const m={t:'brn',who:MYNAME,b:T.n,txt:got.join(', '),rar:best,top:r.top};
@@ -2051,7 +2051,8 @@ function shInit(){if(!S)return;const c=myCls();if(!S.ld||!Array.isArray(S.ld.w))
 const GWC={};function gw(id){if(!id||!GBY[id])return null;const a=(S&&S.att&&S.att[id])||{},k=id+JSON.stringify(a);if(GWC[k])return GWC[k];const w=Object.assign({},GBY[id]);
   if(a.sc)w.a=Math.min(99,w.a+(100-w.a)*.45);if(a.gr)w.a=Math.min(99,w.a+(100-w.a)*.2),w.gr=1;if(a.su)w.sup=1;if(a.mg)w.m=Math.round(w.m*1.5);return GWC[k]=w;}
 function curW(){return S&&S.ld?gw(S.ld.w[S.ld.cur]):null;}
-function wOff(w){if(!w||w.cat==='knife')return false;if(w.cat==='pistol')return false;return w.c!==myCls();}
+const GCLS=c=>c==='vocal'?'keys':c; // 파이로매니악은 메딕과 같은 기관단총을 씀
+function wOff(w){if(!w||w.cat==='knife')return false;if(w.cat==='pistol')return false;return w.c!==GCLS(myCls());}
 /* ---- 들킴 ---- */
 function detR(){if(inside||player.dead)return 0;const mv=SH.moving;let r=20;if(CROUCH)r*=mv?.5:.3;else if(!mv)r*=.8;else if(SH.run)r*=1.4;if(myCls()==='drum')r*=.5;if(SH.stealth>0)r*=.05;if(inSmoke(player.pos.x,player.pos.z))r*=.15;
   if(G&&G.phase==='night')r*=.85;if(typeof ENV!=='undefined'&&ENV.wx==='rain')r*=.85;return r;}
@@ -2727,8 +2728,8 @@ function shopRender(){const T=[['gun','🔫 총기 제작'],['att','🔧 부품'
   $('shS').innerHTML=`가진 고철 <span class="scr">${scrap()}</span>개 · 고철은 골목의 고철 더미·보급 상자·하메팀에게서 나와요`;
   $('shTabs').innerHTML=T.map(([k,n])=>`<button class="${SHOP.tab===k?'on':''}" data-t="${k}">${n}</button>`).join('');$('shTabs').onclick=e=>{const b=e.target.closest('button');if(b){SHOP.tab=b.dataset.t;SHOP.sub=null;shopRender();}};
   const sub=$('shSub'),L=$('shList');sub.innerHTML='';let h='';const own=id=>S.own.includes(id)||S.ld.w.includes(id)||Object.values(STARTER).some(a=>a.includes(id));
-  if(SHOP.tab==='gun'){const cs=Object.keys(CLSN).concat(['knife']),c=SHOP.sub||myCls();sub.innerHTML=cs.map(k=>`<button class="${c===k?'on':''}" data-s="${k}">${k==='knife'?'근접무기':CLSN[k]}${k===myCls()?' ★':''}</button>`).join('');
-    h=(c!=='knife'&&c!==myCls()?'<p class="s">다른 직업 총도 쓸 수 있지만 탄이 더 퍼져요.</p>':'')+GUNS.filter(g=>c==='knife'?g.cat==='knife':g.c===c).map(w=>{const o=own(w.id),pr=gunPrice(w),slots=w.cat==='knife'?[3]:w.cat==='pistol'?[2]:[0,1];
+  if(SHOP.tab==='gun'){const cs=Object.keys(CLSN).filter(k=>k!=='vocal').concat(['knife']),c=SHOP.sub||GCLS(myCls());sub.innerHTML=cs.map(k=>`<button class="${c===k?'on':''}" data-s="${k}">${k==='knife'?'근접무기':k==='keys'?'메딕 · 파이로매니악':CLSN[k]}${k===GCLS(myCls())?' ★':''}</button>`).join('');
+    h=(c!=='knife'&&c!==GCLS(myCls())?'<p class="s">다른 직업 총도 쓸 수 있지만 탄이 더 퍼져요.</p>':'')+GUNS.filter(g=>c==='knife'?g.cat==='knife':g.c===c).map(w=>{const o=own(w.id),pr=gunPrice(w),slots=w.cat==='knife'?[3]:w.cat==='pistol'?[2]:[0,1];
       return `<div class="sr ${o?'own':''}"><div><b>${w.n}</b> <small>${w.ty||'근접무기'} · 피해 ${w.d} · ${w.cat==='knife'?'공격':'연사'} ${w.r}/분${w.cat==='knife'?'':` · 명중 ${w.a} · 탄창 ${w.m} · 재장전 ${w.rl}초`} · ${w.ds||''}</small></div><div class="bt">${o?slots.map(i=>`<button data-eq="${w.id}:${i}" class="sec">${i+1}번에 들기</button>`).join(''):`<button data-buy="${w.id}">제작 · 고철 ${pr}</button>`}</div></div>`;}).join('');}
   else if(SHOP.tab==='att'){const ids=S.ld.w.filter(id=>id&&GBY[id]&&GBY[id].cat!=='knife');if(!ids.length)h='<p class="s">개조할 총이 없어요.</p>';
     h+=ids.map(id=>{const w=GBY[id],a=S.att[id]||{};return `<h4>${w.n}</h4>`+ATT.map(([k,n,d,pr])=>{const has=a[k]||(k==='su'&&w.sup);return `<div class="sr ${has?'own':''}"><div><b>${n}</b><small>${d}</small></div><div class="bt">${has?'<small>장착됨</small>':`<button data-att="${id}:${k}:${pr}">고철 ${pr}</button>`}</div></div>`;}).join('');}).join('');}
@@ -3332,7 +3333,7 @@ function qHandle(from,nm,op,id,x,z){if(op==='mk'){if(opBusy(id))return;const q=o
   else return;if(S2&&op!=='del'){const [w,t]=S2(q);say(w,t,true);}qPush();}
 function qDone(d){const S2=d.mk!=null?(()=>['본부',`${d.item} 작전 성공! 훌륭하다. 보급을 보낸다.`]):(QSAY[d.type]||{}).del;if(S2){const [w,t]=S2(d);say(w,t);}banner(d.mk!=null?`🎖 특수 작전 성공! ${d.ic} ${d.item}`:`📜 임무 완료! ${d.ic} ${d.item}`);sysMsg(`📜 ${d.n}님이 [${d.item}] 임무 완료! 모두에게 보상: ${qRewText(d.rew)}`);
   addMats({scrap:d.rew.scrap});for(let i=0;i<(d.rew.ammo||0);i++)addAmmo(pickAmmo(1.2));if(d.rew.sup)addSup(Object.assign({},d.rew.sup));
-  if(d.rew.gun){const c=myCls(),L=GUNS.filter(g=>g.c===c&&!(S.own||[]).includes(g.id));if(L.length){const w=L[ri(0,Math.min(L.length-1,8))];(S.own=S.own||[]).push(w.id);sysMsg(`🔫 보상 총: ${w.n} (버크 훌리 제작소에서 칸에 들 수 있어요)`);}}
+  if(d.rew.gun){const c=GCLS(myCls()),L=GUNS.filter(g=>g.c===c&&!(S.own||[]).includes(g.id));if(L.length){const w=L[ri(0,Math.min(L.length-1,8))];(S.own=S.own||[]).push(w.id);sysMsg(`🔫 보상 총: ${w.n} (버크 훌리 제작소에서 칸에 들 수 있어요)`);}}
   if(d.type==='rescue')evacStart();sfxS&&sfxS('vwin',null,null,.6,1,4000,'vw',8);save();}
 function myCarry(){return QST.list.find(q=>q.st==='carry'&&q.carrier===myId());}
 /* 험비가 와서 생존자를 태워 감 */
