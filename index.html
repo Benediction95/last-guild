@@ -790,7 +790,7 @@ function buildInterior(){
   ROOMLBL.length=0;ROOMLBL.push({t:'레어 룸',x:R1.cx,z:R1.z0+1.5},{t:'유니크 룸',x:R2.cx,z:R2.z0+1.5},{t:'에픽 룸 (가장 큰 방)',x:R3.cx,z:R3.z0+1.5},{t:'미디방',x:MB.x0+2,z:MB.cz},{t:'카운터',x:cmx,z:K0.z1+.5},{t:'라운지',x:LB.cx,z:LB.z0+.8},{t:'화장실',x:OB.cx,z:OB.cz},{t:'유리문',x:7.5,z:1.3});
   // 조명
   const lights=[[3,3,'#ffd8a0',1.3],[9,8,'#fff4e0',1],[10,18.5,'#fff4e0',1],[18,18.5,'#fff4e0',1],[26,18.5,'#fff4e0',1],[34,18.5,'#fff4e0',1],[41,18.5,'#fff4e0',.9],[cmx,K0.cz,'#ffe8c8',1.2],[LB.cx,LB.cz,'#ffd0a0',1.1],[OB.cx,OB.cz,'#f0f6ff',.7],[R1.cx,R1.cz,'#ffb070',1],[R2.cx,R2.cz,'#a0c0ff',1],[R3.cx,R3.cz-3,'#ff8aa0',1.1],[R3.cx,R3.cz+3,'#ff8aa0',1.1],[mx,MB.z0+3,'#7aa0ff',.9],[MB.cx,MB.z1-2,'#7aa0ff',.9]];
-  lights.forEach(([x,z,c,v])=>{const l=new THREE.PointLight(c,v,11,1.6);l.position.set(x,2.3,z);IN.add(l);});
+  lights.forEach(([x,z,c,v])=>{const l=new THREE.PointLight(c,v*.6,10,1.8);l.position.set(x,2.3,z);IN.add(l);});
   // NPC
   NPCS.push(makeNPC('서울촌놈','길드마스터',cmx,cz+1.9,Math.PI,{shirt:STD('#141414'),sleeve:STD('#141414'),skin:STD('#d0a888'),pants:STD('#1c1c1c')},'master',{hair:'#141010'}));
   NPCS.push(makeNPC('버크 훌리','악기·방어구 제작소',mx,mz+.9,0,{shirt:STD('#5a3a24'),sleeve:STD('#d8b890'),skin:STD('#c99a78'),pants:STD('#2a2a2a')},'craft',{beard:'#6a3a20',hat:'#2a2a2a'}));
@@ -1757,7 +1757,7 @@ const PALS={
   dusk:['#140e16','#2a1a26','#46283a','#6a3a46','#9a5040','#c8743a','#e8a050','#f4d08a','#2a2a3e','#4a4060','#6a5a7a','#3a5a5a','#5aa0a0','#b8644e','#8a6aa8','#ffd27a'].map(hx),
   night:['#05070d','#0c1220','#141e34','#1e2c4a','#2a3e62','#3e5880','#5a7aa6','#8aa8cc','#0e1a1a','#1a3236','#2a5a5a','#4aa0a0','#7affe8','#ffcf8a','#ff6a3a','#c8d8f0'].map(hx),
   inside:['#14100c','#2a2018','#3e3024','#5a4636','#7a6048','#9a7a5a','#c8a47a','#f0dcb8','#1e2a3a','#3a5a7a','#6a8ab0','#4a7a4a','#c83a2a','#ffd27a','#e8e8e6','#8a6aa8'].map(hx)};
-const GRADE={day:{lift:[.03,.025,.02],gain:[1.02,1,.96],sat:1.02},dusk:{lift:[.05,.01,.06],gain:[1.12,.92,.82],sat:1.12},night:{lift:[0,.02,.06],gain:[.8,.92,1.12],sat:.95},inside:{lift:[.02,.015,.01],gain:[1.06,1,.92],sat:1.05}};
+const GRADE={day:{lift:[.03,.025,.02],gain:[1.02,1,.96],sat:1.02},dusk:{lift:[.05,.01,.06],gain:[1.12,.92,.82],sat:1.12},night:{lift:[0,.02,.06],gain:[.8,.92,1.12],sat:.95},inside:{lift:[.01,.008,.006],gain:[.9,.84,.76],sat:1}};
 function envSet(k,w){const G0=GRADE[k];return G0;}
 function lerp3(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
 // 날씨: 날마다 정해짐 (방 안 모두 같음)
@@ -3087,7 +3087,7 @@ function update(dt){qTick(dt);updBossBar();if(MOBILE){$('mob').classList.toggle(
   for(let i=floats.length-1;i>=0;i--){floats[i].t-=dt;floats[i].p.y+=dt*1.4;if(floats[i].t<=0)floats.splice(i,1);}
   for(let i=bubbles.length-1;i>=0;i--){bubbles[i].t-=dt;if(bubbles[i].t<=0)bubbles.splice(i,1);}
   // 조명
-  if(inside){scene.background=C('#0a0a0c');scene.fog.near=500;scene.fog.far=900;sun.intensity=.35;sun.color.set('#ffffff');hemi.color.set('#f4f0e8');hemi.groundColor.set('#6a6a6a');hemi.intensity=.78;pLight.intensity=0;}
+  if(inside){scene.background=C('#0a0a0c');scene.fog.near=500;scene.fog.far=900;sun.intensity=.12;sun.color.set('#ffe6c8');hemi.color.set('#d8c8b0');hemi.groundColor.set('#2a2420');hemi.intensity=.42;pLight.intensity=0;}
   else{scene.fog.near=115;scene.fog.far=240;const df=dayLight();const bg=NIGHTC.bg.clone().lerp(DAYC.bg,df);scene.background=bg;scene.fog.color.copy(bg);
     sun.color.copy(NIGHTC.sun).lerp(DAYC.sun,df);sun.intensity=.32+df*.85;hemi.color.copy(NIGHTC.hs).lerp(DAYC.hs,df);hemi.groundColor.copy(NIGHTC.hg).lerp(DAYC.hg,df);hemi.intensity=.35+df*.12;
     const nf=1-df;pLight.intensity=nf*2.4;pLight.position.set(p.x,3.2+P.g.position.y,p.z);neon.intensity=nf*3.2+(Math.random()<.02?-2:0);
