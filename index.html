@@ -2071,7 +2071,7 @@ function shAng(){if(MOBILE){const z=nearestZ(22);if(z)return Math.atan2(z.pos.z-
 function spreadOf(w){let s=(1-w.a/100)*.42+.012;if(AIM)s*=.42;if(CROUCH)s*=.7;if(SH.moving)s*=1.45;if(wOff(w))s*=1.8;if(SH.setup>0)s*=.55;if(myCls()==='drum'&&w.cat==='pistol')s*=.8;if(w.gr)s*=.85;if(SH.belt>0)s*=.8;return s+SH.bloom;}
 function fireOnce(w){SH.shotT=performance.now();const p=player.pos,a0=shAng(),_f=(player.face=MOBILE?Math.atan2(Math.cos(shAng()),Math.sin(shAng())):player.face),spd=w.cat==='sniper'?170:120,rng=w.cat==='sniper'?75:w.cat==='mg'?48:w.cat==='smg'?36:30,sp=spreadOf(w);
   const a=a0+(Math.random()+Math.random()-1)*sp,mx=p.x+Math.cos(a0)*.95,mz=p.z+Math.sin(a0)*.95;
-  addBullet(mx,mz,a,spd,rng,{mine:true,w,dmg:w.d*(SH.setup>0?1.1:1)*(wOff(w)?.9:1),pi:w.pi});
+  addBullet(mx,mz,a,spd,rng,{mine:true,w,dmg:w.d*(SH.setup>0?1.1:1)*(wOff(w)?.9:1),pi:w.cat==='mg'?Math.max(w.pi||0,w.am==='heavy'||/미니건/.test(w.n)?3:2):w.pi});
   SH.bloom=Math.min(.32,SH.bloom+(1-w.a/100)*.05+(w.cat==='sniper'?.04:0));S.ld.mag[S.ld.cur]--;
   FLASH.position.set(mx,1.4,mz);if(GUNM&&GUNM.userData.G){const m=GUNM.userData.G.mz;P.g.updateMatrixWorld(true);FLASH.position.set(m[0],m[1],m[2]).applyMatrix4(GUNM.matrixWorld);}FLASH.visible=true;FLASH.scale.setScalar(w.cat==='mg'||w.cat==='sniper'?1.5:1);SH.flash=.05;FLIGHT.position.set(mx,1.6,mz);FLIGHT.intensity=w.sup?.6:3.2;
   HF.kick.x-=Math.cos(a0)*(w.cat==='sniper'?.35:.06);HF.kick.z-=Math.sin(a0)*(w.cat==='sniper'?.35:.06);if(w.cat==='sniper')camShake=Math.max(camShake,.08);
@@ -2178,7 +2178,7 @@ function bulletsTick(dt){let n=0;const n0=N;N=O;
     // 하메팀
     if(b.mine){let bestT=1e9,bz=null;for(const z of zombies){if(z.dead||(b.hit&&b.hit.has(z)))continue;const r=(ZT[z.kind].wb||z.siege)?1.4:ZT[z.kind].elite?.85:.6;const fx0=z.pos.x-ox,fz0=z.pos.z-oz,L=Math.hypot(nx-ox,nz2-oz)||.001,ux=(nx-ox)/L,uz=(nz2-oz)/L,tt=fx0*ux+fz0*uz;if(tt<-.2||tt>L+.2)continue;const ex=fx0-ux*tt,ez=fz0-uz*tt;if(ex*ex+ez*ez<r*r&&tt<bestT){bestT=tt;bz=z;}}
       if(bz){const mk=SH.mark.has(bz)?1.3:1;hurt(bz,b.dmg*mk,{basic:true,hitfx:false,ax:player.pos.x,az:player.pos.z});fx('hit',bz.pos.x,bz.pos.z,{size:.35,y:.9,cap:.3});SH.combat=20;
-        if(b.pi>0){b.pi--;(b.hit||(b.hit=new Set())).add(bz);}else{dead=true;nx=ox+b.dx*bestT;nz2=oz+b.dz*bestT;}}}
+        if(b.pi>0){b.pi--;b.dmg*=.8;(b.hit||(b.hit=new Set())).add(bz);}else{dead=true;nx=ox+b.dx*bestT;nz2=oz+b.dz*bestT;}}}
     b.px=ox;b.pz=oz;b.x=nx;b.z=nz2;b.left-=step;if(b.left<=0)dead=true;
     const tl=Math.min(3.2,b.spd*.026,Math.hypot(b.x-b.sx,b.z-b.sz));if(n<BMAX&&tl>.05){_bp.set(b.x-b.dx*tl/2,1.35,b.z-b.dz*tl/2);_bq.setFromAxisAngle(_by,Math.atan2(-b.dz,b.dx));_bs.set(tl,.2,.2);_bm.compose(_bp,_bq,_bs);BLINE.setMatrixAt(n++,_bm);}
     if(dead)BUL.splice(i,1);}
