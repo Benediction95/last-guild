@@ -355,6 +355,7 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
 <script src="skills.js"></script>
 <script>
 {
+try{if(localStorage.getItem('nlg_wipe')!=='shooter1'){localStorage.removeItem('nlg_chars_v1');localStorage.setItem('nlg_wipe','shooter1');}}catch(e){}
 Object.assign(CLASS_INFO.guitar,{name:'패스파인더',hp:280,color:'#9ad07a'});Object.assign(CLASS_INFO.bass,{name:'헤비거너',hp:360,color:'#e0a05a'});Object.assign(CLASS_INFO.drum,{name:'스토커',hp:260,color:'#9a9ab0'});Object.assign(CLASS_INFO.keys,{name:'메딕',hp:300,color:'#e87a7a'});Object.assign(CLASS_INFO.vocal,{name:'파이로매니악',hp:290,color:'#ff9a3a'});
 /* ================= 채팅 서버 설정 (Supabase 연결 시 두 줄만 채우면 됨) ================= */
 const CHAT_CFG={url:'https://riofikbgbshumjdkbbmu.supabase.co',key:'sb_publishable_EH1mqLV6-T1gvEDYdYxOTQ_MpBv03C6',channel:'guild-world'};
