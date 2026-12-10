@@ -309,7 +309,7 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
 <div id="bossbar" class="hide"><div id="bbN"></div><div class="bbb"><i id="bbI"></i></div><div id="bbT"></div></div>
 <div id="qtrack" class="pn hide"></div>
 <div id="book" class="ui pn win"><button class="x" data-close="book" aria-label="닫기">×</button><h2>📖 생존자 도감</h2><div id="bkTabs" class="tabs"></div><div id="bkBody"></div></div>
-<div id="qw" class="ui pn win"><button class="x" data-close="qw" aria-label="닫기">×</button><h2 id="qwT">서울촌놈의 작전 지시</h2><div class="tabs" id="qwTabs"><button data-qw="list" class="on">수시 의뢰</button><button data-qw="op">특수 작전 50</button></div><p class="s">임무는 45초마다 새로 들어와요. 맡은 임무만 지도에 표시돼요. 누가 맡든, 누가 끝내든 <b>작전에 있는 모두가 똑같이 보상</b>을 받아요. 멀고 위험할수록 보상이 커요.</p><div id="qlist"></div></div>
+<div id="qw" class="ui pn win"><button class="x" data-close="qw" aria-label="닫기">×</button><h2 id="qwT">서울촌놈의 작전 지시</h2><div class="tabs" id="qwTabs"><button data-qw="list" class="on">수시 의뢰</button><button data-qw="op">특수 작전 50</button></div><p class="s">임무는 20초마다 새로 들어오고, 서울촌놈은 20개까지 쌓여요. 맡은 임무만 지도에 표시돼요. 누가 맡든, 누가 끝내든 <b>작전에 있는 모두가 똑같이 보상</b>을 받아요. 멀고 위험할수록 보상이 커요.</p><div id="qlist"></div></div>
 <div id="mob" class="hide">
   <div id="joy"><div id="joyK"></div></div>
   <div id="mbtR"><button data-mk="C" class="mb sm">앉</button><button data-mk="X" class="mb" style="right:14px;bottom:126px">⇄</button><button data-mk="R" class="mb" style="right:70px;bottom:111px">⟳</button><button data-mk="E" class="mb" style="right:111px;bottom:70px">E</button><button data-mk="Q" class="mb" style="right:126px;bottom:14px">Q</button><button id="mAtk" class="mb atk">🔫</button></div>
@@ -2757,7 +2757,7 @@ const SHOP={tab:'gun',sub:null};
 function scrap(){return S.mats.scrap||0;}
 function pay(n){if(scrap()<n){floatTxt(player.pos.clone().setY(3.4),`고철이 ${n-scrap()}개 모자라요`,'#ff9a7a');sfx.empty&&sfx.empty();return false;}S.mats.scrap-=n;updMats();save();sfx.craft&&sfx.craft();return true;}
 function openShop(tab){SHOP.tab=tab||SHOP.tab;SHOP.sub=null;if(!Array.isArray(S.own))S.own=[];if(!S.att||typeof S.att!=='object')S.att={};if(!S.arm||typeof S.arm!=='object')S.arm={};if(!S.ld||!Array.isArray(S.ld.w))shInit();if(!S.mats)S.mats={};if(!S.sup)S.sup={};if(!S.ammo)S.ammo=Object.assign({},AMMO0);toggleWin('shop',true);try{shopRender();}catch(e){console.error(e);$('shList').innerHTML=`<p class="s" style="color:#ff9a7a">목록을 그리다 문제가 생겼어요: ${esc(String(e&&e.message||e))}</p>`;}}
-function shopRender(){const T=[['gun','🔫 총기 제작'],['att','🔧 부품'],['arm','🪖 방어구 제작'],['sup','🥫 보급품'],['def','🛡 방어 시설']];
+function shopRender(){const TA=[['gun','🔫 총기 제작'],['att','🔧 부품'],['arm','🪖 방어구 제작'],['sup','🥫 보급품'],['def','🛡 방어 시설']],T=TA.filter(([k])=>['sup','def'].includes(SHOP.tab)?['sup','def'].includes(k):!['sup','def'].includes(k));
   $('shT').textContent={gun:'버크 훌리의 총기 제작소',att:'버크 훌리의 개조 작업대',arm:'버크 훌리의 방어구 제작소',sup:'서울촌놈의 보급 창고',def:'합주실 방어 시설'}[SHOP.tab];
   $('shS').innerHTML=`가진 고철 <span class="scr">${scrap()}</span>개 · 고철은 골목의 고철 더미·보급 상자·하메팀에게서 나와요`;
   $('shTabs').innerHTML=T.map(([k,n])=>`<button class="${SHOP.tab===k?'on':''}" data-t="${k}">${n}</button>`).join('');$('shTabs').onclick=e=>{const b=e.target.closest('button');if(b){SHOP.tab=b.dataset.t;SHOP.sub=null;shopRender();}};
@@ -3494,9 +3494,10 @@ function genQuest(band,type){const n0=N;N=O;const sp=randSpot(QBANDS[band][0],QB
   if(type==='sup'){const it=D.L[ri(0,D.L.length-1)];ic=it[0];item=it[1];}else item=D.L[ri(0,D.L.length-1)];
   const q={id:QST.seq++,type,giver:D.g,band,ic,item,x:+sp.x.toFixed(1),z:+sp.z.toFixed(1),zone:zoneAt(sp.x,sp.z),m:meters(sp.x,sp.z),st:'open',by:'',carrier:null,cname:''};
   if(type==='data'){let bi=0,bd=1e9;OPS.forEach((o,i)=>{const d=Math.hypot(o.x-q.x,o.z-q.z);if(d<bd){bd=d;bi=i;}});q.dest=bi;const o=OPS[bi];if(o){q.trip=Math.round(bd*.76);}}q.pz=q.zone;q.far=qFar(q);q.zone=farZone(q.far);if(type==='rescue'){q.band=Math.random()<.25?3:band;q.zone=Math.min(3,q.band);q.far=[60,150,260,400][q.zone];q.trip=q.far;}q.rew=qRew(type,q.dx??q.x,q.dz??q.z,q);return q;}
-function qInit(){QST.list=[];for(let b=0;b<3;b++){const a=genQuest(b,b===1?'rescue':'data');if(a)QST.list.push(a);const c=genQuest(b,'sup');if(c)QST.list.push(c);}qSync();}
-function qRefill(dt){G.qgT=(G.qgT??45)-dt;if(G.qgT>0)return;G.qgT=45;for(const g of ['chon','buck']){const open=QST.list.filter(q=>q.st==='open'&&q.giver===g);if(open.length>=4){QST.list=QST.list.filter(q=>q!==open[0]);}
-    const b=ri(0,2),q=genQuest(b,g==='buck'?'sup':(Math.random()<.5?'data':'rescue'));if(q)QST.list.push(q);}qPush();}
+function qInit(){QST.list=[];for(let k=0;k<12;k++){const a=genQuest(k%3,qPickType('chon'));if(a)QST.list.push(a);}for(let b=0;b<3;b++){const c=genQuest(b,'sup');if(c)QST.list.push(c);}qSync();}
+const QMAX={chon:20,buck:8};const qPickType=g=>g==='buck'?'sup':(Math.random()<.68?'rescue':'data');
+function qRefill(dt){G.qgT=(G.qgT??20)-dt;if(G.qgT>0)return;G.qgT=20;for(const g of ['chon','buck']){const open=QST.list.filter(q=>q.st==='open'&&q.giver===g);if(open.length>=QMAX[g]){QST.list=QST.list.filter(q=>q!==open[0]);}
+    const b=ri(0,2),q=genQuest(b,qPickType(g));if(q)QST.list.push(q);}qPush();}
 function qGene(x,z){const q={id:QST.seq++,type:'gene',giver:'chon',band:2,ic:'🧬',item:'유전자 데이터',x:+x.toFixed(1),z:+z.toFixed(1),zone:zoneAt(x,z),m:meters(x,z),st:'go',by:'보스 사살',carrier:null,cname:''};q.rew=qRew('gene',x,z);QST.list.push(q);qPush();say('본부','보스 개체 사살 확인! 유전자 데이터가 떨어졌다. 회수해서 서울촌놈에게 넘겨라!',true);}
 function qPush(){if(MP.role==='host')bcast({t:'qs',L:QST.list});qSync();}
 function qAct(op,id,x,z){if(MP.role==='client'){sendHost({t:'qa',op,id,x,z,n:MYNAME});return;}qHandle(myId(),MYNAME,op,id,x,z);}
