@@ -160,6 +160,7 @@ body.mobile .ov{align-items:flex-start;overflow-y:auto;touch-action:pan-y;-webki
 .lack{color:#ff7a6a}#vdRm.on{background:#c83a2a!important;color:#fff!important}#vdec .row{display:flex;gap:6px;margin-top:6px}#vdec .row button{flex:1;padding:8px 4px;font-size:13px}
 #veCv{display:block;margin:0 auto 8px;background:radial-gradient(#2a3040,#101216)}.veg h4{margin:8px 0 4px;color:var(--amber);font-size:14px}.veg h4 small{color:#9a917c;font-weight:400;font-size:11px}.veo{display:flex;flex-wrap:wrap;gap:4px}
 .veo span{font:700 12px 'Noto Sans KR';padding:4px 8px;border:1px solid #4a4130;cursor:var(--cH);display:inline-flex;align-items:center;gap:4px}.veo span.on{border-color:var(--amber);color:var(--amber)}.veo i{width:12px;height:12px;display:inline-block;border:1px solid #000}
+#brFeed{position:fixed;left:50%;top:150px;transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(640px,92vw)}.bri{background:rgba(18,14,10,.88);border:1px solid #6a5634;border-radius:8px;padding:8px 14px;font:700 14px 'Noto Sans KR',sans-serif;color:#e8dcc0;text-align:center;box-shadow:0 4px 14px #0008;animation:briIn .35s ease-out;transition:opacity .7s}.bri.leg{border-color:#ff8a1a;box-shadow:0 0 18px #ff8a1a88;font-size:15px}.bri.out{opacity:0}.bri .tp{background:#ffb030;color:#231a0c;border-radius:4px;padding:0 5px;font-size:11px}@keyframes briIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1}}
 #drw{width:min(460px,96vw)}.drl{display:flex;flex-direction:column;gap:6px;margin:8px 0}.drl button{text-align:left;padding:10px 12px;font:700 14px 'Noto Sans KR'}.drl small{color:#9a917c;font-weight:400;margin-left:6px}#drBoard{width:100%;padding:12px;font-size:16px}
 #vext{width:min(560px,96vw)}#vbuf{width:min(520px,96vw)}.vbr{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:6px 0;border:1px solid #2a6a6a;background:rgba(58,255,216,.06)}.vbr b{flex:1;color:#7affe8}.vbr span{color:#9a917c;font-size:12px}
 body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bottom:calc(8px + env(safe-area-inset-bottom));zoom:.8}
@@ -248,6 +249,7 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
 <div id="vdec" class="ui pn hide"><h3>🛋 차 안 꾸미기</h3><p class="s" id="vdI"></p><div id="vdT"></div><div id="vdL"></div>
   <p class="s">가구를 고르고 바닥을 누르면 놓여요 · <kbd>R</kbd>·오른쪽 클릭 돌리기 · 초록 칸만 놓을 수 있어요</p><div class="row"><button id="vdRot" class="sec">↻ 돌리기</button><button id="vdRm" class="sec">🧹 치우기 모드</button><button id="vdX">다 꾸몄어요</button></div></div>
 <div id="vext" class="ui pn win"><button class="x" data-close="vext" aria-label="닫기">×</button><h2>🚐 외관 꾸미기</h2><p class="s">바꿀 때마다 재료가 들어가요. 합주실 옆에 세워진 차에 바로 반영돼요.</p><canvas id="veCv" width="360" height="220"></canvas><div id="veO"></div></div>
+<div id="brFeed"></div>
 <div id="drw" class="ui pn win"><button class="x" data-close="drw" aria-label="닫기">×</button><h2>🚁 운송 드론</h2><div id="drB"></div></div>
 <div id="vbuf" class="ui pn win"><button class="x" data-close="vbuf" aria-label="닫기">×</button><h2>✨ 버프 콘솔</h2><div id="vbB"></div></div>
 <div id="stash" class="ui pn win"><button class="x" data-close="stash" aria-label="닫기">×</button><h2>공용 창고</h2><p class="s">내 캐릭터 3명이 같이 쓰는 창고예요. 아이템을 끌어서 넣고 빼요. 재료는 버튼으로 옮겨요.</p>
@@ -1114,7 +1116,8 @@ SLOTS.forEach(sl=>RECIPES.push({tab:'leg',leg:true,kind:sl,tier:4,name:`레전�
 let S={bag:Array(30).fill(null),eq:{weapon:null,hat:null,top:null,pants:null,shoes:null,acc:null},mats:{},uid:1,gift:false,sup:{},hunger:100,thirst:100};
 Object.keys(MATS).forEach(k=>S.mats[k]=0);
 function rollRar(){const r=Math.random();return r<.04?3:r<.15?2:r<.4?1:0;}
-function makeItem(kind,tier,c,name){const rar=rollRar(),m=RAR[rar].m,it={uid:S.uid++,kind,tier,rar,up:0};
+let FORCE_RAR=null;
+function makeItem(kind,tier,c,name){const rar=FORCE_RAR!=null?FORCE_RAR:rollRar(),m=RAR[rar].m,it={uid:S.uid++,kind,tier,rar,up:0};
   if(kind==='weapon'){it.cls=c;it.atk=Math.round(([16,24,34,46,60][tier]+Math.random()*([4,5,7,9,12][tier]))*m);const pool=SKILL_DB[c].map(s=>s.id);const pick=[];while(pick.length<4){const id=pool[(Math.random()*pool.length)|0];if(!pick.includes(id))pick.push(id);}it.skills=pick;it.name=WNAMES[c][tier];}
   else if(SLOTS.includes(kind)){const w=SLOTW[kind];it.def=Math.max(1,Math.round([3,6,10,15,22][tier]*w*m*rnd(.9,1.1)));it.hp=Math.round([20,40,65,95,130][tier]*w*m*rnd(.9,1.1));it.name=ANAMES[kind][tier];}
   else if(kind==='acc'){it.name=ACCN[tier]||name;const keys=Object.keys(ACCST).filter(k=>k!=='def'),st={};const k1=keys[(Math.random()*keys.length)|0];let k2=k1;while(k2===k1)k2=keys[(Math.random()*keys.length)|0];
@@ -1894,12 +1897,33 @@ function drUI(){const w=$('drw');if(!w||!w.classList.contains('on'))return;const
       h+='<div class="drl">'+CPS.map((c,i)=>i===at?'':cpOk(i)?`<button data-to="${i}" ${DR.cd>0?'disabled':''}>${i?'🚁':'🏠'} ${c.n} <small>${Math.round(Math.hypot(c.x-CPS[at].x,c.z-CPS[at].z)/O.CELL*1.6)}m · ${['안전','주의','위험','매우 위험'][c.zone]}</small></button>`:`<button disabled>🔒 ${c.n} <small>아직 해금 안 됨 · 직접 가 보면 해금돼요</small></button>`).join('')+'</div><p class="s">해금한 곳으로만 부를 수 있어요. 드론이 오면 20초 기다리고, 탑승 신청한 사람만 태우고 떠나요. 탑승은 해금 안 해도 누구나 가능해요!</p>';}}
   $('drB').innerHTML=h;const bb=$('drBoard');if(bb)bb.onclick=()=>drReq('board');const bl=$('drLeave');if(bl)bl.onclick=()=>drReq('leave');
   $('drB').querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{if(!cpOk(+b.dataset.to))return;const at=DRSEL>=0?DRSEL:CPS.findIndex((c,i)=>near(i));drReq('call',at,+b.dataset.to);});}
+/* ================= 보스 보상 추첨 (기여한 사람만, 확률) ================= */
+function brRoll(kind,isTop){const T=ZT[kind],n=Math.max(1,G.night||1),r={};
+  if(T.wb){r.m=Math.random()<.55;if(Math.random()<.20)r.g=Math.random()<.35?3:2;r.l=Math.random()<(.04+(isTop?.03:0));}
+  else{r.m=Math.random()<Math.min(.6,.40+.03*n);if(Math.random()<Math.min(.20,.08+.015*n))r.g=Math.random()<Math.min(.40,.15+.05*n)?3:2;r.l=Math.random()<(.01+(isTop?.01:0));r.n=n;}
+  r.top=isTop?1:0;return r;}
+function bossLoot(z){if(MP.role==='client')return;const T=ZT[z.kind],tot=z.max||1,thr=T.wb?.03:.02,db=z.dmgBy||{};
+  const ids=Object.keys(db).filter(id=>db[id]>=tot*thr).sort((a,b)=>db[b]-db[a]);
+  const msg={t:'brs',n:T.n,c:ids.length};brSummary(msg);if(MP.role==='host')bcast(msg);
+  ids.forEach((id,i)=>{const r=brRoll(z.kind,i===0);if(id===myId()||id==='me')brApply(r,z.kind);else sendTo(id,{t:'brw',r,k:z.kind});});}
+function brSummary(m){sysMsg(`🎲 [${m.n}] 보상 추첨 — 기여한 사람 ${m.c}명 (피해를 충분히 넣은 사람만)`);}
+function brApply(r,k){const T=ZT[k],got=[];let best=-1;
+  if(r.m){const d=T.wb?{scrap:12,elec:5,amp:3,[T.rare||'amp']:2}:{scrap:6+r.n*2,wood:4,elec:2+r.n,amp:r.n>=3?1:0};addMats(d);got.push('재료 꾸러미');}
+  if(r.g!=null){const ks=['weapon','hat','top','pants','shoes'],kk=ks[ri(0,4)];const tr=T.wb?4:Math.min(4,2+Math.floor((r.n||1)/2));FORCE_RAR=r.g;let it;try{it=kk==='weapon'?makeItem('weapon',tr,S.cls||'guitar'):makeItem(kk,tr);}finally{FORCE_RAR=null;}if(addItem(it)){got.push(`[${RAR[it.rar].n}] ${it.name}`);best=Math.max(best,it.rar);}}
+  if(r.l){const ks=['weapon',...SLOTS],kk=ks[ri(0,4)];const L=makeLegend(kk,S.cls||'guitar');if(addItem(L)){got.push(`★[레전더리] ${L.name}`);best=4;banner(`★ 레전더리 획득! ${L.name}`);camShake=.3;sfx.horn&&sfx.horn();}}
+  save();
+  if(!got.length){sysMsg(`🎲 [${T.n}] 보상 추첨… 이번엔 꽝! 다음 기회에`);floatTxt(player.pos.clone().setY(3.4),'꽝…','#aaa');return;}
+  const m={t:'brn',who:MYNAME,b:T.n,txt:got.join(', '),rar:best,top:r.top};
+  if(MP.role==='client')sendHost(m);else{if(MP.role==='host')bcast(m);brNotice(m);}}
+function brNotice(m){const col=m.rar>=0?RAR[m.rar].c:'#e8dcc0';sysMsg(`🎁 ${m.who}님이 [${m.b}] 보상으로 ${m.txt} 획득!`);
+  const f=$('brFeed');if(!f)return;const d=document.createElement('div');d.className='bri'+(m.rar>=4?' leg':'');d.innerHTML=`🎁 <b>${esc(m.who)}</b>${m.top?' <span class="tp">기여 1등</span>':''} · ${esc(m.b)} 보상 — <span style="color:${col}">${esc(m.txt)}</span>`;f.appendChild(d);while(f.children.length>5)f.firstChild.remove();setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),700);},m.rar>=4?12000:8000);}
 
 /* ================= 간이 가이드북 ================= */
 const GUIDE=[
  ['목표',`<h5>🎸 길드합주실을 지켜라</h5><p>낙성대가 좀비 세상이 됐어요. 우리 아지트는 <b>지하 B1 길드합주실</b>뿐!</p><ul><li>오른쪽 위 <b>길드합주실 체력</b>이 0이 되면 함락돼요.</li><li>좀비는 전부 <b>합주실 입구</b>만 노려요.</li><li>밤을 버티고 아침을 맞을수록 강해져요.</li></ul>`],
  ['하루',`<h5>☀ 낮과 🌙 밤</h5><ul><li><b>낮</b>: 골목을 돌며 바닥 물건을 주워 재료와 장비를 모아요. 좀비가 적어요.</li><li><b>밤</b>: 좀비 떼가 입구로 몰려와요. 시간이 갈수록 대규모 습격이 와요.</li><li>밤은 <b>3~4명이 같이</b> 막는 기준이라 첫날 밤부터 아주 거세요. 혼자서는 못 버텨요.</li><li><b>성문 파쇄기</b>가 입구만 부수러 와요. 첫날 밤 2마리, 그다음 밤 3마리… 밤마다 1마리씩 늘어나요(최대 8마리). 경비 공격은 거의 안 먹히니 다 같이 때려야 해요.</li><li>입구 앞엔 <b>경비 3명</b>이 시간을 벌어 줘요.</li><li>위험하면 <b>H 귀환</b>으로 합주실에 돌아가요.</li></ul>`],
  ['드론',`<h5>🚁 운송 드론과 체크포인트</h5><ul><li>길드합주실 입구 앞 <b>착륙장</b>과, 길드에서 300~500m 떨어진 <b>체크포인트 5곳</b>(낙성대역 · 낙성대공원 입구 · 솔밭로 사거리 · 행운동 언덕 · 관악로 사거리)이 있어요.</li><li>착륙장 옆 <b>드론 호출기</b>를 눌러 목적지를 고르면 대형 운송 드론이 와서 <b>20초</b> 기다려요. 길드에서 부르면 <b>10초</b> 뒤에 오고, 체크포인트에서 부르면 드론이 <b>길드에서부터 날아오는 시간</b>만큼 걸려요.</li><li>드론(또는 호출기)을 눌러 <b>탑승 신청</b>을 하면 갈고리가 캐릭터에 걸려요. 20초가 지나면 출발!</li><li>탑승 신청을 안 한 사람은 두고 떠나요. 매달려 가는 동안엔 공격도, 피해도 없어요.</li><li><b>🔒 해금</b>: 체크포인트는 직접 걸어서(또는 드론을 타고) 가 봐야 해금돼요. 해금한 곳으로만 드론을 부를 수 있어요. 방장이 해금한 곳으로 부른 드론엔 <b>해금 안 한 사람도 탈 수 있고</b>, 도착하면 해금돼요.</li><li>체크포인트에도 호출기가 있어서 길드로 돌아올 수 있어요. 한 번 쓰면 20초 정비 시간이 있어요.</li><li>체크포인트 근처는 위험 지역이니 꼭 같이 가세요!</li></ul>`],
+ ['보상',`<h5>🎲 보스 보상 추첨</h5><ul><li><b>월드보스</b>와 <b>성문 파쇄기</b>를 잡으면, 싸움에 <b>기여한 사람만</b> 보상 추첨을 받아요.</li><li>기여 기준: 월드보스는 전체 체력의 3% 이상, 성문 파쇄기는 2% 이상 피해를 넣어야 해요. 구경만 하면 못 받아요.</li><li>무조건 받는 게 아니라 <b>확률</b>이에요. 꽝도 있어요!</li><li>월드보스: 재료 꾸러미 55% · 장비(희귀/영웅) 20% · 레전더리 4%</li><li>성문 파쇄기: 재료 꾸러미 43%~ · 장비 9.5%~ · 레전더리 1% — 밤이 깊어질수록 확률이 올라가요.</li><li>피해를 가장 많이 넣은 <b>기여 1등</b>은 레전더리 확률이 조금 더 높아요.</li><li>누가 무엇을 받았는지 화면 위에 알림으로 모두에게 보여요.</li></ul>`],
  ['직업',`<h5>🎤 다섯 직업</h5><ul><li><b>기타리스트</b> · <b>베이시스트</b> · <b>드러머</b> · <b>키보디스트</b> · <b>보컬</b></li><li>무기는 각자의 <b>악기</b>예요. 악기마다 스킬 4개(Q W E R)가 붙어 나와요.</li><li>다른 직업의 악기와 방어구는 만들거나 입을 수 없어요.</li><li>캐릭터는 3명까지 만들 수 있어요.</li></ul>`],
  ['장비',`<h5>🛠 제작과 등급</h5><ul><li>모은 재료로 미디방의 <b>버크 훌리</b>에게 악기·방어구를 만들어요.</li><li>등급: 일반 → 고급 → 희귀 → <span style="color:#8a4ad0"><b>영웅</b></span> → <span style="color:#d0600a"><b>레전더리</b></span></li><li>같은 세트 4부위를 모두 입으면 <b>T 세트 스킬</b>이 열려요. 5초마다 쓸 수 있어요.</li><li>레전더리 세트는 직업마다 20종. 몸에 <b>오러</b>가 둘러져요.</li><li>필요 없는 장비는 <b>분해</b>해서 재료로.</li></ul>`],
  ['지역',`<h5>🗺 위험 구역</h5><p>합주실에서 멀어질수록 좀비가 세지고 좋은 재료가 나와요.</p><ul><li><b style="color:#3a8a2a">안전권</b> → <b style="color:#b08a10">주택가 골목</b> → <b style="color:#c0600a">낙성대 외곽</b> → <b style="color:#c02a1a">사지(死地)</b></li><li><b>M 월드맵</b>에서 현재 위치와 구역을 볼 수 있어요.</li><li>재료가 어디서 나오는지는 <b>ESC → 도감</b>에 있어요.</li></ul>`],
@@ -1968,6 +1992,7 @@ function applyDmg(z,d,o){if(z.dead)return;const crit=o.crit;if(z.siege&&o.mod&&o
   if(z.kind==='ampman'&&!o.basic)d=Math.round(d*.5);if(z.armor>0){const a=Math.min(z.armor,d*.7);z.armor-=a;d=Math.round(d-a);if(z.armor<=0){zs('riot','armor',z.pos.x,z.pos.z);if(o.show)floatTxt(z.pos,'갑옷 파괴!','#cfd8e0');}}
   if(!(z.agro>0)){for(const o of zombies)if(!o.dead&&Math.abs(o.pos.x-z.pos.x)<8&&Math.abs(o.pos.z-z.pos.z)<8)o.agro=Math.max(o.agro||0,4);}z.agro=6;
   if(d>0&&!z.siege&&!ZT[z.kind].wb&&o.mod!=='knock'){const ax=o.ax!=null?o.ax:player.pos.x,az=o.az!=null?o.az:player.pos.z;let kx=z.pos.x-ax,kz=z.pos.z-az;const kl=Math.hypot(kx,kz)||1,kb=(o.basic?.28:.45)*(ZT[z.kind].elite?.3:1)*(z.kind==='brute'||z.kind==='riot'?.45:1);const n0=N;N=O;moveEnt(z.pos,kx/kl*kb,kz/kl*kb,.38);N=n0;z.hitT=.2;}
+  if((z.siege||ZT[z.kind].wb)&&d>0){const who=o.by&&o.by!=='me'?o.by:(o.by==='me'||o.show?myId():null);if(who&&who!=='npc'){z.dmgBy=z.dmgBy||{};z.dmgBy[who]=(z.dmgBy[who]||0)+Math.min(d,Math.max(0,z.hp));}}
   z.hp-=d;z.flash=.12;zSound(z.kind,'hit',z.pos.x,z.pos.z);if(!o.show){if(z.hp<=0)killZombie(z,false,o.by);if(o.mod==='stun')z.stun=Math.max(z.stun,1.5);if(o.mod==='slow')z.slow=3;if(o.mod==='burn')z.burn=3,z.burnD=o.bd||10;
     if(o.mod==='knock'){const dx=z.pos.x-o.ax,dz=z.pos.z-o.az,l=Math.hypot(dx,dz)||1;const n0=N;N=O;moveEnt(z.pos,dx/l*2.2,dz/l*2.2,.38);N=n0;}return;}
   dmgTxt(z.pos,d,crit,o.col);if(o.hitfx!==false)fx(crit?'crit':'hit',z.pos.x,z.pos.z,{size:crit?.7:.55,y:.6,cap:.4});
@@ -1976,7 +2001,7 @@ function applyDmg(z,d,o){if(z.dead)return;const crit=o.crit;if(z.siege&&o.mod&&o
   if(z.hp<=0)killZombie(z,false,'me');}
 const ZRARE={riot:['plate',.22],ampman:['speaker',.28],screamer:['vocalcord',.28],brute:['plate',.1],stalker:['vocalcord',.08],spitter:['speaker',.06]};
 const ZDROP={riot:()=>({scrap:ri(2,4),leather:ri(0,1)}),ampman:()=>({amp:1,elec:ri(1,2)}),spitter:()=>({elec:ri(0,1),wire:1}),brute:()=>({scrap:ri(2,4),leather:ri(1,2)}),screamer:()=>({string:ri(1,2)}),stalker:()=>({cloth:ri(1,2),leather:1}),boomer:()=>({scrap:ri(1,3)}),runner:()=>({cloth:1,string:ri(0,1)})};
-function killZombie(z,noBoom,by){if(z.dead)return;z.dead=true;z.deadT=0;if(ZT[z.kind].wb&&MP.role!=='client'){const m={t:'wb',ev:'kill',k:z.kind,n:by==='me'||by===myId()?MYNAME:by==='npc'?'경비':nameOf(by)};if(MP.role==='host')bcast(m);onWB(m);}if(z.kind!=='boomer')zSound(z.kind,'die',z.pos.x,z.pos.z);if(player.target===z)player.target=null;ofx('poof',z.pos.x,z.pos.z,{size:.5,cap:.6});
+function killZombie(z,noBoom,by){if(z.dead)return;z.dead=true;z.deadT=0;if((ZT[z.kind].wb||z.siege)&&MP.role!=='client')later(.6,()=>bossLoot(z));if(ZT[z.kind].wb&&MP.role!=='client'){const m={t:'wb',ev:'kill',k:z.kind,n:by==='me'||by===myId()?MYNAME:by==='npc'?'경비':nameOf(by)};if(MP.role==='host')bcast(m);onWB(m);}if(z.kind!=='boomer')zSound(z.kind,'die',z.pos.x,z.pos.z);if(player.target===z)player.target=null;ofx('poof',z.pos.x,z.pos.z,{size:.5,cap:.6});
   if(MP.role==='host'){bcast({t:'kill',id:z.id});if(by&&by!=='me'&&by!=='npc'&&!(z.kind==='boomer'&&!noBoom))sendTo(by,{t:'reward',k:z.kind});}
   if(z.kind==='boomer'&&!noBoom){if(by==='me')G.kills++;later(.05,()=>zExplode(z));return;}
   if(!by||by==='me')zReward(z.kind);}
@@ -2543,6 +2568,9 @@ function onMsg(from,m){if(m instanceof ArrayBuffer){if(MP.role==='client'&&from=
     case 'van':onHostVan(m.d,m.n);break;
     case 'bi':bossIntro(m.x,m.z);break;
     case 'dr':onDr(m.s);break;
+    case 'brw':brApply(m.r,m.k);break;
+    case 'brs':brSummary(m);break;
+    case 'brn':if(MP.role==='host'){bcast(m);brNotice(m);}else brNotice(m);break;
     case 'drq':if(MP.role==='host')drHandle(from,m.n,m.op,m.a,m.b);break;
     case 'state':if(m.van)onHostVan(m.van,m.vn);if(m.dr)onDr(m.dr);if(m.qs){QST.list=m.qs;qSync();}MP.ready=true;MP.diff=m.diff||0;resetPiles();for(const i of m.dead){const pl=piles[i];if(pl){pl.alive=false;setPile(pl,false);}}applyG(m,true);banner(`게임에 참가했다 · 난이도 ${DIFF[MP.diff].n}`);updStatus();break;
     case 'g':applyG(m);break;
@@ -2664,7 +2692,7 @@ function spawnWB(kind){const n0=N;N=O;kind=kind||WBK.filter(k=>k!==G.wbLast)[ri(
 function onWB(m){const T=ZT[m.k];if(!T)return;
   if(m.ev==='spawn'){bossIntro(m.x,m.z);banner(`⚠ 월드보스 ${T.n} 출현!`);sysMsg(`⚠ 월드보스 [${T.n}] 출현 — ${placeText(m.x,m.z)}. ${T.info}. 밤이 오면 사라져요.`);sfx.horn&&sfx.horn();sfx.siren&&sfx.siren();if(MP.role==='client')G.wb={k:m.k,x:m.x,z:m.z,left:wbLeft()};}
   if(m.ev==='gone'){sysMsg(`월드보스 [${T.n}]가 어둠 속으로 사라졌다…`);banner(`${T.n}가 사라졌다`);G.wb=null;}
-  if(m.ev==='kill'){G.wb=null;banner(`★ 월드보스 ${T.n} 처치! ★`);sysMsg(`★ ${m.n}님이 월드보스 [${T.n}]를 쓰러뜨렸다! 방에 있는 모두에게 보상!`);camShake=.35;wbReward(m.k);}}
+  if(m.ev==='kill'){G.wb=null;banner(`★ 월드보스 ${T.n} 처치! ★`);sysMsg(`★ ${m.n}님이 월드보스 [${T.n}]를 쓰러뜨렸다! 기여한 사람들에게 보상 추첨!`);camShake=.35;}}
 function wbReward(k){const T=ZT[k];addMats({scrap:20,elec:8,amp:4,[T.rare||'amp']:T.rare==='baton'?2:3});const it=lootItem(4);addItem(it);sysMsg(`보상: [${RAR[it.rar].n}] ${it.name}`);
   if(Math.random()<.2){const ks=['weapon',...SLOTS],kk=ks[ri(0,4)];const L=makeLegend(kk,S.cls||'guitar');if(addItem(L)){banner(`★ 레전더리 획득! ${L.name}`);sysMsg(`★ 월드보스 보상으로 레전더리 [${L.name}] 획득!`);}}save();}
 function wbLeft(){return G.phase==='day'?G.t+PH[1].dur:G.phase==='dusk'?G.t:0;}
