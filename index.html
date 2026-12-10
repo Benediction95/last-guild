@@ -75,7 +75,7 @@ svg.g{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .sk .ic{width:40px;height:40px;background:#16140f;border:1px solid #4a3f2c;color:var(--amber);display:grid;place-items:center}
 .sk.on{background:rgba(240,180,90,.1)}.sk.on .ic{border-color:var(--amber)}
 .sk b{font-size:14px}.sk span{display:block;font-size:12px;color:#b0a68f}
-#inv{width:min(980px,97vw)}.ninv{display:grid;grid-template-columns:300px 1fr;gap:18px}.ninv h4{margin:8px 0 5px;color:var(--amber)}
+#inv{width:min(980px,97vw)}#stash{width:min(1000px,98vw)!important;max-width:98vw!important}.stg2{display:grid;grid-template-columns:auto auto;gap:22px;align-items:start}#stG,#stMyG{position:relative;background:repeating-linear-gradient(0deg,#2a251c 0 1px,transparent 1px 52px),repeating-linear-gradient(90deg,#2a251c 0 1px,transparent 1px 52px),#120f0b;border:1px solid #3a3326}#stG .gi,#stMyG .gi{position:absolute;box-sizing:border-box;border:1px solid #5a4e38;background:linear-gradient(#2a2418,#1c1810);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:11px;color:#d8ccb0;text-align:center;line-height:1.1}#stG .gi:hover,#stMyG .gi:hover{border-color:var(--amber)}#stG .gi .ic,#stMyG .gi .ic{font-size:22px}#stG .gi .n,#stMyG .gi .n{position:absolute;right:3px;bottom:1px;font:700 11px 'Share Tech Mono',monospace;color:#ffe08a}.ninv{display:grid;grid-template-columns:300px 1fr;gap:18px}.ninv h4{margin:8px 0 5px;color:var(--amber)}
 .ninv .wq{display:flex;gap:8px;align-items:center;padding:6px 8px;border:1px solid #3a3326;margin-bottom:5px;background:#16130e}.ninv .wq.on{border-color:var(--amber)}.ninv .wq kbd{min-width:18px;text-align:center}.ninv .wq b{color:#e8dcc0;font-size:13px}.ninv .wq small{display:block;color:#a99f88;font-size:11px}
 #ivG{position:relative;background:repeating-linear-gradient(0deg,#2a251c 0 1px,transparent 1px 52px),repeating-linear-gradient(90deg,#2a251c 0 1px,transparent 1px 52px),#120f0b;border:1px solid #3a3326}
 #ivG .gi{position:absolute;box-sizing:border-box;border:1px solid #5a4e38;background:linear-gradient(#2a2418,#1c1810);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:11px;color:#d8ccb0;text-align:center;line-height:1.1;user-select:none}
@@ -293,9 +293,8 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
 <div id="brFeed"></div>
 <div id="drw" class="ui pn win"><button class="x" data-close="drw" aria-label="닫기">×</button><h2>🚁 운송 드론</h2><div id="drB"></div></div>
 <div id="vbuf" class="ui pn win"><button class="x" data-close="vbuf" aria-label="닫기">×</button><h2>✨ 버프 콘솔</h2><div id="vbB"></div></div>
-<div id="stash" class="ui pn win"><button class="x" data-close="stash" aria-label="닫기">×</button><h2>공용 창고</h2><p class="s">내 캐릭터 3명이 같이 쓰는 창고예요. 아이템을 끌어서 넣고 빼요. 재료는 버튼으로 옮겨요.</p>
-  <div class="stg"><div><h4>창고 (40칸)</h4><div class="bag" id="stBag"></div></div><div><h4>내 가방</h4><div class="bag" id="stMy"></div></div></div>
-  <h4 style="margin:14px 0 6px">재료</h4><div id="stMats" class="stm"></div></div>
+<div id="stash" class="ui pn win"><button class="x" data-close="stash" aria-label="닫기">×</button><h2>공용 창고</h2><p class="s">내 캐릭터 3명이 같이 쓰는 창고예요. 묶음을 누르면 반대쪽으로 옮겨요. 창고는 10×8칸이에요.</p>
+  <div class="stg2"><div><h4>창고 <span id="stCap"></span></h4><div class="grid" id="stG"></div></div><div><h4>내 가방 <span id="stMyCap"></span></h4><div class="grid" id="stMyG"></div><div class="row" style="margin-top:8px;gap:6px;display:flex;flex-wrap:wrap"><button id="stAllIn">고철 전부 넣기</button><button id="stAllOut" class="sec">고철 전부 빼기</button></div><p class="s" id="stTip"></p></div></div></div>
 <div id="trade" class="ui pn win"><button class="x" id="trX" aria-label="거래 취소">×</button><h2 id="trT">거래</h2><p class="s">가방 아이템을 누르면 거래 칸에 올라가요. 한 번 더 누르면 내려가요. 둘 다 <b>거래 확정</b>을 누르면 바뀌어요. 무언가 바꾸면 확정이 풀려요.</p>
   <div class="trg"><div><h4>내가 줄 것</h4><div class="bag tro" id="trMine"></div><div id="trMyMats" class="trm"></div><div class="trst" id="trMySt"></div></div>
     <div><h4 id="trTheirH">받을 것</h4><div class="bag tro" id="trTheirs"></div><div id="trTheirMats" class="trm"></div><div class="trst" id="trThSt"></div></div></div>
@@ -676,7 +675,7 @@ const LOOT={
   cache:{n:'보급 상자',c:'#55663a',eq:1,geo:()=>new THREE.BoxGeometry(1,1,1),sc:[.9,.62,.62],y:.31,give:z=>({scrap:ri(12,25)+z*5,ammo:pickAmmo(2+z*.4),sup:Object.assign(pickSup({can:3,ration:2,water:3,ion:1},2),Math.random()<.5?{bandage:1}:{},Math.random()<.15+z*.08?{medkit:1}:{})})}};
 const LOOTW=[{scrap:30,food:22,drink:22,ammo:16,med:7,cache:3},{scrap:26,food:20,drink:20,ammo:20,med:9,cache:5},{scrap:22,food:18,drink:18,ammo:24,med:11,cache:7},{scrap:18,food:16,drink:16,ammo:28,med:13,cache:9}];
 function pickSup(W,n){const o={};let tot=0;for(const k in W)tot+=W[k];for(let i=0;i<n;i++){let r=Math.random()*tot;for(const k in W){r-=W[k];if(r<=0){o[k]=(o[k]||0)+1;break;}}}return o;}
-const AMMOB={pistol:[8,20],smg:[15,35],mg:[25,60],sniper:[3,8],heavy:[1,3]};
+const AMMOB={pistol:[12,26],smg:[25,55],mg:[80,160],sniper:[4,10],heavy:[2,4]};
 function pickAmmo(mul){const W={};(S.ld?S.ld.w:[]).forEach((id,i)=>{const w=gw(id);if(w&&w.am)W[w.am]=(W[w.am]||0)+(i<2?3:1);});let t;if(!Object.keys(W).length||Math.random()<.15){const all=['pistol','smg','mg','sniper'];t=all[ri(0,all.length-1)];}else{let tot=0;for(const k in W)tot+=W[k];let r=Math.random()*tot;for(const k in W){r-=W[k];if(r<=0){t=k;break;}}t=t||Object.keys(W)[0];}const b=AMMOB[t];return {[t]:Math.max(1,Math.round(ri(b[0],b[1])*mul))};}
 function lootItem(z,kind){const tier=Math.min(4,Math.floor(z*1.05+Math.random()*1.4));const k=kind||['weapon','hat','top','pants','shoes','acc'][ri(0,5)];
   if(k==='weapon'){const cs=Object.keys(CLASS_INFO);return makeItem('weapon',tier,cs[ri(0,cs.length-1)]);}return makeItem(k,k==='acc'?Math.min(2,tier):tier);}
@@ -1198,7 +1197,8 @@ const INV={scrap:['고철',1,1,500,'⚙️','m'],can:['통조림',1,1,4,'🥫'],
   a_pistol:['권총탄',1,1,60,'🔸','am'],a_smg:['기관단총탄',1,1,90,'🔸','am'],a_mg:['기관총탄',2,1,200,'🟠','am'],a_sniper:['저격탄',1,1,20,'🔺','am'],a_heavy:['대구경탄',2,1,6,'🟥','am']};
 function invCnt(k){if(k==='scrap')return S.mats.scrap||0;if(k.startsWith('a_'))return S.ammo&&S.ammo[k.slice(2)]||0;return S.sup&&S.sup[k]||0;}
 function invStacks(over){const L=[];for(const k in INV){let n=invCnt(k)+(over&&over[k]||0);const d=INV[k];let ix=0;while(n>0){const q=Math.min(n,d[3]);L.push({k,n:q,w:d[1],h:d[2],id:k+'#'+(ix++)});n-=q;}}return L;}
-function invPack(L,part,lay){bagDim();const g=Array.from({length:GH_},()=>Array(GW_).fill(0)),out=[];L=L.slice().sort((a,b)=>b.w*b.h-a.w*a.h||(a.k<b.k?-1:1));
+function invPack(L,part,lay){bagDim();return packGrid(L,GW_,GH_,part,lay);}
+function packGrid(L,GW_,GH_,part,lay){const g=Array.from({length:GH_},()=>Array(GW_).fill(0)),out=[];L=L.slice().sort((a,b)=>b.w*b.h-a.w*a.h||(a.k<b.k?-1:1));
   const fits=(x,y,w,h)=>{if(x<0||y<0||x+w>GW_||y+h>GH_)return false;for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(g[j][i])return false;return true;};
   if(lay){const rest=[];for(const it of L){const P=lay[it.id];if(P){const [x,y,r]=P,w=r?it.h:it.w,h=r?it.w:it.h;if(fits(x,y,w,h)){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)g[j][i]=1;out.push(Object.assign({},it,{x,y,w,h,r:r?1:0}));continue;}}rest.push(it);}L=rest;}
   for(const it of L){let ok=false;for(const [w,h] of [[it.w,it.h],[it.h,it.w]]){for(let y=0;y<GH_&&!ok;y++)for(let x=0;x<GW_&&!ok;x++)if(fits(x,y,w,h)){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)g[j][i]=1;out.push(Object.assign({},it,{x,y,w,h,r:w!==it.w?1:0}));ok=true;}if(ok)break;}if(!ok){if(part){(out.over=out.over||[]).push(it);continue;}return null;}}return out;}
@@ -3285,13 +3285,24 @@ function saveStash(){clearTimeout(stashT);stashT=setTimeout(()=>{const data=Obje
   if(ACCT.mode==='online'&&NET.sb&&NET.uid)NET.sb.from('stash').upsert({user_id:NET.uid,data,updated_at:new Date().toISOString()}).then(r=>{if(r.error)console.warn(r.error);});
   else try{localStorage.setItem('nlg_stash_v1',JSON.stringify(data));}catch(e){}},400);}
 function reuid(x,into){if(x)x.uid=into==='st'?1e6+(STASH.uid++):S.uid++;}
-function refreshStash(){if(!STASH.ok){$('stBag').innerHTML='<p class="s">창고를 불러오는 중…</p>';return;}
-  $('stBag').innerHTML=STASH.items.map((it,i)=>`<div class="cell" data-dst="st:${i}">${itemHTML(it)}</div>`).join('');
-  $('stMy').innerHTML=S.bag.map((it,i)=>`<div class="cell" data-dst="bag:${i}">${itemHTML(it)}</div>`).join('');
-  const row=(k,n,mine,st,typ)=>`<div><span>${n}</span><b title="내 것">${mine}</b><button data-sm="${typ}:${k}:in" ${mine?'':'disabled'}>넣기 ▶</button><button data-sm="${typ}:${k}:out" ${st?'':'disabled'}>◀ 빼기</button><b title="창고">${st}</b></div>`;
-  $('stMats').innerHTML=Object.keys(MATS).map(k=>row(k,MATS[k],S.mats[k]||0,STASH.mats[k]||0,'m')).join('');}
-$('stMats').addEventListener('click',e=>{const b=e.target.closest('button[data-sm]');if(!b||!STASH.ok)return;const [t,k,dir]=b.dataset.sm.split(':');const A=t==='m'?S.mats:S.sup,Bx=t==='m'?STASH.mats:STASH.sup;
-  if(dir==='in'){Bx[k]=(Bx[k]||0)+(A[k]||0);A[k]=0;}else{A[k]=(A[k]||0)+(Bx[k]||0);Bx[k]=0;}sfx.pick();save();saveStash();updMats();refreshStash();});
+const STW=10,STH=8;
+function stCnt(k){return STASH.c&&STASH.c[k]||0;}
+function stStacks(over){const L=[];for(const k in INV){let n=stCnt(k)+(over&&over[k]||0);const d=INV[k];let ix=0;while(n>0){const q=Math.min(n,d[3]);L.push({k,n:q,w:d[1],h:d[2],id:k+'#'+(ix++)});n-=q;}}return L;}
+function stRoom(k,n){let lo=0,hi=n;if(packGrid(stStacks({[k]:n}),STW,STH))return n;while(lo<hi){const m=(lo+hi+1)>>1;if(packGrid(stStacks({[k]:m}),STW,STH))lo=m;else hi=m-1;}return lo;}
+function invTake(k,n){if(k==='scrap')S.mats.scrap=(S.mats.scrap||0)-n;else if(k.startsWith('a_'))S.ammo[k.slice(2)]=(S.ammo[k.slice(2)]||0)-n;else S.sup[k]=(S.sup[k]||0)-n;}
+function invPut(k,n){if(k==='scrap')S.mats.scrap=(S.mats.scrap||0)+n;else if(k.startsWith('a_'))S.ammo[k.slice(2)]=(S.ammo[k.slice(2)]||0)+n;else S.sup[k]=(S.sup[k]||0)+n;}
+function stMigrate(){if(!STASH.c){STASH.c={};if(STASH.mats&&STASH.mats.scrap)STASH.c.scrap=STASH.mats.scrap;for(const k in STASH.sup||{})if(INV[k]&&STASH.sup[k])STASH.c[k]=STASH.sup[k];}}
+function stMove(k,dir,all){if(!STASH.ok)return;stMigrate();const want=all?(dir==='in'?invCnt(k):stCnt(k)):Math.min(INV[k][3],dir==='in'?invCnt(k):stCnt(k));if(want<=0)return;
+  if(dir==='in'){const n=stRoom(k,want);if(n<=0){$('stTip').textContent='창고가 꽉 찼어요';return;}invTake(k,n);STASH.c[k]=stCnt(k)+n;}
+  else{const n=invRoom(k,want);if(n<=0){$('stTip').textContent='가방이 꽉 찼어요';return;}STASH.c[k]-=n;invPut(k,n);}
+  sfx.pick&&sfx.pick();save();saveStash();updMats();shHUD(true);refreshStash();}
+function gridHTML(P,mine){return P.map(it=>{const d=INV[it.k];return `<div class="gi ${d[5]||''}" data-k="${it.k}" data-m="${mine?1:0}" style="left:${it.x*CELLP+2}px;top:${it.y*CELLP+2}px;width:${it.w*CELLP-4}px;height:${it.h*CELLP-4}px"><span class="ic">${d[4]}</span>${it.w*it.h>1||d[0].length<4?d[0]:''}<span class="n">${it.n}</span></div>`;}).join('');}
+function refreshStash(){const G1=$('stG'),G2=$('stMyG');if(!STASH.ok){G1.innerHTML='<p class="s">창고를 불러오는 중…</p>';return;}stMigrate();
+  const P1=packGrid(stStacks(),STW,STH,true)||[],P2=invPack(invStacks(),true,S.ilay||{})||[];
+  G1.style.width=STW*CELLP+'px';G1.style.height=STH*CELLP+'px';G2.style.width=GW_*CELLP+'px';G2.style.height=GH_*CELLP+'px';
+  G1.innerHTML=gridHTML(P1,0);G2.innerHTML=gridHTML(P2,1);$('stCap').textContent=`${P1.reduce((a,b)=>a+b.w*b.h,0)} / ${STW*STH}칸`;$('stMyCap').textContent=`${P2.reduce((a,b)=>a+b.w*b.h,0)} / ${GW_*GH_}칸`;
+  const on=e=>{const b=e.target.closest('.gi');if(!b)return;stMove(b.dataset.k,b.dataset.m==='1'?'in':'out',false);};G1.onclick=on;G2.onclick=on;
+  $('stAllIn').onclick=()=>stMove('scrap','in',true);$('stAllOut').onclick=()=>stMove('scrap','out',true);}
 function buildCraft(){const IT={guitar:'기타',bass:'베이스',drum:'드럼',keys:'키보드',vocal:'보컬'},my=S.cls||'guitar';if(IT[craftTab]&&craftTab!==my)craftTab=my;const tabs=[[my,IT[my]+' (내 악기)'],['hat','모자'],['top','상의'],['pants','하의'],['shoes','신발'],['acc','악세서리'],['leg','★ 레전더리'],['up','⚒ 강화']];
   if(craftTab==='up'){$('cTabs').innerHTML=tabs.map(([k,n])=>`<button data-t="${k}" class="${k===craftTab?'on':''}">${n}</button>`).join('');buildUpgrade();return;}
   $('cTabs').innerHTML=tabs.map(([k,n])=>`<button data-t="${k}" class="${k===craftTab?'on':''}">${n}</button>`).join('');
