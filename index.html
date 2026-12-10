@@ -1400,7 +1400,7 @@ function curFD(){return inVan?FDv:inside?FDi:FD;}
 function goTo(p,mark){const i=Math.floor(gx(p.x)),j=Math.floor(gz(p.z));if(i<0||j<0||i>=N.GW||j>=N.GH)return;let c=idx(i,j);const exact=N.walk[c];if(!exact)c=nearestWalk(i,j,12);if(c<0)return;
   player.dest=exact?new THREE.Vector3(p.x,0,p.z):new THREE.Vector3(wx(c%N.GW+.5),0,wz(((c/N.GW)|0)+.5));bfs(curFD(),[c],2500);player.recall=0;if(mark)clickMark(player.dest);}
 addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
-glc.addEventListener('mousedown',e=>{if(e.button!==0||state!=='play')return;ac();mDown=true;closeDlg();if(inVan&&DEC.on&&(DEC.sel||DEC.rm)){decClick();return;}if(!inside&&!player.carried){const dh=drPick();if(dh){drOpen(dh);return;}}
+glc.addEventListener('mousedown',e=>{if(e.button!==0||state!=='play')return;ac();mDown=true;closeDlg();player.vanGo=0;if(inVan&&DEC.on&&(DEC.sel||DEC.rm)){decClick();return;}if(!inside&&!player.carried){const dh=drPick();if(dh){drOpen(dh);return;}}if(!inside&&!player.carried&&VANPOS){const [vx,vy]=project(tmp.set(VANPOS.x,1.2,VANPOS.z));if(Math.hypot(mouse.x-vx,mouse.y-vy)<55){player.vanGo=1;player.target=null;goTo(new THREE.Vector3(VANPOS.door.x,0,VANPOS.door.z),true);floatTxt(player.pos.clone().setY(3.4),'차량으로 이동','#ffd27a');return;}}
   $('pmenu').classList.add('hide');{const z0=pickZombie(),o=z0?null:pickOther();if(o){openPMenu(o);return;}}
   const n=pickNPC();if(n){player.npcT=n;player.target=null;player.lootT=null;{const ry=n.m.g.rotation.y;let ap=null;for(const d of[1.4,2,2.6,3.2,3.8]){const x=n.pos.x+Math.sin(ry)*d,z=n.pos.z+Math.cos(ry)*d;if(walkable(x,z)){ap=new THREE.Vector3(x,0,z);break;}}goTo(ap||n.pos.clone(),true);}return;}
   const z=pickZombie();if(z){player.target=z;player.dest=null;player.lootT=null;player.npcT=null;return;}
@@ -1618,10 +1618,14 @@ function canEditVan(){return MP.role!=='client';}
 function refreshVanExt(){if(!VANPOS)return;if(VANG)OUT.remove(VANG);VANG=buildVanMesh(curVan().ext);VANG.position.set(VANPOS.x,0,VANPOS.z);VANG.rotation.y=VANPOS.ry;OUT.add(VANG);}
 // 차 자리 (합주실 옆)
 function placeVan(){N=O;const ST=STUDIO,ed=new THREE.Vector3(ST.edir[0],0,ST.edir[1]),sd=new THREE.Vector3(-ed.z,0,ed.x);
-  const fits=(cx,cz,ry)=>{const fx=Math.sin(ry),fz=Math.cos(ry);for(let a=-2.8;a<=2.8;a+=.5)for(let b=-1.3;b<=1.3;b+=.5){const x=cx+fx*a+fz*b,z=cz+fz*a-fx*b;if(!walkable(x,z))return false;}return true;};
-  for(const k of[5.5,-5.5,6.5,-6.5,7.5,-7.5,9,-9,11,-11])for(const m of[2.2,3,4]){const cx=ST.entry.x+sd.x*k+ed.x*m,cz=ST.entry.z+sd.z*k+ed.z*m,ry=Math.atan2(sd.x,sd.z)*(k>0?1:-1)+(k>0?0:0);
-    const r2=Math.atan2(sd.x*(k>0?1:-1),sd.z*(k>0?1:-1));if(!fits(cx,cz,r2))continue;const door={x:cx+ed.x*1.9,z:cz+ed.z*1.9};if(!walkable(door.x,door.z))continue;
+  const fits=(cx,cz,ry)=>{const fx=Math.sin(ry),fz=Math.cos(ry);for(let a=-4;a<=4;a+=.5)for(let b=-2.6;b<=2.6;b+=.5){const x=cx+fx*a+fz*b,z=cz+fz*a-fx*b;if(!walkable(x,z))return false;}return true;};
+  const RX=Math.SQRT1_2,RZ=-Math.SQRT1_2,FX=-RZ,FZ=RX;let bx=ST.entry.x,bz=ST.entry.z;if(ST.cells&&ST.cells.length){let sx=0,sz=0;for(const c of ST.cells){sx+=wx(c%O.GW+.5);sz+=wz(((c/O.GW)|0)+.5);}bx=sx/ST.cells.length;bz=sz/ST.cells.length;}
+  const cand=[];for(let k=4;k<=26;k+=1)for(const m of[0,2,-2,4,-4,6,-6])cand.push([k,m]);
+  for(const [k,m] of cand){const cx=bx+RX*k+FX*m,cz=bz+RZ*k+FZ*m;if(Math.hypot(cx-ST.entry.x,cz-ST.entry.z)<9)continue;if(CPS&&CPS[0]&&Math.hypot(cx-CPS[0].x,cz-CPS[0].z)<6)continue;
+    let r2=null,door=null;ryL:for(const ry0 of[Math.atan2(RX,RZ),Math.atan2(FX,FZ)])for(const ry of[ry0,ry0+Math.PI]){if(!fits(cx,cz,ry))continue;const d={x:cx+Math.cos(ry)*1.9,z:cz-Math.sin(ry)*1.9};if(walkable(d.x,d.z)&&walkable(d.x+Math.cos(ry)*.8,d.z-Math.sin(ry)*.8)){door=d;r2=ry;break ryL;}}
+    if(r2==null||!door)continue;
     VANPOS={x:cx,z:cz,ry:r2,door};const fx=Math.sin(r2),fz=Math.cos(r2);for(let a=-2.5;a<=2.5;a+=.5)for(let b=-1;b<=1;b+=.5){const c=cellAt(cx+fx*a+fz*b,cz+fz*a-fx*b);if(c>=0)O.walk[c]=0;}
+    for(let e=1.9;e<=5;e+=.3){const d={x:cx+Math.cos(r2)*e,z:cz-Math.sin(r2)*e};if(walkable(d.x,d.z)){VANPOS.door=d;break;}}
     // 주변 모래주머니가 차를 뚫고 나오지 않게
     OUT.children.forEach(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==='BoxGeometry'&&o.position.y<1&&Math.hypot(o.position.x-cx,o.position.z-cz)<3.2&&o.geometry.parameters.width===1&&o.geometry.parameters.height===.45)o.visible=false;});
     refreshVanExt();return;}}
@@ -1673,14 +1677,14 @@ function enterVan(){if(!VI)return;inside=true;inVan=true;N=VI;OUT.visible=false;
   ['wm'].forEach(w=>toggleWin(w,false));sfx.door();banner(`🚐 ${vanOwner()}의 길드 밴`);$('mmLbl').textContent='길드 밴';$('vanbar').classList.remove('hide');}
 function exitVan(){decEnd();inside=false;inVan=false;N=O;OUT.visible=true;VIN.visible=false;player.pos.set(VANPOS.door.x,0,VANPOS.door.z);player.dest=null;player.npcT=null;player.enterCD=1.5;
   VIEW=VIEW_OUT;updateCam();['vbuf','vext'].forEach(w=>toggleWin(w,false));closeDlg();sfx.door();$('mmLbl').textContent='M 월드맵';$('vanbar').classList.add('hide');}
-function vanTick(dt,p){if(!inVan&&!inside&&VANPOS&&player.enterCD<=0&&Math.hypot(p.x-VANPOS.door.x,p.z-VANPOS.door.z)<1)enterVan();
+function vanTick(dt,p){if(player.vanGo&&VANPOS){const dd=Math.hypot(p.x-VANPOS.door.x,p.z-VANPOS.door.z);if(inside||player.dead||player.carried||(!player.dest&&dd>2.5))player.vanGo=0;}if(player.vanGo&&!inVan&&!inside&&VANPOS&&(Math.hypot(p.x-VANPOS.door.x,p.z-VANPOS.door.z)<1.8||Math.hypot(p.x-VANPOS.x,p.z-VANPOS.z)<3.4)){player.vanGo=0;player.dest=null;enterVan();}
   if(inVan){if(player.enterCD<=0){const c=cellAt(p.x,p.z);if(c>=0&&VMAPS[(c/VW)|0][c%VW]==='E')exitVan();}if(VIN.userData.orb)VIN.userData.orb.position.y=1.25+Math.sin(performance.now()/400)*.06;decTick();}
   const a=vbActive(),el=$('vbHud');if(a.length){const now=Date.now();el.innerHTML='🚐 '+a.map(b=>`${vbTxt(b)} <i>${Math.ceil((b.until-now)/60000)}분</i>`).join(' · ');el.classList.remove('hide');}else el.classList.add('hide');}
 function vanOverlay(){oc.textAlign='center';for(const n of VNPCS){const [x,y]=project(tmp.set(n.pos.x,2.1,n.pos.z));n.sx=x;n.sy=y+20;oc.font="900 13px 'Noto Sans KR',sans-serif";oc.fillStyle='#000';oc.fillText(n.name,x+1,y+1);oc.fillStyle='#3affd8';oc.fillText(n.name,x,y);oc.font="700 11px 'Noto Sans KR',sans-serif";oc.fillStyle='#cfc4a8';oc.fillText(n.role,x,y+14);}
   const [ex,ey]=project(tmp.set(4.5,.5,15.2));oc.font="800 12px 'Noto Sans KR',sans-serif";oc.fillStyle='#ffd27a';oc.fillText('뒷문으로 나가기 ↓',ex,ey);
   const cc=vanConcept(curVan());if(cc.th){const [lx,ly]=project(tmp.set(4.5,.3,9));oc.fillStyle='rgba(0,0,0,.5)';oc.fillText(`콘셉트: ${cc.th.n}`,lx+1,ly+1);oc.fillStyle='#ffe08a';oc.fillText(`콘셉트: ${cc.th.n}`,lx,ly);}}
 function vanOutLabel(){if(!VANPOS||inside)return;const d=Math.hypot(player.pos.x-VANPOS.x,player.pos.z-VANPOS.z);if(d>16)return;const [x,y]=project(tmp.set(VANPOS.x,3.2,VANPOS.z));oc.textAlign='center';oc.font="900 13px 'Noto Sans KR',sans-serif";
-  const t=`🚐 ${vanOwner()}의 길드 밴`;oc.fillStyle='#000';oc.fillText(t,x+1,y+1);oc.fillStyle='#7ae0ff';oc.fillText(t,x,y);if(d<7){const [dx,dy]=project(tmp.set(VANPOS.door.x,.6,VANPOS.door.z));oc.font="800 12px 'Noto Sans KR',sans-serif";oc.fillStyle='#ffd27a';oc.fillText('여기로 들어가기',dx,dy);}}
+  const t=`🚐 ${vanOwner()}의 길드 밴`;oc.fillStyle='#000';oc.fillText(t,x+1,y+1);oc.fillStyle='#7ae0ff';oc.fillText(t,x,y);oc.font="800 12px 'Noto Sans KR',sans-serif";oc.fillStyle='#ffd27a';oc.fillText('차를 누르면 탑승',x,y+16);}
 // ---- 버프 콘솔 ----
 function vbRender(){const V=curVan(),cc=vanConcept(V),mul=1+cc.bonus,ed=canEditVan();if(ed&&VAN===V&&V.buffs.length<cc.slots){while(V.buffs.length<cc.slots)V.buffs.push(vbRoll(V.buffs.map(b=>b.id)));saveVan();}const NS=Math.min(cc.slots,V.buffs.length),ready=ed?!!VAN:!!HVAN;
   const rc={scrap:150,wire:80,elec:60,cloth:60},rcA={scrap:360,wire:200,elec:150,cloth:150};
@@ -1868,7 +1872,7 @@ function drNoise(dt){if(MP.role==='client'||state!=='play')return;const ph=DR.ph
   if(ph==='in'||ph==='wait'){c=CPS[DR.from];rate=1.5;k=(MOBILE?2:4)+(c.zone||0)+Math.min(4,Math.floor((G.night||0)/2));}
   else if(ph==='down'||ph==='drop'){c=CPS[DR.to];if(!DR._land){DR._land=1;DR._nT=0;k=(MOBILE?6:12)+(c.zone||0)*2;rate=99;}}
   else{DR._land=0;DR._nt0=0;return;}
-  if(!c)return;DR._nT=(DR._nT||0)-dt;if(DR._nT>0)return;DR._nT=rate;
+  if(!c||c===CPS[0])return;DR._nT=(DR._nT||0)-dt;if(DR._nT>0)return;DR._nT=rate;
   let alive=0;for(const z of zombies)if(!z.dead)alive++;if(alive>(MOBILE?170:420))return;
   const TG=simTargets().filter(T=>Math.hypot(T.x-c.x,T.z-c.z)<35);if(!TG.length)return;
   if(!DR._nt0){DR._nt0=1;const t='⚠ 드론 소음에 주변 좀비들이 몰려온다!';banner(t);sysMsg(t);if(MP.role==='host')bcast({t:'qm',txt:t});sfx.siren&&sfx.siren();}
@@ -1933,7 +1937,7 @@ function brNotice(m){const col=m.rar>=0?RAR[m.rar].c:'#e8dcc0';sysMsg(`🎁 ${m.
 const GUIDE=[
  ['목표',`<h5>🎸 길드합주실을 지켜라</h5><p>낙성대가 좀비 세상이 됐어요. 우리 아지트는 <b>지하 B1 길드합주실</b>뿐!</p><ul><li>오른쪽 위 <b>길드합주실 체력</b>이 0이 되면 함락돼요.</li><li>좀비는 전부 <b>합주실 입구</b>만 노려요.</li><li>밤을 버티고 아침을 맞을수록 강해져요.</li></ul>`],
  ['하루',`<h5>☀ 낮과 🌙 밤</h5><ul><li><b>낮</b>: 골목을 돌며 바닥 물건을 주워 재료와 장비를 모아요. 좀비가 적어요.</li><li><b>밤</b>: 좀비 떼가 입구로 몰려와요. 시간이 갈수록 대규모 습격이 와요.</li><li>밤은 <b>3~4명이 같이</b> 막는 기준이라 첫날 밤부터 아주 거세요. 혼자서는 못 버텨요.</li><li><b>성문 파쇄기</b>가 입구만 부수러 와요. 첫날 밤 2마리, 그다음 밤 3마리… 밤마다 1마리씩 늘어나요(최대 8마리). 경비 공격은 거의 안 먹히니 다 같이 때려야 해요.</li><li>입구 앞엔 <b>경비 3명</b>이 시간을 벌어 줘요.</li><li>위험하면 <b>H 귀환</b>으로 합주실에 돌아가요.</li></ul>`],
- ['드론',`<h5>🚁 운송 드론과 체크포인트</h5><ul><li>길드합주실 입구 앞 <b>착륙장</b>과, 길드에서 300~500m 떨어진 <b>체크포인트 5곳</b>(낙성대역 · 낙성대공원 입구 · 솔밭로 사거리 · 행운동 언덕 · 관악로 사거리)이 있어요.</li><li>착륙장 옆 <b>드론 호출기</b>를 눌러 목적지를 고르면 대형 운송 드론이 와서 <b>20초</b> 기다려요. 길드에서 부르면 <b>10초</b> 뒤에 오고, 체크포인트에서 부르면 드론이 <b>길드에서부터 날아오는 시간</b>만큼 걸려요.</li><li>드론이 <b>착륙장에 도착한 뒤</b>, 드론(또는 호출기)을 눌러 <b>탑승 신청</b>을 하면 갈고리가 캐릭터에 걸려요. 20초가 지나면 출발!</li><li>탑승 신청을 안 한 사람은 두고 떠나요. 매달려 가는 동안엔 공격도, 피해도 없어요.</li><li><b>🔒 해금</b>: 체크포인트는 직접 걸어서(또는 드론을 타고) 가 봐야 해금돼요. 해금한 곳으로만 드론을 부를 수 있어요. 방장이 해금한 곳으로 부른 드론엔 <b>해금 안 한 사람도 탈 수 있고</b>, 도착하면 해금돼요.</li><li>체크포인트에도 호출기가 있어서 길드로 돌아올 수 있어요. 한 번 쓰면 20초 정비 시간이 있어요.</li><li>🔊 <b>드론 소음</b>: 드론이 오고 기다리는 동안, 그리고 내려앉을 때 시끄러워서 <b>주변 좀비들이 계속 몰려와요</b>. 위험한 지역일수록, 밤이 깊을수록 더 많이 와요. 동료와 함께 버티세요!</li><li>체크포인트 근처는 위험 지역이니 꼭 같이 가세요!</li></ul>`],
+ ['드론',`<h5>🚁 운송 드론과 체크포인트</h5><ul><li>길드합주실 입구 앞 <b>착륙장</b>과, 길드에서 300~500m 떨어진 <b>체크포인트 5곳</b>(낙성대역 · 낙성대공원 입구 · 솔밭로 사거리 · 행운동 언덕 · 관악로 사거리)이 있어요.</li><li>착륙장 옆 <b>드론 호출기</b>를 눌러 목적지를 고르면 대형 운송 드론이 와서 <b>20초</b> 기다려요. 길드에서 부르면 <b>10초</b> 뒤에 오고, 체크포인트에서 부르면 드론이 <b>길드에서부터 날아오는 시간</b>만큼 걸려요.</li><li>드론이 <b>착륙장에 도착한 뒤</b>, 드론(또는 호출기)을 눌러 <b>탑승 신청</b>을 하면 갈고리가 캐릭터에 걸려요. 20초가 지나면 출발!</li><li>탑승 신청을 안 한 사람은 두고 떠나요. 매달려 가는 동안엔 공격도, 피해도 없어요.</li><li><b>🔒 해금</b>: 체크포인트는 직접 걸어서(또는 드론을 타고) 가 봐야 해금돼요. 해금한 곳으로만 드론을 부를 수 있어요. 방장이 해금한 곳으로 부른 드론엔 <b>해금 안 한 사람도 탈 수 있고</b>, 도착하면 해금돼요.</li><li>체크포인트에도 호출기가 있어서 길드로 돌아올 수 있어요. 한 번 쓰면 20초 정비 시간이 있어요.</li><li>🔊 <b>드론 소음</b>: 체크포인트에서는 드론이 오고 기다리는 동안, 그리고 내려앉을 때 시끄러워서 <b>주변 좀비들이 계속 몰려와요</b>. 위험한 지역일수록, 밤이 깊을수록 더 많이 와요. 동료와 함께 버티세요! (길드 착륙장은 안전해요)</li><li>체크포인트 근처는 위험 지역이니 꼭 같이 가세요!</li></ul>`],
  ['보상',`<h5>🎲 보스 보상 추첨</h5><ul><li><b>월드보스</b>와 <b>성문 파쇄기</b>를 잡으면, 싸움에 <b>기여한 사람만</b> 보상 추첨을 받아요.</li><li>기여 기준: 월드보스는 전체 체력의 3% 이상, 성문 파쇄기는 2% 이상 피해를 넣어야 해요. 구경만 하면 못 받아요.</li><li>무조건 받는 게 아니라 <b>확률</b>이에요. 꽝도 있어요!</li><li>월드보스: 재료 꾸러미 55% · 장비(희귀/영웅) 20% · 레전더리 4%</li><li>성문 파쇄기: 재료 꾸러미 43%~ · 장비 9.5%~ · 레전더리 1% — 밤이 깊어질수록 확률이 올라가요.</li><li>피해를 가장 많이 넣은 <b>기여 1등</b>은 레전더리 확률이 조금 더 높아요.</li><li>누가 무엇을 받았는지 화면 위에 알림으로 모두에게 보여요.</li></ul>`],
  ['직업',`<h5>🎤 다섯 직업</h5><ul><li><b>기타리스트</b> · <b>베이시스트</b> · <b>드러머</b> · <b>키보디스트</b> · <b>보컬</b></li><li>무기는 각자의 <b>악기</b>예요. 악기마다 스킬 4개(Q W E R)가 붙어 나와요.</li><li>다른 직업의 악기와 방어구는 만들거나 입을 수 없어요.</li><li>캐릭터는 3명까지 만들 수 있어요.</li></ul>`],
  ['장비',`<h5>🛠 제작과 등급</h5><ul><li>모은 재료로 미디방의 <b>버크 훌리</b>에게 악기·방어구를 만들어요.</li><li>등급: 일반 → 고급 → 희귀 → <span style="color:#8a4ad0"><b>영웅</b></span> → <span style="color:#d0600a"><b>레전더리</b></span></li><li>같은 세트 4부위를 모두 입으면 <b>T 세트 스킬</b>이 열려요. 5초마다 쓸 수 있어요.</li><li>레전더리 세트는 직업마다 20종. 몸에 <b>오러</b>가 둘러져요.</li><li>필요 없는 장비는 <b>분해</b>해서 재료로.</li></ul>`],
