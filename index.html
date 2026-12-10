@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>프롬 길드</title>
-<meta name="claude:search" content="하메팀이 퍼져 장벽에 갇힌 관악구, 낙성대 지하 길드합주실을 지키는 탑뷰 생존 슈팅 RPG 프로토타입. 좌클릭 이동·평타, 악기마다 붙은 랜덤 스킬 4개(QWER), I 인벤토리 드래그 장착, 골목 파밍과 NPC 제작, 지하 합주실 맵과 채팅이 있다. 다섯 직업(드러머, 베이시스트, 기타리스트, 키보디스트, 보컬). 디아블로풍 핵앤슬래시, 하메팀 서바이벌.">
+<meta name="claude:search" content="하메팀이 퍼져 장벽에 갇힌 관악구, 낙성대 지하 길드합주실을 지키는 탑뷰 생존 슈팅. 다섯 직업, 무기별 동작, 칸 가방, 고철 상점, 작전 임무, 함께 하기.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Orbitron:wght@700;900&family=Noto+Sans+KR:wght@400;700;900&family=Nanum+Pen+Script&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
@@ -291,7 +291,7 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
 <div id="vanbar" class="ui hide"><button data-vb="dec">🛋 내부 꾸미기 <kbd>B</kbd></button><button data-vb="ext">🚐 외관 꾸미기</button><button data-vb="out">🚪 나가기</button></div>
 <div id="vdec" class="ui pn hide"><h3>🛋 차 안 꾸미기</h3><p class="s" id="vdI"></p><div id="vdT"></div><div id="vdL"></div>
   <p class="s">가구를 고르고 바닥을 누르면 놓여요 · <kbd>R</kbd>·오른쪽 클릭 돌리기 · 초록 칸만 놓을 수 있어요</p><div class="row"><button id="vdRot" class="sec">↻ 돌리기</button><button id="vdRm" class="sec">🧹 치우기 모드</button><button id="vdX">다 꾸몄어요</button></div></div>
-<div id="vext" class="ui pn win"><button class="x" data-close="vext" aria-label="닫기">×</button><h2>🚐 외관 꾸미기</h2><p class="s">바꿀 때마다 재료가 들어가요. 합주실 옆에 세워진 차에 바로 반영돼요.</p><canvas id="veCv" width="360" height="220"></canvas><div id="veO"></div></div>
+<div id="vext" class="ui pn win"><button class="x" data-close="vext" aria-label="닫기">×</button><h2>🚐 외관 꾸미기</h2><p class="s">바꿀 때마다 고철이 들어가요. 합주실 옆에 세워진 차에 바로 반영돼요.</p><canvas id="veCv" width="360" height="220"></canvas><div id="veO"></div></div>
 <div id="brFeed"></div>
 <div id="drw" class="ui pn win"><button class="x" data-close="drw" aria-label="닫기">×</button><h2>🚁 운송 드론</h2><div id="drB"></div></div>
 <div id="vbuf" class="ui pn win"><button class="x" data-close="vbuf" aria-label="닫기">×</button><h2>✨ 버프 콘솔</h2><div id="vbB"></div></div>
@@ -301,7 +301,7 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
   <div class="trg"><div><h4>내가 줄 것</h4><div class="bag tro" id="trMine"></div><div id="trMyMats" class="trm"></div><div class="trst" id="trMySt"></div></div>
     <div><h4 id="trTheirH">받을 것</h4><div class="bag tro" id="trTheirs"></div><div id="trTheirMats" class="trm"></div><div class="trst" id="trThSt"></div></div></div>
   <h4 style="margin:12px 0 6px">내 가방 (눌러서 올리기)</h4><div class="bag" id="trBag"></div>
-  <h4 style="margin:12px 0 6px">재료 올리기</h4><div id="trMatIn" class="stm"></div>
+  <h4 style="margin:12px 0 6px">가방 물건 올리기 (개수 입력)</h4><div id="trMatIn" class="stm"></div>
   <div style="display:flex;gap:10px;margin-top:14px"><button id="trOk" class="trbtn">거래 확정</button><button id="trNo" class="trbtn no">거래 취소</button></div></div>
 <div id="bossbar" class="hide"><div id="bbN"></div><div class="bbb"><i id="bbI"></i></div><div id="bbT"></div></div>
 <div id="qtrack" class="pn hide"></div>
@@ -335,7 +335,7 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
   <h1 style="font-size:34px">캐릭터 선택</h1><p id="acctLine"></p>
   <div id="slotsC" class="cgrid"></div>
   <div class="row"><button id="play" disabled>작전 투입</button><button id="logout" class="sec">로그아웃</button></div>
-  <p style="font-size:12px;color:#8f866f;margin-top:8px">캐릭터를 누르면 선택, 두 번 누르면 바로 시작해요. 캐릭터마다 장비와 재료가 따로 저장돼요.</p></div></div>
+  <p style="font-size:12px;color:#8f866f;margin-top:8px">캐릭터를 누르면 선택, 두 번 누르면 바로 시작해요. 캐릭터마다 총·방어구·가방이 따로 저장돼요.</p></div></div>
 <div id="create" class="ov hide"><div class="pn wide">
   <h1 style="font-size:34px">새 캐릭터</h1>
   <div class="cr"><div><canvas id="pv" width="48" height="64"></canvas><p style="font-size:12px;color:#8f866f;margin:6px 0 0">직업마다 잘 쓰는 무기와 기술이 달라요. 다른 직업 무기도 쓸 수 있지만 덜 맞아요.</p></div><div>
@@ -703,7 +703,7 @@ function addAmmo(o){const parts=[];for(const k in o){if(!o[k])continue;{const r=
 function startSearch(pl){const L=LOOT[pl.type];player.search={pl,t:0,dur:1.2+(L.eq?1.3:0)+pl.zone*.3,x:player.pos.x,z:player.pos.z};player.face=Math.atan2(pl.x-player.pos.x,pl.z-player.pos.z);}
 function addSup(o){const parts=[];for(const k in o){if(!o[k]||!SUP[k])continue;{const r=invRoom(k,o[k]);invFull(SUP[k].n,o[k]-r);o[k]=r;if(!r)continue;}S.sup[k]=(S.sup[k]||0)+o[k];parts.push(`${SUP[k].n} +${o[k]}`);}if(parts.length)floats.push({p:player.pos.clone().setY(3.1),txt:parts.join(' · '),col:'#7ae0ff',t:1.3});save();updMats();}
 /* ================= 구역 ================= */
-const ZONES=[{n:'안전권 · 삼거리',c:'#8fe07a',d:0,info:'잿빛 행인 · 포복귀'},{n:'주택가 골목',c:'#ffd27a',d:45,info:'핏발 질주자 · 산성 토혈귀 · 고름주머니 출몰'},{n:'낙성대 외곽',c:'#ff9a3a',d:100,info:'철거반장 · 곡소리 · 방패 진압귀 · 그늘 사냥꾼 출몰'},{n:'사지(死地)',c:'#ff4a3a',d:170,info:'되울림 괴인 · 마지막 지휘자 출몰 — 희귀 재료 다수'}];
+const ZONES=[{n:'안전권 · 삼거리',c:'#8fe07a',d:0,info:'잿빛 행인 · 포복귀'},{n:'주택가 골목',c:'#ffd27a',d:45,info:'핏발 질주자 · 산성 토혈귀 · 고름주머니 출몰'},{n:'낙성대 외곽',c:'#ff9a3a',d:100,info:'철거반장 · 곡소리 · 방패 진압귀 · 그늘 사냥꾼 출몰'},{n:'사지(死地)',c:'#ff4a3a',d:170,info:'되울림 괴인 · 마지막 지휘자 출몰 — 물자가 가장 많음'}];
 function zoneOfCell(c){if(c<0)return 0;let d=FS?fd(FS,c):65535;if(d>=65535){const i=c%O.GW,j=(c/O.GW)|0;d=Math.hypot(i-O.SX,j-O.SY)*1.25;}return d>=170?3:d>=100?2:d>=45?1:0;}
 function zoneAt(x,z){const n=N;N=O;const c=cellAt(x,z);N=n;return zoneOfCell(c);}
 function tintZones(){const g=mapCv.getContext('2d'),id=g.getImageData(0,0,O.GW,O.GH),D=id.data;const zc=[[0,0,0],[255,210,120],[255,140,50],[255,50,40]],a=[0,.1,.16,.24];
@@ -827,7 +827,7 @@ function buildInterior(){
   const plate=(txt,sub,w,h,bg,fg,px,py,pz,ry,font)=>{const t=ctex(Math.round(w*80),Math.round(h*80),(gg,cw2,ch)=>{gg.fillStyle=bg;gg.fillRect(0,0,cw2,ch);gg.strokeStyle=fg;gg.lineWidth=3;gg.strokeRect(4,4,cw2-8,ch-8);
       gg.fillStyle=fg;gg.textAlign='center';gg.textBaseline='middle';gg.font=font||`900 ${Math.round(ch*.42)}px 'Noto Sans KR',sans-serif`;gg.fillText(txt,cw2/2,sub?ch*.42:ch/2);if(sub){gg.font=`700 ${Math.round(ch*.15)}px 'Noto Sans KR',sans-serif`;gg.fillText(sub,cw2/2,ch*.78);}});
     t.minFilter=THREE.LinearFilter;const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));p.position.set(px,py,pz);p.rotation.y=ry||0;IN.add(p);return p;};
-  plate('GUILD','음악을 찾아 떠나는 모험가들의 쉼터',2.4,.9,'#4a2e1e','#f4ead8',R3.x1+3,1.2,fz,0,"900 34px Georgia,serif");
+  plate('GUILD','관악구 격리구역 생존자 거점',2.4,.9,'#4a2e1e','#f4ead8',R3.x1+3,1.2,fz,0,"900 34px Georgia,serif");
   plate('OPEN','당일 개인연습',1.2,.5,'#111','#e8c86a',cx1+2,1.1,cz-.02,Math.PI,"900 16px 'Noto Sans KR'");
   const pol=(x0,x1,z,y,face)=>{for(let x=x0;x<x1;x+=.32){const pp=new THREE.Mesh(new THREE.PlaneGeometry(.18,.22),new THREE.MeshBasicMaterial({color:R()<.5?'#f3f1ea':'#f7e98a'}));pp.position.set(x,y+Math.sin(x*2)*.06,z);pp.rotation.y=face;IN.add(pp);}};
   pol(R1.x0+1,R1.x1,fz,1.4,0);pol(R2.x0,R2.x1-1,fz,1.4,0);pol(R3.x0,R3.x0+3.5,fz,1.4,0);pol(R3.x0,R3.x0+3.5,fz,1.18,0);
@@ -1745,9 +1745,10 @@ function vanRebuildItems(){if(!VI)return;VITG.clear();VI.walk.set(VI.base);VOCC.
 function vPathOk(){const q=[[4,13]],seen=new Uint8Array(VW*VH);seen[13*VW+4]=1;while(q.length){const [i,j]=q.pop();for(const [a,b] of[[1,0],[-1,0],[0,1],[0,-1]]){const x=i+a,z=j+b,c=z*VW+x;if(x<0||z<0||x>=VW||z>=VH||seen[c]||!VI.walk[c])continue;seen[c]=1;q.push([x,z]);}}return seen[4*VW+4]&&seen[15*VW+4];}
 function vCanPlace(it,x,z,r){for(const [a,b] of vCells(it,x,z,r)){if(a<0||b<0||a>=VW||b>=VH||VMAPS[b][a]!=='p')return '놓을 수 없는 자리예요';const c=b*VW+a;if(it.rug?VRUG[c]>=0:VOCC[c]>=0)return '이미 다른 가구가 있어요';}
   if(!it.rug){const bk=VI.walk.slice();for(const [a,b] of vCells(it,x,z,r))VI.walk[b*VW+a]=0;const ok=vPathOk();VI.walk.set(bk);if(!ok)return '길이 막혀요';}return '';}
-function costOk(c){for(const k in c)if((S.mats[k]||0)<c[k])return false;return true;}
-function costTxt(c){return Object.entries(c).map(([k,v])=>`<span class="${(S.mats[k]||0)>=v?'':'lack'}">${MATS[k]} ${v}</span>`).join(' ');}
-function payCost(c){for(const k in c)S.mats[k]-=c[k];updMats();save();}
+const costS=c=>{let n=0;for(const k in c)n+=c[k]*(k==='scrap'?1:2);return n;};
+function costOk(c){return (S.mats.scrap||0)>=costS(c);}
+function costTxt(c){const n=costS(c);return `<span class="${(S.mats.scrap||0)>=n?'':'lack'}">고철 ${n}</span>`;}
+function payCost(c){S.mats.scrap=(S.mats.scrap||0)-costS(c);updMats();save();}
 function vanConcept(V){const cnt={};let tot=0;for(const p of V.items){const it=VIMAP[p.k];if(!it)continue;cnt[it.th]=(cnt[it.th]||0)+1;tot++;}let best=null,bn=0;for(const k in cnt)if(cnt[k]>bn){bn=cnt[k];best=k;}
   const T=VTH.find(t=>t.k===best);return {tot,th:T,n:bn,bonus:Math.min(.4,bn*.015),slots:3+(tot>=25?1:0)+(tot>=50?1:0)};}
 // ---- 저장·불러오기 ----
@@ -2017,9 +2018,9 @@ function bossLoot(z){if(MP.role==='client')return;const T=ZT[z.kind],tot=z.max||
   ids.forEach((id,i)=>{const r=brRoll(z.kind,i===0);if(id===myId()||id==='me')brApply(r,z.kind);else sendTo(id,{t:'brw',r,k:z.kind});});}
 function brSummary(m){sysMsg(`🎲 [${m.n}] 보상 추첨 — 기여한 사람 ${m.c}명 (피해를 충분히 넣은 사람만)`);}
 function brApply(r,k){const T=ZT[k],got=[];let best=-1;
-  if(r.m){const d=T.wb?{scrap:12,elec:5,amp:3,[T.rare||'amp']:2}:{scrap:6+r.n*2,wood:4,elec:2+r.n,amp:r.n>=3?1:0};addMats(d);got.push('재료 꾸러미');}
-  if(r.g!=null){const ks=['weapon','hat','top','pants','shoes'],kk=ks[ri(0,4)];const tr=T.wb?4:Math.min(4,2+Math.floor((r.n||1)/2));FORCE_RAR=r.g;let it;try{it=kk==='weapon'?makeItem('weapon',tr,rndCls()):makeItem(kk,tr);}finally{FORCE_RAR=null;}if(addItem(it)){got.push(`[${RAR[it.rar].n}] ${it.name}`);best=Math.max(best,it.rar);}}
-  if(r.l){const ks=['weapon',...SLOTS],kk=ks[ri(0,4)];const L=makeLegend(kk,rndCls());if(addItem(L)){got.push(`★[레전더리] ${L.name}`);best=4;banner(`★ 레전더리 획득! ${L.name}`);camShake=.3;sfx.horn&&sfx.horn();}}
+  if(r.m){const sc=T.wb?ri(120,200):ri(40,70)+(r.n||1)*12;addMats({scrap:sc});got.push(`고철 ${sc}`);addAmmo(pickAmmo(T.wb?3:1.5));got.push('탄약 꾸러미');}
+  if(r.g!=null){const o=T.wb?{medkit:1,ration:2,bandage:2}:{bandage:2,ration:1};addSup(o);got.push('보급품 상자');best=Math.max(best,2);}
+  if(r.l){const c=myCls(),L=GUNS.filter(g=>g.c===c&&!(S.own||[]).includes(g.id));if(L.length){const w=L[ri(Math.max(0,L.length-8),L.length-1)];(S.own=S.own||[]).push(w.id);got.push(`★ ${w.n}`);best=4;banner(`★ 보상 총 획득! ${w.n}`);camShake=.3;sfx.horn&&sfx.horn();}}
   save();
   if(!got.length){sysMsg(`🎲 [${T.n}] 보상 추첨… 이번엔 꽝! 다음 기회에`);floatTxt(player.pos.clone().setY(3.4),'꽝…','#aaa');return;}
   const m={t:'brn',who:MYNAME,b:T.n,txt:got.join(', '),rar:best,top:r.top};
@@ -2071,7 +2072,7 @@ function shAng(){if(MOBILE){const z=nearestZ(22);if(z)return Math.atan2(z.pos.z-
 function spreadOf(w){let s=(1-w.a/100)*.42+.012;if(AIM)s*=.42;if(CROUCH)s*=.7;if(SH.moving)s*=1.45;if(wOff(w))s*=1.8;if(SH.setup>0)s*=.55;if(myCls()==='drum'&&w.cat==='pistol')s*=.8;if(w.gr)s*=.85;if(SH.belt>0)s*=.8;return s+SH.bloom;}
 function fireOnce(w){SH.shotT=performance.now();const p=player.pos,a0=shAng(),_f=(player.face=MOBILE?Math.atan2(Math.cos(shAng()),Math.sin(shAng())):player.face),spd=w.cat==='sniper'?170:120,rng=w.cat==='sniper'?75:w.cat==='mg'?48:w.cat==='smg'?36:30,sp=spreadOf(w);
   const a=a0+(Math.random()+Math.random()-1)*sp,mx=p.x+Math.cos(a0)*.95,mz=p.z+Math.sin(a0)*.95;
-  addBullet(mx,mz,a,spd,rng,{mine:true,w,dmg:w.d*(SH.setup>0?1.1:1)*(wOff(w)?.9:1),pi:w.cat==='mg'?Math.max(w.pi||0,w.am==='heavy'||/미니건/.test(w.n)?3:2):w.pi});
+  addBullet(mx,mz,a,spd,rng,{mine:true,w,dmg:w.d*(SH.setup>0?1.1:1)*(wOff(w)?.9:1),pi:w.cat==='mg'?Math.max(w.pi||0,w.am==='heavy'||/미니건/.test(w.n)?3:2):w.cat==='sniper'?Math.max(w.pi||0,w.am==='heavy'?4:2):w.pi});
   SH.bloom=Math.min(.32,SH.bloom+(1-w.a/100)*.05+(w.cat==='sniper'?.04:0));S.ld.mag[S.ld.cur]--;
   FLASH.position.set(mx,1.4,mz);if(GUNM&&GUNM.userData.G){const m=GUNM.userData.G.mz;P.g.updateMatrixWorld(true);FLASH.position.set(m[0],m[1],m[2]).applyMatrix4(GUNM.matrixWorld);}FLASH.visible=true;FLASH.scale.setScalar(w.cat==='mg'||w.cat==='sniper'?1.5:1);SH.flash=.05;FLIGHT.position.set(mx,1.6,mz);FLIGHT.intensity=w.sup?.6:3.2;
   HF.kick.x-=Math.cos(a0)*(w.cat==='sniper'?.35:.06);HF.kick.z-=Math.sin(a0)*(w.cat==='sniper'?.35:.06);if(w.cat==='sniper')camShake=Math.max(camShake,.08);
@@ -2204,8 +2205,8 @@ const GUIDE=[
  ['직업',`<h5>🪖 다섯 직업</h5><ul><li><b>패스파인더</b> — 저격총, 빠름. Q 표적 지정 · E 연막탄</li><li><b>헤비거너</b> — 기관총, 단단함. Q 탄띠 교체 · E 방탄 방패</li><li><b>스토커</b> — 소음기 권총, 잘 안 들킴. Q 은신 · E 투척 칼</li><li><b>메딕</b> — 기관단총, 치료. Q 응급 처치 · E 아드레날린</li><li><b>파이로매니악</b> — 드론. Q 자폭 드론 · E 자동 사냥 드론</li><li>다른 직업 총도 쓸 수 있지만 더 퍼져요.</li></ul>`],
  ['하루',`<h5>☀ 낮과 🌙 밤</h5><ul><li><b>낮</b>: 파밍과 임무. 하메팀이 적어요.</li><li><b>해 질 녘</b>: 놈들이 늘어나요. 합주실 쪽으로 돌아오세요.</li><li><b>밤</b>: 입구로 떼가 몰려와요. 대규모 습격과 <b>성문 파쇄기</b>가 와요. 경비 3명과 방어 시설로 버텨요.</li><li><b>새벽</b>: 놈들이 흩어지고 다음 날이 와요.</li></ul>`],
  ['드론',`<h5>🚁 운송 드론과 체크포인트</h5><ul><li>길드합주실 입구 앞 <b>착륙장</b>과, 길드에서 300~500m 떨어진 <b>체크포인트 5곳</b>(낙성대역 · 낙성대공원 입구 · 솔밭로 사거리 · 행운동 언덕 · 관악로 사거리)이 있어요.</li><li>착륙장 옆 <b>드론 호출기</b>를 눌러 목적지를 고르면 대형 운송 드론이 와서 <b>20초</b> 기다려요. 길드에서 부르면 <b>10초</b> 뒤에 오고, 체크포인트에서 부르면 드론이 <b>길드에서부터 날아오는 시간</b>만큼 걸려요.</li><li>드론이 <b>착륙장에 도착한 뒤</b>, 드론(또는 호출기)을 눌러 <b>탑승 신청</b>을 하면 갈고리가 캐릭터에 걸려요. 20초가 지나면 출발!</li><li>탑승 신청을 안 한 사람은 두고 떠나요. 매달려 가는 동안엔 공격도, 피해도 없어요.</li><li><b>🔒 해금</b>: 체크포인트는 직접 걸어서(또는 드론을 타고) 가 봐야 해금돼요. 해금한 곳으로만 드론을 부를 수 있어요. 방장이 해금한 곳으로 부른 드론엔 <b>해금 안 한 사람도 탈 수 있고</b>, 도착하면 해금돼요.</li><li>체크포인트에도 호출기가 있어서 길드로 돌아올 수 있어요. </li><li>🔊 <b>드론 소음</b>: 체크포인트에서는 드론이 오고 기다리는 동안, 그리고 내려앉을 때 시끄러워서 <b>주변 하메팀들이 계속 몰려와요</b>. 위험한 지역일수록, 밤이 깊을수록 더 많이 와요. 동료와 함께 버티세요! (길드 착륙장은 안전해요)</li><li>체크포인트 근처는 위험 지역이니 꼭 같이 가세요!</li></ul>`],
- ['보상',`<h5>🎲 보스 보상 추첨</h5><ul><li><b>월드보스</b>와 <b>성문 파쇄기</b>를 잡으면, 싸움에 <b>기여한 사람만</b> 보상 추첨을 받아요.</li><li>기여 기준: 월드보스는 전체 체력의 3% 이상, 성문 파쇄기는 2% 이상 피해를 넣어야 해요. 구경만 하면 못 받아요.</li><li>무조건 받는 게 아니라 <b>확률</b>이에요. 꽝도 있어요!</li><li>월드보스: 재료 꾸러미 55% · 장비(희귀/영웅) 20% · 레전더리 4%</li><li>성문 파쇄기: 재료 꾸러미 43%~ · 장비 9.5%~ · 레전더리 1% — 밤이 깊어질수록 확률이 올라가요.</li><li>피해를 가장 많이 넣은 <b>기여 1등</b>은 레전더리 확률이 조금 더 높아요.</li><li>누가 무엇을 받았는지 화면 위에 알림으로 모두에게 보여요.</li></ul>`],
- ['보스',`<h5>💀 월드보스 6마리</h5><ul><li>낮에 맵 어딘가에 갑자기 나타나요. 알림이 뜨고 <b>지도에 표시</b>돼요.</li><li>밤이 오면 사라져요. 그 전에 잡아야 해요!</li><li>처치하면 좋은 장비와 희귀 재료, 낮은 확률로 <b>레전더리</b>.</li><li>아주 단단해서 <b>3명 이상</b>이 같이 붙어야 잡을 수 있어요.</li><li>오래 끌거나 체력이 30% 아래로 떨어지면 <b>격노</b>해서 더 세져요.</li><li>모두 자리를 비우면 체력이 빠르게 다시 차요.</li></ul>`],
+ ['보상',`<h5>🎲 보스 보상 추첨</h5><ul><li><b>월드보스</b>와 <b>성문 파쇄기</b>를 잡으면, 싸움에 <b>기여한 사람만</b> 보상 추첨을 받아요.</li><li>기여 기준: 월드보스는 전체 체력의 3% 이상, 성문 파쇄기는 2% 이상 피해</li><li>보상: 고철 꾸러미와 탄약, 보급품 상자, 낮은 확률로 <b>내 직업 좋은 총</b>.</li><li>피해를 가장 많이 넣은 <b>기여 1등</b>은 총 확률이 조금 더 높아요.</li><li>월드보스는 <b>🧬 유전자 데이터</b>도 떨어뜨려요. 서울촌놈에게 가져가면 큰 보상!</li></ul>`],
+ ['보스',`<h5>💀 월드보스 6마리</h5><ul><li>낮에 맵 어딘가에 갑자기 나타나요. 알림이 뜨고 <b>지도에 ☠로 표시</b>돼요.</li><li>밤이 오면 사라져요. 그 전에 잡아야 해요!</li><li>아주 단단해서 <b>3명 이상</b>이 같이 붙어야 잡을 수 있어요.</li><li>쓰러뜨리면 보상 추첨과 🧬 유전자 데이터.</li></ul>`],
  ['지역',`<h5>🗺 위험 구역</h5><p>합주실에서 멀어질수록 놈들이 세지고 물자가 많이 나와요.</p><ul><li><b style="color:#3a8a2a">안전권</b> → <b style="color:#b08a10">주택가 골목</b> → <b style="color:#c0600a">낙성대 외곽</b> → <b style="color:#c02a1a">사지(死地)</b></li><li>맵 끝에는 군 진지 3곳(관악 경계 진지 · 남부 봉쇄선 진지 · 관악산 검문소)이 있어요.</li></ul>`],
  ['같이',`<h5>🤝 함께 하기</h5><ul><li>작전 본부에서 <b>작전 만들기</b>로 작전을 열어요 (최대 30명, 암호 가능).</li><li>다른 대원을 클릭하면 거래할 수 있어요.</li><li>쓰러지면 10초 뒤 합주실 앞에서 일어나요. 그동안 놈들이 몰려와 먹어요…</li></ul>`],
  ['팁',`<h5>💡 작은 팁</h5><ul><li>총소리는 놈들을 끌어모아요. 소음기가 있으면 훨씬 조용해요.</li><li>앉아서 천천히 움직이면 잘 안 들켜요. 화면 아래 눈 아이콘이 들킴 정도예요.</li><li>밤이 오기 전에 고철로 입구를 보강하고 포탑을 세워 두세요.</li><li>PC는 크롬에서 F11 전체화면을 권장해요.</li></ul>`]];
@@ -2286,7 +2287,7 @@ function killZombie(z,noBoom,by){if(z.dead)return;z.dead=true;z.deadT=0;if(z.sie
 
 function zReward(kind){G.kills++;legKill();const z={kind};
   {const rr=ZRARE[z.kind];if(rr&&Math.random()<rr[1])addMats({[rr[0]]:1});}
-  if(z.kind==='conductor'){if(Math.random()<.08){const ks=['weapon',...SLOTS],k=ks[ri(0,4)],cs=Object.keys(CLASS_INFO);const L=makeLegend(k,rndCls());if(addItem(L)){banner(`★ 레전더리 획득! ${L.name}`);sysMsg(`★ 레전더리 [${L.name}] 획득!`);camShake=.3;sfx.horn&&sfx.horn();}}const it=lootItem(4);addItem(it);addMats({amp:ri(1,3),elec:ri(2,4),string:ri(2,3),baton:1,speaker:ri(0,1)});addSup({can:1,ion:1});sysMsg(`지휘자 처치! [${RAR[it.rar].n}] ${it.name} 획득`);banner('지휘자를 쓰러뜨렸다');return;}
+  if(z.kind==='conductor'){addMats({scrap:ri(60,100)});addAmmo(pickAmmo(2));addSup({ration:1,ion:1,bandage:1});sysMsg('지휘자 처치! 고철·탄약·보급품 획득');banner('지휘자를 쓰러뜨렸다');return;}
   if(ZDROP[z.kind]&&Math.random()<.3){const d=ZDROP[z.kind]();for(const k in d)d[k]=Math.ceil(d[k]*.6);addMats(d);return;}
   if(Math.random()<.22){const r=Math.random();if(r<.45)addMats({scrap:ri(2,5)});else if(r<.8)addAmmo(pickAmmo(.35));else if(r<.95)addSup(pickSup({can:2,choco:3,water:3},1));else addSup({bandage:1});}}
 function damagePlayer(d){if(player.dead||player.carried)return;if(player.search){player.search=null;floatTxt(player.pos.clone().setY(3.4),'수색 중단!','#ff9a7a');}const st=stat();d=Math.round(d*(1-st.def/(st.def+30))*(player.guardT>0?.3:1));ENV.hurt=Math.min(1,ENV.hurt+d/st.maxHp*5);if(player.shield>0){const a=Math.min(player.shield,d);player.shield-=a;d-=a;}
@@ -2639,13 +2640,12 @@ function openDlg(npc){if(npc.kind==='vbuff'){toggleWin('vbuf',true);vbRender();r
   const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;o.appendChild(b);};
   if(npc.kind==='craft'){$('dlgT').textContent='어이, 살아 돌아왔구만. 고철만 가져와. 총이든 부품이든 방어구든 다 맞춰 줄게.';
     {const c=myCarry();if(c&&c.type==='sup')btn(`${c.ic} ${c.item} 넘기기`,()=>{qAct('del',c.id);$('dlgT').textContent=`오, ${c.item}! 이 정도면 한동안 작업할 수 있겠어.`;o.innerHTML='';btn('닫기',closeDlg);});}btn('📦 물자 회수 의뢰',()=>{closeDlg();openBoard('buck');});btn('🔫 총기 제작',()=>{closeDlg();openShop('gun');});btn('🔧 총 개조',()=>{closeDlg();openShop('att');});btn('🪖 방어구 제작',()=>{closeDlg();openShop('arm');});btn('닫기',closeDlg);}
-  else{$('dlgT').textContent=S.gift?'밤에는 합주실 입구를 지켜. 놈들은 소리에 끌려오니까, 큰 스킬은 몰려왔을 때 한 번에 써. 낮에는 골목을 돌면서 반짝이는 잔해 더미를 뒤져.':'왔냐. 여기가 길드합주실이다. 위층은 미사일에 날아갔지만 지하는 멀쩡해. 음악을 찾아 떠나는 모험가들의 쉼터, 그게 우리 길드야. 가입 선물 챙겨 가.';
-    if(!S.gift)btn('가입 선물 받기',()=>{S.gift=true;const it=makeItem('weapon',0,S.cls||'guitar');addItem(it);addMats({scrap:8,wood:4,cloth:6,wire:3,string:3});
-      $('dlgT').innerHTML=`<span style="color:${RAR[it.rar].c}">[${RAR[it.rar].n}] ${esc(it.name)}</span>랑 재료 좀 넣어놨다. I 눌러서 확인해 봐.`;sfx.craft();o.innerHTML='';btn('고마워요',closeDlg);});
+  else{$('dlgT').textContent=S.gift?'밤에는 합주실 입구를 지켜. 놈들은 총소리에 끌려오니까 소음기를 달든가 앉아서 다녀. 낮에는 골목을 돌면서 물자를 모으고 작전을 뛰어.':'왔냐. 여기가 길드합주실이다. 위층은 날아갔지만 지하는 멀쩡해. 장벽 안에 갇힌 생존자들의 마지막 거점이지. 신고 선물 챙겨 가.';
+    if(!S.gift)btn('신고 선물 받기',()=>{S.gift=true;addMats({scrap:60});addSup({ration:1,water:2,bandage:2});$('dlgT').textContent='고철 60개랑 전투식량, 물, 붕대 좀 넣어놨다. I 눌러서 가방 확인해 봐.';sfx.craft();o.innerHTML='';btn('고마워요',closeDlg);});
     {const c=myCarry();if(c&&c.type==='gene')btn(`🧬 ${c.item} 넘기기`,()=>{qAct('del',c.id);$('dlgT').textContent=`오, ${c.item}! 수고했다. 다들 몫은 챙겨 줄게.`;o.innerHTML='';btn('닫기',closeDlg);});}
     btn('🥫 보급품 교환',()=>{closeDlg();openShop('sup');});btn('🛡 합주실 방어 시설',()=>{closeDlg();openShop('def');});
     btn('📜 작전 지시',()=>{closeDlg();openBoard('chon');});
-    btn('밤 방어 요령',()=>{$('dlgT').textContent='밤엔 놈들이 합주실로 몰려온다. 입구 앞 모래주머니 근처에서 버텨. 스피커 소환 스킬을 입구 앞에 깔아두면 편하다. 쓰러지면 6초 뒤에 입구에서 다시 일어난다.';});btn('닫기',closeDlg);}}
+    btn('밤 방어 요령',()=>{$('dlgT').textContent='밤엔 놈들이 합주실로 몰려온다. 해 지기 전에 고철로 입구를 보강하고 모래주머니 벽이랑 자동 포탑을 세워 둬. 경비 셋이 같이 쏴 줄 거다. 쓰러지면 10초 뒤에 입구에서 다시 일어난다.';});btn('닫기',closeDlg);}}
 /* ================= 고철 상점 (고철 = 화폐) ================= */
 const ARMD={"h":[["야전 모자",2,0,"가장 가벼움, 은신 +10%"],["두건 (부니햇)",3,0,"햇빛 속 시야 +5%"],["방독면",4,0,"독 가스·산성 피해 -60%"],["M1 강철 헬멧",12,-2,"2차대전 고전 철모"],["K80 방탄모",16,-2,"한국군 구형 방탄모"],["PASGT 헬멧",18,-2,"미군 구형 방탄모"],["K-ACH 방탄모",22,-1,"한국군 신형 방탄모"],["ACH 헬멧",22,-1,"미 육군 표준"],["ECH 헬멧",28,-2,"강화형, 관통 저항"],["FAST 헬멧",24,0,"특수부대용, 손전등 부착 가능"],["FAST 헬멧 + 야간투시경",24,-1,"어두운 실내 시야 크게 증가"],["오프스코어 SF 헬멧",26,0,"가볍고 튼튼함"],["알틴 헬멧 (안면 가리개)",40,-6,"머리 피해 대폭 감소, 시야 좁아짐"],["맥시 헬멧",36,-5,"러시아 중장갑 헬멧"],["EOD 폭발물 처리 헬멧",45,-7,"폭발·화염 피해 -40%"]],"t":[["군용 티셔츠",2,0,"기본 옷"],["전투복 상의",4,0,"주머니 칸 +2"],["방풍 재킷",5,0,"비·추위에 체력 소모 감소"],["길리 슈트 상의",4,-2,"은신 +30%, 화염 피해 +30%"],["탄입대 조끼",6,0,"탄창 4개 추가 수납"],["플레이트 캐리어 (판 없음)",8,0,"탄창 6개 수납, 방탄판 없음"],["6B23 방탄조끼",20,-4,"러시아 구형 방탄조끼"],["PASGT 방탄조끼",18,-3,"미군 구형 방탄조끼"],["K-방탄조끼",24,-3,"한국군 방탄조끼"],["IOTV",32,-6,"미 육군 방탄조끼, 옆구리 보호"],["JPC 점프 플레이트 캐리어",22,-1,"가볍고 빠른 특수부대용"],["크라이 AVS",30,-4,"탄창 6개 + 방탄판"],["6B43 중방탄복",42,-10,"최고급 방어, 몹시 무거움"],["폭발물 처리복 상의",50,-18,"폭발·화염 피해 -50%, 아주 느림"],["의무병 조끼",14,-1,"치료 도구 수납, 치료 효과 +15%"]],"p":[["반바지",1,2,"가볍고 빠름"],["트레이닝 바지",2,1,"편함"],["청바지",3,0,"질겨서 긁힘에 조금 강함"],["전투복 하의",4,0,"주머니 칸 +2"],["카고 바지",4,0,"주머니 칸 +3"],["ACU 전투복 하의",5,0,"미군 위장 하의"],["길리 슈트 하의",4,-2,"은신 +20%, 화염 피해 +20%"],["무릎보호대 전투 하의",7,0,"앉아 쏘기 반동 -10%"],["크라이 G3 전투 하의",8,0,"무릎 보호 내장, 활동성 좋음"],["방수 하의",5,0,"비 오는 날 체력 소모 감소"],["방염 비행 하의",6,0,"화염 피해 -20%"],["허벅지 방탄 하의",14,-3,"하체 방탄판 내장"],["허리 방탄 벨트 세트",12,-2,"골반 보호, 탄창 2개 수납"],["6B43 방탄 하의",20,-5,"중방탄복 세트 하의"],["폭발물 처리복 하의",24,-8,"폭발·화염 피해 -40%"]],"b":[["슬리퍼",0,-4,"최악, 그래도 맨발보다는 낫다"],["운동화",1,3,"빠르지만 발소리 조금 큼"],["등산화",3,1,"험한 길 이동 쉬움"],["단화 군화",3,0,"가벼운 군화"],["K 전투화",5,0,"한국군 표준 전투화"],["정글화",4,1,"물웅덩이 감속 없음"],["사막화",4,1,"더위 속 목마름 감소"],["미 육군 전투화",5,0,"표준 군화"],["다너 전술화",5,2,"가볍고 조용함, 은신 +5%"],["로와 Z-8 전술화",6,2,"특수부대용, 발소리 작음"],["살로몬 퀘스트",4,3,"빨리 달리기 좋음"],["보온 방한화",6,-1,"추위에 강함"],["강철 앞코 안전화",8,-2,"발차기 피해 증가, 무거움"],["방탄 밑창 군화",9,-2,"바닥 함정·유리 피해 무시"],["폭발물 처리 군화",11,-4,"폭발 피해 -20%"]]};const ARMN={h:'헬멧',t:'상의',p:'하의',b:'군화'};
 function armStat(){let def=0,spd=0;const A=S&&S.arm||{};for(const k in ARMD){const i=A[k];if(i==null||i<0)continue;const it=ARMD[k][i];if(!it)continue;def+=it[1]*.4;spd+=it[2];}spd+=(BAGS[bagI()]||[0,0,0,0,0])[4];return {def,spd};}
@@ -2754,7 +2754,7 @@ function renderSlots(){const box=$('slotsC');box.innerHTML='';
 $('play').onclick=()=>{if(ACCT.sel)startWith(ACCT.sel);};
 $('logout').onclick=async()=>{if(ACCT.mode==='online'&&NET.sb){try{await NET.sb.auth.signOut();}catch(e){}}ACCT={mode:null,chars:[],sel:null,email:''};NET.uid=null;$('chars').classList.add('hide');$('start').classList.remove('hide');$('loginMsg').textContent='로그아웃했어요.';};
 let delTarget=null;
-function askDelete(c){delTarget=c;$('cfTxt').innerHTML=`<b>${esc(c.name)}</b> 캐릭터를 삭제할까요?<br>장비와 재료가 모두 사라지고 되돌릴 수 없어요.`;$('confirm').classList.remove('hide');}
+function askDelete(c){delTarget=c;$('cfTxt').innerHTML=`<b>${esc(c.name)}</b> 캐릭터를 삭제할까요?<br>총·방어구·가방이 모두 사라지고 되돌릴 수 없어요.`;$('confirm').classList.remove('hide');}
 $('cfNo').onclick=()=>{$('confirm').classList.add('hide');delTarget=null;};
 $('cfYes').onclick=async()=>{const c=delTarget;delTarget=null;$('confirm').classList.add('hide');if(!c)return;
   if(ACCT.mode==='online'){const r=await NET.sb.from('characters').delete().eq('id',c.id);if(r.error){$('acctLine').textContent='삭제 실패: '+r.error.message;return;}}
@@ -2861,7 +2861,7 @@ $('pwOk').onclick=()=>tryJoin($('pwIn').value);$('pwNo').onclick=()=>$('pwbox').
 
 function enterGame(o){clearInterval(roomTimer);$('lobby').classList.add('hide');MP.role=o.role;MP.diff=o.diff||0;MP.room=o.room||null;MP.zmap.clear();MP.zid=0;MP.deadHosts.clear();MP.ready=o.role!=='client';
   clearOthers();clog.innerHTML='';state='play';newGame();refreshVanExt();lastCls=undefined;refreshInv();
-  const D=DIFF[MP.diff];sysMsg(`${MYNAME}, 작전 지역 투입 · ${D.n}`);sysMsg('팁: 골목 바닥의 물건을 클릭하거나 F로 주워요.');
+  const D=DIFF[MP.diff];sysMsg(`${MYNAME}, 작전 지역 투입 · ${D.n}`);sysMsg('팁: 골목 바닥에서 반짝이는 물건 가까이 가서 F로 주워요.');
   if(o.role==='solo'){netStatus('무전기 · 단독 작전'+(ACCT.mode==='online'?' (채팅은 로비와 연결돼요)':' · 오프라인'));return;}
   joinChannel(o.room);}
 function joinChannel(room){const sb=NET.sb;MP.hostId=room.host_id;MP.joinAt=Date.now();MP.subAt=0;MP.lastHost=performance.now();
@@ -3065,8 +3065,8 @@ const MATSRC={scrap:['고철 더미 (가장 많이)','부서진 판자·보급 �
   speaker:['되울림 괴인 처치 (28%)','산성 토혈귀 처치 (6%)','월드보스 Feedback_Loop','어려운 합동 의뢰'],vocalcord:['곡소리 처치 (28%)','그늘 사냥꾼 처치 (8%)','월드보스 Null_Choir','어려운 합동 의뢰'],baton:['마지막 지휘자 처치 (반드시)','월드보스 Code_GC','매우 어려운 합동 의뢰 (사지)']};
 const PILEOF={scrap:'scrap',wood:'wood',cloth:'cloth',wire:'wire',elec:'elec',string:'string',leather:'leather',amp:'amp'};
 function zoneDots(t){const tot=LOOTW.map(W=>{let s=0;for(const k in W)s+=W[k];return W[t]/s;}),mx=Math.max(...tot);return ZONES.map((Z,i)=>`<span style="color:${Z.c}">${Z.n.split(' ')[0]}</span> <span class="dots">${'●'.repeat(Math.max(1,Math.round(tot[i]/mx*3)))}</span>`).join(' · ');}
-let bkTab='mat';
-function bookRender(){const T=[['mat','재료 얻는 곳'],['craft','제작법'],['zomb','하메팀'],['wb','월드보스'],['set','세트'],['zone','지역']];
+let bkTab='zomb';
+function bookRender(){const T=[['zomb','하메팀'],['wb','월드보스'],['zone','지역']];if(!T.some(t=>t[0]===bkTab))bkTab='zomb';
   $('bkTabs').innerHTML=T.map(([k,n])=>`<button data-bk="${k}" class="${k===bkTab?'on':''}">${n}</button>`).join('');let h='';const need=o=>Object.entries(o).map(([k,v])=>`${MATS[k]} ${v}`).join(' · ');const bt=o=>Object.entries(o).map(([k,v])=>ACCST[k][0]+' '+ACCST[k][1](v)).join(', ');
   if(bkTab==='mat')h='<div class="bk">'+Object.keys(MATS).map(k=>`<div><h4 ${RAREMAT.has(k)?'style="color:#c08aff"':''}>${MATS[k]}${RAREMAT.has(k)?' (희귀)':''}</h4>${MATSRC[k].map(x=>'· '+x).join('<br>')}${PILEOF[k]?`<div class="z">많이 나오는 곳: ${zoneDots(PILEOF[k])}</div>`:''}</div>`).join('')+'</div>';
   if(bkTab==='craft'){const tabs=[...new Set(RECIPES.map(r=>r.tab))];const TN={guitar:'기타',bass:'베이스',drum:'드럼',keys:'키보드',vocal:'보컬',hat:'모자',top:'상의',pants:'하의',shoes:'신발',acc:'악세서리',leg:'★ 레전더리'};
@@ -3074,11 +3074,11 @@ function bookRender(){const T=[['mat','재료 얻는 곳'],['craft','제작법']
       +`<h4 style="margin:12px 0 6px;color:var(--amber)">⚒ 강화 (+1 ~ +10)</h4><div class="bk"><div>한 번 강화할 때마다 능력치 +6%. 성공 확률: ${UPCH.map((c,i)=>`+${i+1} ${Math.round(c*100)}%`).join(', ')}</div><div>재료: 고철 (단계가 오를수록 늘어남), +3부터 전자부품, +6부터 앰프 부품, +8부터 악기는 찢어진 스피커·방어구는 진압 방패 조각, +10은 지휘봉</div></div>
       <h4 style="margin:12px 0 6px;color:var(--amber)">분해</h4><div class="bk"><div>가방에서 필요 없는 아이템을 우클릭하면 재료 절반쯤을 돌려받아요.</div></div>`;}
   if(bkTab==='zomb')h='<div class="bk">'+Object.entries(ZT).filter(([k,T])=>!T.wb).map(([k,T])=>{const zs=ZONES.filter((Z,i)=>ZW[i][k]).map(Z=>Z.n.split(' ')[0]).join(', ');const dr=ZRARE[k];
-      return `<div><h4 style="color:${T.c||'#cfc4ab'}">${T.n}</h4>체력 ×${T.hp} · 공격 ${T.dmg} · 속도 ${T.sp[0]}~${T.sp[1]}${T.armor?' · 방패로 막음':''}<div class="z">나오는 곳: ${zs||'—'}${dr?` · 희귀 재료: ${MATS[dr[0]]} ${Math.round(dr[1]*100)}%`:''}${k==='conductor'?' · 지휘봉 + V단계 장비 + 레전더리 8%':''}</div></div>`;}).join('')+'</div>';
-  if(bkTab==='wb')h='<p class="s">낮마다 한 마리가 바깥 지역 무작위 위치에 나타나요. 지도에 ☠로 표시되고, 밤이 되면 사라져요. 쓰러뜨리면 방에 있는 모두가 보상을 받아요 (재료, V단계 장비, 레전더리 20%).</p><div class="bk">'+WBK.map(k=>{const T=ZT[k];return `<div><h4 style="color:${T.c}">☠ ${T.n}</h4>${T.info}<div class="z">희귀 보상: ${MATS[T.rare]}</div></div>`;}).join('')+'</div>';
+      return `<div><h4 style="color:${T.c||'#cfc4ab'}">${T.n}</h4>체력 ×${T.hp} · 공격 ${T.dmg} · 속도 ${T.sp[0]}~${T.sp[1]}${T.armor?' · 방패로 막음':''}<div class="z">나오는 곳: ${zs||'—'}</div></div>`;}).join('')+'</div>';
+  if(bkTab==='wb')h='<p class="s">낮마다 한 마리가 바깥 지역 무작위 위치에 나타나요. 지도에 ☠로 표시되고, 밤이 되면 사라져요. 쓰러뜨리면 기여한 사람들이 보상 추첨을 받고(고철·탄약·보급품, 가끔 총), 유전자 데이터가 떨어져요.</p><div class="bk">'+WBK.map(k=>{const T=ZT[k];return `<div><h4 style="color:${T.c}">☠ ${T.n}</h4>${T.info}<div class="z">희귀 보상: ${MATS[T.rare]}</div></div>`;}).join('')+'</div>';
   if(bkTab==='set')h='<p class="s">같은 세트 방어구(모자·상의·하의·신발)를 2부위 입으면 2부위 효과, 4부위를 다 입으면 4부위 효과와 <b>T키 고유 스킬</b>이 열려요.</p><div class="bk">'+[1,2,3,4].map(k=>`<div><h4>${SETS[k].n} (${ROMAN[k]}단계)</h4>2부위: ${bt(SETS[k].b2)}<br>4부위: ${bt(SETS[k].b4)}<div class="z" style="color:${SETSK[k].col}">[T] ${SETSK[k].glyph} ${SETSK[k].name} — ${SETSK[k].desc}</div></div>`).join('')
       +`<div><h4 style="color:#ff8a1a">★ 레전더리 세트 100종</h4>직업마다 20종, 세트마다 다른 고유 스킬과 외형이 있어요. 버크 훌리의 제작 화면 "★ 레전더리" 칸에서 직업별 세트 도감을 볼 수 있어요.<div class="z">얻는 곳: 레전더리 제작(무작위), 월드보스, 마지막 지휘자</div></div></div>`;
-  if(bkTab==='zone')h='<div class="bk">'+ZONES.map((Z,i)=>`<div><h4 style="color:${Z.c}">${Z.n}</h4>${Z.info}<div class="z">합주실에서 ${['가까운 곳','조금 떨어진 곳','먼 곳','가장 먼 곳'][i]} · 멀수록 재료가 좋고 하메팀이 세요</div></div>`).join('')+'</div>';
+  if(bkTab==='zone')h='<div class="bk">'+ZONES.map((Z,i)=>`<div><h4 style="color:${Z.c}">${Z.n}</h4>${Z.info}<div class="z">합주실에서 ${['가까운 곳','조금 떨어진 곳','먼 곳','가장 먼 곳'][i]} · 멀수록 물자가 많고 하메팀이 세요</div></div>`).join('')+'</div>';
   $('bkBody').innerHTML=h;}
 $('bkTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-bk]');if(!b)return;bkTab=b.dataset.bk;bookRender();});
 $('pBook').onclick=()=>{openPause(false);bookRender();toggleWin('book',true);};
@@ -3099,8 +3099,7 @@ function onWB(m){const T=ZT[m.k];if(!T)return;
   if(m.ev==='spawn'){bossIntro(m.x,m.z);banner(`⚠ 월드보스 ${T.n} 출현!`);sysMsg(`⚠ 월드보스 [${T.n}] 출현 — ${placeText(m.x,m.z)}. ${T.info}. 밤이 오면 사라져요.`);sfx.horn&&sfx.horn();sfx.siren&&sfx.siren();if(MP.role==='client')G.wb={k:m.k,x:m.x,z:m.z,left:wbLeft()};}
   if(m.ev==='gone'){sysMsg(`월드보스 [${T.n}]가 어둠 속으로 사라졌다…`);banner(`${T.n}가 사라졌다`);G.wb=null;}
   if(m.ev==='kill'){G.wb=null;banner(`★ 월드보스 ${T.n} 처치! ★`);sysMsg(`★ ${m.n}님이 월드보스 [${T.n}]를 쓰러뜨렸다! 기여한 사람들에게 보상 추첨!`);camShake=.35;sfxS('mega',null,null,.9,1,2400,'megaW',2);setTimeout(()=>sfxS('vwin',null,null,1,1,6000,'vw',5),1600);}}
-function wbReward(k){const T=ZT[k];addMats({scrap:20,elec:8,amp:4,[T.rare||'amp']:T.rare==='baton'?2:3});const it=lootItem(4);addItem(it);sysMsg(`보상: [${RAR[it.rar].n}] ${it.name}`);
-  if(Math.random()<.2){const ks=['weapon',...SLOTS],kk=ks[ri(0,4)];const L=makeLegend(kk,rndCls());if(addItem(L)){banner(`★ 레전더리 획득! ${L.name}`);sysMsg(`★ 월드보스 보상으로 레전더리 [${L.name}] 획득!`);}}save();}
+function wbReward(k){addMats({scrap:ri(150,220)});addAmmo(pickAmmo(3));addSup({medkit:1,ration:2});sysMsg('월드보스 보상: 고철·탄약·보급품');save();}
 function wbLeft(){return G.phase==='day'?G.t+PH[1].dur:G.phase==='dusk'?G.t:0;}
 function wbTick(dt){if(G.wbPh!==G.phase){G.wbPh=G.phase;if(G.phase==='day'){G.wbT=rnd(40,160);G.wbDone=false;}}
   if(G.phase==='day'&&!G.wbDone&&!G.wb){G.wbT-=dt;if(G.wbT<=0){G.wbDone=true;spawnWB();}}
@@ -3255,24 +3254,24 @@ function trChanged(){TR.ver++;TR.ready=false;TR.readyKey=null;chSend(TR.peer,{t:
 function trRender(){if(!TR)return;const mine=trOfferItems();
   $('trMine').innerHTML=mine.map(it=>`<div class="cell">${itemHTML(it)}</div>`).join('')||'<span class="s">아직 없음</span>';
   $('trTheirs').innerHTML=TR.theirs.map(it=>`<div class="cell">${itemHTML(it)}</div>`).join('')||'<span class="s">아직 없음</span>';
-  const ml=o=>Object.entries(o).filter(([k,v])=>v>0).map(([k,v])=>`${MATS[k]||(SUP[k]&&SUP[k].n)||k} ${v}`).join(' · ');
+  const ml=o=>Object.entries(o).filter(([k,v])=>v>0).map(([k,v])=>`${INV[k]?INV[k][0]:k} ${v}`).join(' · ');
   $('trMyMats').textContent=ml(TR.myMats);$('trTheirMats').textContent=ml(TR.theirMats);
   $('trBag').innerHTML=S.bag.map(it=>`<div class="cell">${it?itemHTML(it).replace('class="it','class="it'+(TR.mine.has(it.uid)?' off':'')):''}</div>`).join('');
-  $('trMatIn').innerHTML=Object.keys(MATS).map(k=>`<div><span>${MATS[k]} <small style="color:#7d7462">(${S.mats[k]||0})</small></span><input type="number" min="0" max="${S.mats[k]||0}" value="${TR.myMats[k]||0}" data-tm="${k}"></div>`).join('');
+  $('trMatIn').innerHTML=Object.keys(INV).filter(k=>invCnt(k)>0||TR.myMats[k]).map(k=>`<div><span>${INV[k][4]} ${INV[k][0]} <small style="color:#7d7462">(${invCnt(k)})</small></span><input type="number" min="0" max="${invCnt(k)}" value="${TR.myMats[k]||0}" data-tm="${k}"></div>`).join('')||'<span class="s">가방이 비었어요</span>';
   $('trMySt').textContent=TR.ready?'✔ 확정함':'확정 전';$('trMySt').classList.toggle('ok',TR.ready);
   const th=TR.theirKey&&TR.theirKey===`${TR.ver}/${TR.theirVer}`;$('trThSt').textContent=th?'✔ 상대가 확정함':'상대 확정 전';$('trThSt').classList.toggle('ok',!!th);
   $('trOk').classList.toggle('on',TR.ready);$('trOk').textContent=TR.ready?'확정함 (기다리는 중)':'거래 확정';}
 $('trBag').addEventListener('click',e=>{if(!TR)return;const el=e.target.closest('.it');if(!el)return;const uid=+el.dataset.uid;if(TR.mine.has(uid))TR.mine.delete(uid);else{if(TR.mine.size>=12){sysMsg('한 번에 12개까지 올릴 수 있어요');return;}TR.mine.add(uid);}sfx.pick();trChanged();});
-$('trMatIn').addEventListener('change',e=>{const i=e.target.closest('input[data-tm]');if(!i||!TR)return;const k=i.dataset.tm;const v=Math.max(0,Math.min(S.mats[k]||0,Math.floor(+i.value||0)));TR.myMats[k]=v;trChanged();});
-$('trOk').onclick=()=>{if(!TR||TR.ready)return;const free=S.bag.filter(x=>!x).length+TR.mine.size;if(free<TR.theirs.length){sysMsg('가방 자리가 모자라요');return;}
+$('trMatIn').addEventListener('change',e=>{const i=e.target.closest('input[data-tm]');if(!i||!TR)return;const k=i.dataset.tm;const v=Math.max(0,Math.min(invCnt(k),Math.floor(+i.value||0)));TR.myMats[k]=v;trChanged();});
+$('trOk').onclick=()=>{if(!TR||TR.ready)return;{const o={};for(const k in TR.theirMats)if(INV[k])o[k]=(o[k]||0)+(TR.theirMats[k]|0);for(const k in TR.myMats)if(INV[k])o[k]=(o[k]||0)-(TR.myMats[k]|0);if(!invPack(invStacks(o))){sysMsg('가방 자리가 모자라요');return;}}
   TR.ready=true;TR.readyKey=`${TR.ver}/${TR.theirVer}`;chSend(TR.peer,{t:'tr_r',v:TR.ver,tv:TR.theirVer});trRender();trTry();};
 $('trNo').onclick=$('trX').onclick=()=>trClose('거래를 취소했어요');
 function trTry(){if(!TR||!TR.ready||TR.theirKey!==TR.readyKey||TR.readyKey!==`${TR.ver}/${TR.theirVer}`)return;
-  const give=trOfferItems();if(give.length!==TR.mine.size||Object.entries(TR.myMats).some(([k,v])=>(S.mats[k]||0)<v)){trClose('거래 물품이 바뀌어서 취소됐어요');return;}
-  for(const it of give){const i=S.bag.indexOf(it);S.bag[i]=null;}for(const k in TR.myMats)S.mats[k]-=TR.myMats[k];
+  const give=trOfferItems();if(give.length!==TR.mine.size||Object.entries(TR.myMats).some(([k,v])=>invCnt(k)<v)){trClose('거래 물품이 바뀌어서 취소됐어요');return;}
+  for(const it of give){const i=S.bag.indexOf(it);S.bag[i]=null;}for(const k in TR.myMats)if(INV[k])invTake(k,TR.myMats[k]|0);
   let got=0;for(const it0 of TR.theirs){const it=JSON.parse(JSON.stringify(it0));it.uid=S.uid++;const i=S.bag.indexOf(null);if(i>=0){S.bag[i]=it;got++;}}
-  for(const k in TR.theirMats)if(MATS[k])S.mats[k]=(S.mats[k]||0)+Math.max(0,TR.theirMats[k]|0);
-  const nm=TR.name;TR=null;toggleWin('trade',false);save();if(typeof pushSave==='function')pushSave();updMats();refreshInv();sfx.coin&&sfx.coin();banner(`${nm||'길드원'}님과 거래 완료`);sysMsg(`거래 완료 · 아이템 ${got}개를 받았어요`);}
+  for(const k in TR.theirMats)if(INV[k])invPut(k,Math.max(0,TR.theirMats[k]|0));
+  const nm=TR.name;TR=null;toggleWin('trade',false);save();if(typeof pushSave==='function')pushSave();updMats();refreshInv();sfx.coin&&sfx.coin();banner(`${nm||'길드원'}님과 거래 완료`);sysMsg('거래 완료!');shHUD(true);}
 function onTrade(from,m){const o=NET.others.get(from),nm=(o&&o.n)||m.n||'길드원';
   if(m.t==='tr_q'){if(TR||!$('treq').classList.contains('hide')){chSend(from,{t:'tr_n',busy:1});return;}$('treqT').textContent=`${nm}님이 거래를 신청했어요`;$('treq').classList.remove('hide');$('treq').dataset.id=from;$('treq').dataset.n=nm;sfx.chat&&sfx.chat();
     clearTimeout(TRQ&&TRQ.tm);TRQ={from,tm:setTimeout(()=>{if(!$('treq').classList.contains('hide')){$('treq').classList.add('hide');chSend(from,{t:'tr_n'});}},20000)};return;}
