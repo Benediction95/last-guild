@@ -1625,7 +1625,7 @@ function placeVan(){N=O;const ST=STUDIO,ed=new THREE.Vector3(ST.edir[0],0,ST.edi
     let r2=null,door=null;ryL:for(const ry0 of[Math.atan2(RX,RZ),Math.atan2(FX,FZ)])for(const ry of[ry0,ry0+Math.PI]){if(!fits(cx,cz,ry))continue;const d={x:cx+Math.cos(ry)*1.9,z:cz-Math.sin(ry)*1.9};if(walkable(d.x,d.z)&&walkable(d.x+Math.cos(ry)*.8,d.z-Math.sin(ry)*.8)){door=d;r2=ry;break ryL;}}
     if(r2==null||!door)continue;
     VANPOS={x:cx,z:cz,ry:r2,door};const fx=Math.sin(r2),fz=Math.cos(r2);for(let a=-2.5;a<=2.5;a+=.5)for(let b=-1;b<=1;b+=.5){const c=cellAt(cx+fx*a+fz*b,cz+fz*a-fx*b);if(c>=0)O.walk[c]=0;}
-    for(let e=1.9;e<=5;e+=.3){const d={x:cx+Math.cos(r2)*e,z:cz-Math.sin(r2)*e};if(walkable(d.x,d.z)){VANPOS.door=d;break;}}
+    {const ok=(x,z)=>{for(let u=-.9;u<=.9;u+=.45)for(let v=-.9;v<=.9;v+=.45)if(!walkable(x+u,z+v))return false;return true;};let best=null;dL:for(let e=2.2;e<=7;e+=.3)for(const sd of[0,.8,-.8,1.6,-1.6]){const d={x:cx+Math.cos(r2)*e+Math.sin(r2)*sd,z:cz-Math.sin(r2)*e+Math.cos(r2)*sd};if(ok(d.x,d.z)){best=d;break dL;}}if(!best){const c=nearestWalk(Math.floor(gx(cx+Math.cos(r2)*3)),Math.floor(gz(cz-Math.sin(r2)*3)),20);if(c>=0)best={x:wx(c%O.GW+.5),z:wz(((c/O.GW)|0)+.5)};}if(best)VANPOS.door=best;}
     // 주변 모래주머니가 차를 뚫고 나오지 않게
     OUT.children.forEach(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==='BoxGeometry'&&o.position.y<1&&Math.hypot(o.position.x-cx,o.position.z-cz)<3.2&&o.geometry.parameters.width===1&&o.geometry.parameters.height===.45)o.visible=false;});
     refreshVanExt();return;}}
@@ -1675,7 +1675,7 @@ function onHostVan(d,n){HVAN=d;HVANN=n||'방장';refreshVanExt();if(inVan){vanRe
 function enterVan(){if(!VI)return;inside=true;inVan=true;N=VI;OUT.visible=false;IN.visible=false;VIN.visible=true;nearPiles=[];vanRebuildItems();
   player.pos.set(VSPAWN.x,0,VSPAWN.z);player.dest=null;player.target=null;player.lootT=null;player.npcT=null;player.enterCD=1;VIEW_OUT=VIEW;VIEW=11;updateCam();
   ['wm'].forEach(w=>toggleWin(w,false));sfx.door();banner(`🚐 ${vanOwner()}의 길드 밴`);$('mmLbl').textContent='길드 밴';$('vanbar').classList.remove('hide');}
-function exitVan(){decEnd();inside=false;inVan=false;N=O;OUT.visible=true;VIN.visible=false;player.pos.set(VANPOS.door.x,0,VANPOS.door.z);player.dest=null;player.npcT=null;player.enterCD=1.5;
+function exitVan(){decEnd();inside=false;inVan=false;N=O;OUT.visible=true;VIN.visible=false;player.pos.set(VANPOS.door.x,0,VANPOS.door.z);player.dest=null;player.target=null;player.vanGo=0;player.npcT=null;player.enterCD=1.5;
   VIEW=VIEW_OUT;updateCam();['vbuf','vext'].forEach(w=>toggleWin(w,false));closeDlg();sfx.door();$('mmLbl').textContent='M 월드맵';$('vanbar').classList.add('hide');}
 function vanTick(dt,p){if(player.vanGo&&VANPOS){const dd=Math.hypot(p.x-VANPOS.door.x,p.z-VANPOS.door.z);if(inside||player.dead||player.carried||(!player.dest&&dd>2.5))player.vanGo=0;}if(player.vanGo&&!inVan&&!inside&&VANPOS&&(Math.hypot(p.x-VANPOS.door.x,p.z-VANPOS.door.z)<1.8||Math.hypot(p.x-VANPOS.x,p.z-VANPOS.z)<3.4)){player.vanGo=0;player.dest=null;enterVan();}
   if(inVan){if(player.enterCD<=0){const c=cellAt(p.x,p.z);if(c>=0&&VMAPS[(c/VW)|0][c%VW]==='E')exitVan();}if(VIN.userData.orb)VIN.userData.orb.position.y=1.25+Math.sin(performance.now()/400)*.06;decTick();}
