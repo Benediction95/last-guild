@@ -91,6 +91,11 @@ function rlTarget(path,p,gun,out){let i=0;while(i<path.length-2&&path[i+1][0]<=p
 /* ---------- 병사 동작 ---------- */
 // s: {mv,run,cr,aim,dirF,dirS,inside,gun(Group|null),rl(0~1|-1),fireT,swing(0~1|-1),swap(0~1|-1),dead,T}
 MD.animSoldier=function(h,s,dt){const A=h.A||(h.A={ph:0,w:{idle:1,walk:0,run:0,cidle:0,cwalk:0},aim:0,hold:null,deadT:0}),o=zeroPose({});
+  if(s.dead){A.deadT+=dt;const k=ss(0,.25,A.deadT),k2=ss(.15,.6,A.deadT);// 무릎 꺾이고 앞으로 엎어짐
+    h.body.position.set(0,-.3*k*(1-k2)+.14*k2,0);h.body.rotation.set(.35*k+(1.5-.35)*k2,0,.12*k2);h.head.rotation.set(-.5*k2,.6*k2,0);
+    h.legL.rotation.set(-.8*k*(1-k2)+.05*k2,0,-.08*k2);h.legR.rotation.set(-.5*k*(1-k2)-.1*k2,0,.12*k2);h.legL.knee.rotation.set(1.4*k*(1-k2)+.15*k2,0,0);h.legR.knee.rotation.set(1.1*k*(1-k2)+.4*k2,0,0);
+    h.armL.rotation.set(-1.2*k-1.5*k2,0,-.5*k2);h.armR.rotation.set(-.6*k-1.2*k2,0,.7*k2);h.armL.elbow.rotation.set(-.4,0,0);h.armR.elbow.rotation.set(-.9,0,0);return;}
+  A.deadT=0;
   const sp=s.mv>.05;A.ph=(A.ph+dt*(sp?(s.run?1.75:s.cr?.95:1.2):0)*(s.dirF<-.3?-1:1)+1)%1;
   const tw={idle:!sp&&!s.cr?1:0,walk:sp&&!s.run&&!s.cr?1:0,run:sp&&s.run?1:0,cidle:!sp&&s.cr?1:0,cwalk:sp&&s.cr?1:0};let tot=0;
   for(const k in A.w){A.w[k]+=(tw[k]-A.w[k])*Math.min(1,dt*10);tot+=A.w[k];}
@@ -144,6 +149,7 @@ function zGround(z,flight){const bx=z.bx||0,by=z.by||0,c=Math.cos(bx),hy=by+c,sy
   const m=Math.min(leg(z.lL,z.kL),leg(z.lR,z.kR),arm(z.aL,z.eL),arm(z.aR,z.eR));if(m<0||!flight)z.by=by-m;else if(m>.25)z.by=by-(m-.25);}
 function zPose1(z,now){const k=z.kind,ph=z.phase||0,s=Math.sin(ph),c=Math.cos(ph),Z=ZG[k]||ZG.walker;z.hx=0;z.aLz=z.aRz=0;z.eL=z.eR=-.12;z.by=z.by&&z.leap?z.by:0;
   if(z.stun>0){z.bz=Math.sin(now/60)*.08;z.bx=.3;z.hx=.5;z.lL=z.lR=0;z.kL=z.kR=.3;z.aL=z.aR=-.2;z.eL=z.eR=-.3;z.hz=Math.sin(now/45)*.3;return;}
+  if(z.eat){const b=Math.sin(now/140+(+z.id||0)),c2=Math.sin(now/230+(+z.id||0)*2);z.bx=1.15;z.bz=.06*c2;z.lL=-1.25;z.lR=-1.15;z.kL=2.55;z.kR=2.45;z.aL=-1.0+.35*b;z.aR=-1.0-.35*b;z.eL=-.6-.3*Math.max(0,b);z.eR=-.6-.3*Math.max(0,-b);z.aLz=-.2;z.aRz=.2;z.hx=.35+.25*Math.abs(c2);z.hz=.2*b;return;}
   if(z.leapF){z.aL=z.aR=-2.6;z.lL=.6;z.lR=-.4;z.kL=1.2;z.kR=.6;z.bx=.5;z.eL=z.eR=-.2;return;}
   if(k==='crawler'){const c2=Math.sin(ph*.6),c3=Math.cos(ph*.6);z.bx=1.38;z.by=-.02;z.lL=.15+c2*.2;z.lR=.15-c2*.2;z.kL=.4+Math.max(0,c3)*.5;z.kR=.4+Math.max(0,-c3)*.5;z.aL=-2.35-c2*.75;z.aR=-2.35+c2*.75;z.eL=-.3-Math.max(0,c3)*.8;z.eR=-.3-Math.max(0,-c3)*.8;z.aLz=-.25;z.aRz=.25;z.hz=c2*.12;z.hx=-.9;z.bz=c2*.07;return;}
   // 다리 (절뚝: 오른다리 끌기)
