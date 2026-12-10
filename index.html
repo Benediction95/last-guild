@@ -1863,7 +1863,17 @@ function drHandle(from,nm,op,a,b){if(op==='call'){if(DR.ph!=='idle'||DR.cd>0)ret
   else if(op==='board'){if(!(DR.ph==='in'||DR.ph==='wait')||DR.riders.includes(from))return;DR.riders.push(from);drMsg(`🪝 ${nm}님이 드론 갈고리에 연결됐어요`);drSync();}
   else if(op==='leave'){if(!(DR.ph==='in'||DR.ph==='wait'))return;DR.riders=DR.riders.filter(r=>r!==from);drSync();}}
 function onDr(s){const was=DR.riders.includes(myId());Object.assign(DR,s);if(was&&!DR.riders.includes(myId())&&DR.ph==='idle')player.carried=0;drUI();}
-function drTick(dt){if(!CPS.length)return;cpCheck();DR.cd=Math.max(0,DR.cd-dt);if(DR.ph!=='idle'){DR.el+=dt;if(MP.role!=='client'){const lim=DR.ph==='fly'?drFlyDur():DR.ph==='in'?drInDur():DRDUR[DR.ph];if(DR.el>=lim)drNext();}}
+function drNoise(dt){if(MP.role==='client'||state!=='play')return;const ph=DR.ph;let c=null,rate=0,k=0;
+  if(ph==='in'||ph==='wait'){c=CPS[DR.from];rate=1.5;k=(MOBILE?2:4)+(c.zone||0)+Math.min(4,Math.floor((G.night||0)/2));}
+  else if(ph==='down'||ph==='drop'){c=CPS[DR.to];if(!DR._land){DR._land=1;DR._nT=0;k=(MOBILE?6:12)+(c.zone||0)*2;rate=99;}}
+  else{DR._land=0;DR._nt0=0;return;}
+  if(!c)return;DR._nT=(DR._nT||0)-dt;if(DR._nT>0)return;DR._nT=rate;
+  let alive=0;for(const z of zombies)if(!z.dead)alive++;if(alive>(MOBILE?170:420))return;
+  const TG=simTargets().filter(T=>Math.hypot(T.x-c.x,T.z-c.z)<35);if(!TG.length)return;
+  if(!DR._nt0){DR._nt0=1;const t='⚠ 드론 소음에 주변 좀비들이 몰려온다!';banner(t);sysMsg(t);if(MP.role==='host')bcast({t:'qm',txt:t});sfx.siren&&sfx.siren();}
+  for(let i=0;i<k;i++)spawnZombie('p',TG[i%TG.length]);
+  for(const z of zombies)if(!z.dead&&Math.hypot(z.pos.x-c.x,z.pos.z-c.z)<70)z.agro=Math.max(z.agro||0,6);}
+function drTick(dt){if(!CPS.length)return;cpCheck();drNoise(dt);DR.cd=Math.max(0,DR.cd-dt);if(DR.ph!=='idle'){DR.el+=dt;if(MP.role!=='client'){const lim=DR.ph==='fly'?drFlyDur():DR.ph==='in'?drInDur():DRDUR[DR.ph];if(DR.el>=lim)drNext();}}
   const st=drState(),now=performance.now()/1000;DRG.visible=!!st&&!inside;if(st){DRG.position.set(st.x,st.y,st.z);let r=st.dir-DRG.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));DRG.rotation.y+=r*Math.min(1,dt*2);DRG.rotation.x=DR.ph==='fly'?.12:0;
     DRG.userData.rot.forEach((q,i)=>q.rotation.y+=dt*(i%2?-38:38));DRG.userData.beacon.visible=Math.sin(now*6)>0;DRG.userData.sl.intensity=(1-dayLight())*2.5;}
   // 갈고리·줄
@@ -1922,7 +1932,7 @@ function brNotice(m){const col=m.rar>=0?RAR[m.rar].c:'#e8dcc0';sysMsg(`🎁 ${m.
 const GUIDE=[
  ['목표',`<h5>🎸 길드합주실을 지켜라</h5><p>낙성대가 좀비 세상이 됐어요. 우리 아지트는 <b>지하 B1 길드합주실</b>뿐!</p><ul><li>오른쪽 위 <b>길드합주실 체력</b>이 0이 되면 함락돼요.</li><li>좀비는 전부 <b>합주실 입구</b>만 노려요.</li><li>밤을 버티고 아침을 맞을수록 강해져요.</li></ul>`],
  ['하루',`<h5>☀ 낮과 🌙 밤</h5><ul><li><b>낮</b>: 골목을 돌며 바닥 물건을 주워 재료와 장비를 모아요. 좀비가 적어요.</li><li><b>밤</b>: 좀비 떼가 입구로 몰려와요. 시간이 갈수록 대규모 습격이 와요.</li><li>밤은 <b>3~4명이 같이</b> 막는 기준이라 첫날 밤부터 아주 거세요. 혼자서는 못 버텨요.</li><li><b>성문 파쇄기</b>가 입구만 부수러 와요. 첫날 밤 2마리, 그다음 밤 3마리… 밤마다 1마리씩 늘어나요(최대 8마리). 경비 공격은 거의 안 먹히니 다 같이 때려야 해요.</li><li>입구 앞엔 <b>경비 3명</b>이 시간을 벌어 줘요.</li><li>위험하면 <b>H 귀환</b>으로 합주실에 돌아가요.</li></ul>`],
- ['드론',`<h5>🚁 운송 드론과 체크포인트</h5><ul><li>길드합주실 입구 앞 <b>착륙장</b>과, 길드에서 300~500m 떨어진 <b>체크포인트 5곳</b>(낙성대역 · 낙성대공원 입구 · 솔밭로 사거리 · 행운동 언덕 · 관악로 사거리)이 있어요.</li><li>착륙장 옆 <b>드론 호출기</b>를 눌러 목적지를 고르면 대형 운송 드론이 와서 <b>20초</b> 기다려요. 길드에서 부르면 <b>10초</b> 뒤에 오고, 체크포인트에서 부르면 드론이 <b>길드에서부터 날아오는 시간</b>만큼 걸려요.</li><li>드론(또는 호출기)을 눌러 <b>탑승 신청</b>을 하면 갈고리가 캐릭터에 걸려요. 20초가 지나면 출발!</li><li>탑승 신청을 안 한 사람은 두고 떠나요. 매달려 가는 동안엔 공격도, 피해도 없어요.</li><li><b>🔒 해금</b>: 체크포인트는 직접 걸어서(또는 드론을 타고) 가 봐야 해금돼요. 해금한 곳으로만 드론을 부를 수 있어요. 방장이 해금한 곳으로 부른 드론엔 <b>해금 안 한 사람도 탈 수 있고</b>, 도착하면 해금돼요.</li><li>체크포인트에도 호출기가 있어서 길드로 돌아올 수 있어요. 한 번 쓰면 20초 정비 시간이 있어요.</li><li>체크포인트 근처는 위험 지역이니 꼭 같이 가세요!</li></ul>`],
+ ['드론',`<h5>🚁 운송 드론과 체크포인트</h5><ul><li>길드합주실 입구 앞 <b>착륙장</b>과, 길드에서 300~500m 떨어진 <b>체크포인트 5곳</b>(낙성대역 · 낙성대공원 입구 · 솔밭로 사거리 · 행운동 언덕 · 관악로 사거리)이 있어요.</li><li>착륙장 옆 <b>드론 호출기</b>를 눌러 목적지를 고르면 대형 운송 드론이 와서 <b>20초</b> 기다려요. 길드에서 부르면 <b>10초</b> 뒤에 오고, 체크포인트에서 부르면 드론이 <b>길드에서부터 날아오는 시간</b>만큼 걸려요.</li><li>드론(또는 호출기)을 눌러 <b>탑승 신청</b>을 하면 갈고리가 캐릭터에 걸려요. 20초가 지나면 출발!</li><li>탑승 신청을 안 한 사람은 두고 떠나요. 매달려 가는 동안엔 공격도, 피해도 없어요.</li><li><b>🔒 해금</b>: 체크포인트는 직접 걸어서(또는 드론을 타고) 가 봐야 해금돼요. 해금한 곳으로만 드론을 부를 수 있어요. 방장이 해금한 곳으로 부른 드론엔 <b>해금 안 한 사람도 탈 수 있고</b>, 도착하면 해금돼요.</li><li>체크포인트에도 호출기가 있어서 길드로 돌아올 수 있어요. 한 번 쓰면 20초 정비 시간이 있어요.</li><li>🔊 <b>드론 소음</b>: 드론이 오고 기다리는 동안, 그리고 내려앉을 때 시끄러워서 <b>주변 좀비들이 계속 몰려와요</b>. 위험한 지역일수록, 밤이 깊을수록 더 많이 와요. 동료와 함께 버티세요!</li><li>체크포인트 근처는 위험 지역이니 꼭 같이 가세요!</li></ul>`],
  ['보상',`<h5>🎲 보스 보상 추첨</h5><ul><li><b>월드보스</b>와 <b>성문 파쇄기</b>를 잡으면, 싸움에 <b>기여한 사람만</b> 보상 추첨을 받아요.</li><li>기여 기준: 월드보스는 전체 체력의 3% 이상, 성문 파쇄기는 2% 이상 피해를 넣어야 해요. 구경만 하면 못 받아요.</li><li>무조건 받는 게 아니라 <b>확률</b>이에요. 꽝도 있어요!</li><li>월드보스: 재료 꾸러미 55% · 장비(희귀/영웅) 20% · 레전더리 4%</li><li>성문 파쇄기: 재료 꾸러미 43%~ · 장비 9.5%~ · 레전더리 1% — 밤이 깊어질수록 확률이 올라가요.</li><li>피해를 가장 많이 넣은 <b>기여 1등</b>은 레전더리 확률이 조금 더 높아요.</li><li>누가 무엇을 받았는지 화면 위에 알림으로 모두에게 보여요.</li></ul>`],
  ['직업',`<h5>🎤 다섯 직업</h5><ul><li><b>기타리스트</b> · <b>베이시스트</b> · <b>드러머</b> · <b>키보디스트</b> · <b>보컬</b></li><li>무기는 각자의 <b>악기</b>예요. 악기마다 스킬 4개(Q W E R)가 붙어 나와요.</li><li>다른 직업의 악기와 방어구는 만들거나 입을 수 없어요.</li><li>캐릭터는 3명까지 만들 수 있어요.</li></ul>`],
  ['장비',`<h5>🛠 제작과 등급</h5><ul><li>모은 재료로 미디방의 <b>버크 훌리</b>에게 악기·방어구를 만들어요.</li><li>등급: 일반 → 고급 → 희귀 → <span style="color:#8a4ad0"><b>영웅</b></span> → <span style="color:#d0600a"><b>레전더리</b></span></li><li>같은 세트 4부위를 모두 입으면 <b>T 세트 스킬</b>이 열려요. 5초마다 쓸 수 있어요.</li><li>레전더리 세트는 직업마다 20종. 몸에 <b>오러</b>가 둘러져요.</li><li>필요 없는 장비는 <b>분해</b>해서 재료로.</li></ul>`],
