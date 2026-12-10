@@ -545,7 +545,7 @@ function lootGive(pl){const zz=Math.min(3,pl.zone+(DIFF[MP.diff]||DIFF[0]).lz);c
 function startSearch(pl){const L=LOOT[pl.type];player.search={pl,t:0,dur:1.2+(L.eq?1.3:0)+pl.zone*.3,x:player.pos.x,z:player.pos.z};player.face=Math.atan2(pl.x-player.pos.x,pl.z-player.pos.z);}
 function addSup(o){const parts=[];for(const k in o){if(!o[k])continue;S.sup[k]=(S.sup[k]||0)+o[k];parts.push(`${SUP[k].n} +${o[k]}`);}if(parts.length)floats.push({p:player.pos.clone().setY(3.1),txt:parts.join(' · '),col:'#7ae0ff',t:1.3});save();}
 /* ================= 구역 ================= */
-const ZONES=[{n:'안전권 · 삼거리',c:'#8fe07a',d:0,info:'일반 좀비, 기어다니는 놈'},{n:'주택가 골목',c:'#ffd27a',d:45,info:'질주꾼 · 토사꾼 · 자폭꾼 출몰'},{n:'낙성대 외곽',c:'#ff9a3a',d:100,info:'덩치 · 비명꾼 · 철갑 · 그림자 출몰'},{n:'사지(死地)',c:'#ff4a3a',d:170,info:'앰프 좀비 · 지휘자 출몰 — 희귀 재료 다수'}];
+const ZONES=[{n:'안전권 · 삼거리',c:'#8fe07a',d:0,info:'잿빛 행인 · 포복귀'},{n:'주택가 골목',c:'#ffd27a',d:45,info:'핏발 질주자 · 산성 토혈귀 · 고름주머니 출몰'},{n:'낙성대 외곽',c:'#ff9a3a',d:100,info:'철거반장 · 곡소리 · 방패 진압귀 · 그늘 사냥꾼 · 백골견 출몰'},{n:'사지(死地)',c:'#ff4a3a',d:170,info:'되울림 괴인 · 마지막 지휘자 · 백골견 무리 — 희귀 재료 다수'}];
 function zoneOfCell(c){if(c<0)return 0;let d=FS?fd(FS,c):65535;if(d>=65535){const i=c%O.GW,j=(c/O.GW)|0;d=Math.hypot(i-O.SX,j-O.SY)*1.25;}return d>=170?3:d>=100?2:d>=45?1:0;}
 function zoneAt(x,z){const n=N;N=O;const c=cellAt(x,z);N=n;return zoneOfCell(c);}
 function tintZones(){const g=mapCv.getContext('2d'),id=g.getImageData(0,0,O.GW,O.GH),D=id.data;const zc=[[0,0,0],[255,210,120],[255,140,50],[255,50,40]],a=[0,.1,.16,.24];
@@ -802,7 +802,7 @@ function gearKey(eq){return SLOTS.map(sl=>eq[sl]?gTier(eq[sl]):'-').join('')+(eq
 
 
 /* ================= 아이템 · 인벤토리 ================= */
-const MATS={scrap:'고철',wood:'나무판자',cloth:'천 조각',wire:'전선',elec:'전자부품',string:'악기 줄',leather:'가죽',amp:'앰프 부품',plate:'진압 방패 조각',speaker:'찢어진 스피커',vocalcord:'비명꾼 성대',baton:'지휘봉'};
+const MATS={scrap:'고철',wood:'나무판자',cloth:'천 조각',wire:'전선',elec:'전자부품',string:'악기 줄',leather:'가죽',amp:'앰프 부품',plate:'진압 방패 조각',speaker:'찢어진 스피커',vocalcord:'곡소리 성대',baton:'지휘봉'};
 const RAREMAT=new Set(['plate','speaker','vocalcord','baton']);
 const RAR=[{n:'일반',c:'#b8b8b8',m:1},{n:'고급',c:'#7ad46a',m:1.15},{n:'희귀',c:'#5aa8ff',m:1.35},{n:'영웅',c:'#c08aff',m:1.6},{n:'레전더리',c:'#ff8a1a',m:1.9}];
 const ROMAN=['I','II','III','IV','V'];
@@ -994,7 +994,7 @@ function skillSound(s){const a=ac();if(!a||!AUD.sfx)return;const c=s.cls,I=INS[c
     default:I.chord(d,t);}}
 // ---------- 좀비 ----------
 const ZV={walker:{f:90,v:'o',r:.3,d:1.1},crawler:{f:120,v:'u',r:.6,d:.7},runner:{f:150,v:'a',r:.5,d:.5},spitter:{f:110,v:'u',r:.8,d:.9},boomer:{f:62,v:'u',r:.4,d:1.2},brute:{f:55,v:'a',r:.7,d:1.4},
-  screamer:{f:420,v:'a',r:.2,d:.9},riot:{f:85,v:'o',r:.3,d:1},stalker:{f:0,v:'e',r:0,d:.8},ampman:{f:80,v:'o',r:.4,d:1},conductor:{f:70,v:'o',r:.1,d:1.6}};
+  screamer:{f:420,v:'a',r:.2,d:.9},riot:{f:85,v:'o',r:.3,d:1},stalker:{f:0,v:'e',r:0,d:.8},ampman:{f:80,v:'o',r:.4,d:1},conductor:{f:70,v:'o',r:.1,d:1.6},hound:{f:48,v:'a',r:.9,d:1.3}};
 function zSound(kind,ev,x,z){const a=ac();if(!a||!AUD.sfx)return;const t=a.currentTime,Z=ZV[kind]||ZV.walker;
   if(ev==='groan'){const d=out(x,z,kind==='brute'?.5:.32,.3,'g'+kind,.5);if(!d)return;
     if(kind==='stalker'){nz(d,t,.8,.25,'bandpass',2600,1800,4,.2);return;}
@@ -1190,7 +1190,7 @@ function applyDmg(z,d,o){if(z.dead)return;const crit=o.crit;
   if(o.mod==='knock'){const dx=z.pos.x-player.pos.x,dz=z.pos.z-player.pos.z,l=Math.hypot(dx,dz)||1;moveEnt(z.pos,dx/l*2.2,dz/l*2.2,.38);}
   if(o.mod==='stun')z.stun=Math.max(z.stun,1.5);if(o.mod==='slow')z.slow=3;if(o.mod==='burn')z.burn=3,z.burnD=stat().atk*.25,z.burnBy='me';
   if(z.hp<=0)killZombie(z,false,'me');}
-const ZRARE={riot:['plate',.22],ampman:['speaker',.28],screamer:['vocalcord',.28],brute:['plate',.1],stalker:['vocalcord',.08],spitter:['speaker',.06]};
+const ZRARE={hound:['baton',.12],riot:['plate',.22],ampman:['speaker',.28],screamer:['vocalcord',.28],brute:['plate',.1],stalker:['vocalcord',.08],spitter:['speaker',.06]};
 const ZDROP={riot:()=>({scrap:ri(2,4),leather:ri(0,1)}),ampman:()=>({amp:1,elec:ri(1,2)}),spitter:()=>({elec:ri(0,1),wire:1}),brute:()=>({scrap:ri(2,4),leather:ri(1,2)}),screamer:()=>({string:ri(1,2)}),stalker:()=>({cloth:ri(1,2),leather:1}),boomer:()=>({scrap:ri(1,3)}),runner:()=>({cloth:1,string:ri(0,1)})};
 function killZombie(z,noBoom,by){if(z.dead)return;z.dead=true;z.deadT=0;if(z.kind!=='boomer')zSound(z.kind,'die',z.pos.x,z.pos.z);if(player.target===z)player.target=null;ofx('poof',z.pos.x,z.pos.z,{size:.5,cap:.6});
   if(MP.role==='host'){bcast({t:'kill',id:z.id});if(by&&by!=='me'&&by!=='npc'&&!(z.kind==='boomer'&&!noBoom))sendTo(by,{t:'reward',k:z.kind});}
@@ -1252,20 +1252,21 @@ const ATKCD={guitar:.6,bass:.95,drum:.8,keys:.7,vocal:.75},RANGE={guitar:2.2,bas
 
 /* ================= 좀비 ================= */
 const ZT={
-  walker:{n:'좀비',hp:1,sp:[1.6,2.2],dmg:12,sc:[1,1,1]},
-  crawler:{n:'기어다니는 놈',hp:.5,sp:[2.2,2.6],dmg:8,sc:[.95,1,.95],c:'#9fae80'},
-  runner:{n:'질주꾼',hp:.6,sp:[4,4.6],dmg:9,sc:[.86,.95,.86],c:'#ffcf6a'},
-  spitter:{n:'토사꾼',hp:.85,sp:[1.5,1.8],dmg:8,sc:[1,1,1],c:'#8fe060'},
-  boomer:{n:'자폭꾼',hp:1.5,sp:[1.3,1.5],dmg:10,sc:[1.25,1.02,1.25],c:'#ff8a5a'},
-  brute:{n:'덩치',hp:4,sp:[1.25,1.4],dmg:38,sc:[1.45,1.4,1.45],c:'#ff6a4a'},
-  screamer:{n:'비명꾼',hp:1.2,sp:[1.8,2.1],dmg:10,sc:[.9,1,.9],c:'#e8e8ff'},
-  riot:{n:'철갑 좀비',hp:1.4,sp:[1.4,1.6],dmg:18,sc:[1.1,1.05,1.1],c:'#9ab0c8',armor:1.6},
-  stalker:{n:'그림자',hp:.9,sp:[2.6,3],dmg:14,sc:[.95,1.02,.95],c:'#b08aff'},
-  ampman:{n:'앰프 좀비',hp:2.2,sp:[1.4,1.6],dmg:16,sc:[1.1,1.05,1.1],c:'#ff5ab0'},
-  conductor:{n:'지휘자',hp:12,sp:[1.5,1.6],dmg:30,sc:[1.25,1.25,1.25],c:'#ffd23a',elite:1}};
+  walker:{n:'잿빛 행인',hp:1,sp:[1.6,2.2],dmg:12,sc:[1,1,1]},
+  crawler:{n:'포복귀',hp:.5,sp:[2.2,2.6],dmg:8,sc:[.95,1,.95],c:'#9fae80'},
+  runner:{n:'핏발 질주자',hp:.6,sp:[4,4.6],dmg:9,sc:[.86,.95,.86],c:'#ffcf6a'},
+  spitter:{n:'산성 토혈귀',hp:.85,sp:[1.5,1.8],dmg:8,sc:[1,1,1],c:'#8fe060'},
+  boomer:{n:'고름주머니',hp:1.5,sp:[1.3,1.5],dmg:10,sc:[1.25,1.02,1.25],c:'#ff8a5a'},
+  brute:{n:'철거반장',hp:4,sp:[1.25,1.4],dmg:38,sc:[1.45,1.4,1.45],c:'#ff6a4a'},
+  screamer:{n:'곡소리',hp:1.2,sp:[1.8,2.1],dmg:10,sc:[.9,1,.9],c:'#e8e8ff'},
+  riot:{n:'방패 진압귀',hp:1.4,sp:[1.4,1.6],dmg:18,sc:[1.1,1.05,1.1],c:'#9ab0c8',armor:1.6},
+  stalker:{n:'그늘 사냥꾼',hp:.9,sp:[2.6,3],dmg:14,sc:[.95,1.02,.95],c:'#b08aff'},
+  ampman:{n:'되울림 괴인',hp:2.2,sp:[1.4,1.6],dmg:16,sc:[1.1,1.05,1.1],c:'#ff5ab0'},
+  conductor:{n:'마지막 지휘자',hp:12,sp:[1.5,1.6],dmg:30,sc:[1.25,1.25,1.25],c:'#ffd23a',elite:1},
+  hound:{n:'백골견',hp:8,sp:[3.3,3.8],dmg:32,sc:[1,1,1],c:'#f0e6c8',elite:1,big:1}};
 const ZW=[{walker:85,crawler:15},{walker:55,crawler:12,runner:15,spitter:10,boomer:8},
-  {walker:35,crawler:8,runner:14,spitter:10,boomer:9,brute:8,screamer:6,riot:6,stalker:4},
-  {walker:25,crawler:6,runner:12,spitter:9,boomer:9,brute:10,screamer:7,riot:8,stalker:7,ampman:6,conductor:1.2}];
+  {walker:35,crawler:8,runner:14,spitter:10,boomer:9,brute:8,screamer:6,riot:6,stalker:4,hound:1.2},
+  {walker:25,crawler:6,runner:12,spitter:9,boomer:9,brute:10,screamer:7,riot:8,stalker:7,ampman:6,conductor:1.2,hound:3}];
 const C3=h=>new THREE.Color(h);
 const ZSKIN=['#7d8a6a','#8a8f70','#6f7a5e','#8a7d70'].map(C3),ZSHIRT=['#5b4a3a','#3e4a5a','#6a5f4a','#4a3030','#a09888','#2e3a2e'].map(C3),ZPANTS=['#2a2d33','#3a3328','#24262b'].map(C3);
 const ZC={white:C3('#ffffff'),eye:C3('#ff3a22'),shoe:C3('#1a1714'),dark:C3('#121214'),dsk:C3('#3a3a44'),pale:C3('#cfd2c4'),hair:C3('#0c0a0a'),green:C3('#6ad040'),gskin:C3('#7fa060'),bloat:C3('#9a8a60'),pus:C3('#c8e050'),steel:C3('#4a525c'),visor:C3('#20262e'),amp:C3('#141414'),grille:C3('#3a3530'),ampg:C3('#ff4ab0'),coat:C3('#0e0e12'),collar:C3('#eeeeee'),gold:C3('#ffd23a'),cyan:C3('#7ae0ff'),brute:C3('#5a4a3a')};
@@ -1277,7 +1278,51 @@ const _zm=new THREE.Matrix4(),_zt=new THREE.Matrix4(),_zq=new THREE.Quaternion()
 const ZM=[...Array(8)].map(()=>new THREE.Matrix4());
 function jnt(d,par,x,y,z,rx,rz){_ze.set(rx,0,rz||0);_zq.setFromEuler(_ze);_zt.compose(_zv.set(x,y,z),_zq,ONE3);return d.multiplyMatrices(par,_zt);}
 function prt(mesh,par,x,y,z,sx,sy,sz,col){const u=mesh.userData;if(u.n>=u.cap)return;_zt.compose(_zv.set(x,y,z),IDQ,_zs.set(sx,sy,sz));_zm.multiplyMatrices(par,_zt);mesh.setMatrixAt(u.n,_zm);mesh.setColorAt(u.n,col);u.n++;}
-function drawZ(z){const [ROOT,BODY,HEAD,A,B]=ZM,f=z.flash>0,W=ZC.white,sk=f?W:z.cSk,sh=f?W:z.cSh,pa=f?W:z.cPa,k=z.kind;
+/* ===== 대형 좀비: 백골견 (뼈만 남은 거대한 개) ===== */
+const HOUNDS=new Map();let houndFrame=0,HM=null;
+function buildHound(){if(!HM)HM={bone:new THREE.MeshStandardMaterial({color:'#e2d8c2',roughness:.85}),old:new THREE.MeshStandardMaterial({color:'#b8a888',roughness:.9}),dark:new THREE.MeshStandardMaterial({color:'#2a1c16',roughness:1}),
+    flesh:new THREE.MeshStandardMaterial({color:'#6a2622',roughness:.7}),eye:new THREE.MeshBasicMaterial({color:'#ff3020'}),glow:new THREE.MeshBasicMaterial({color:'#ff5a2a',transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false})};
+  const g=new THREE.Group(),body=new THREE.Group();g.add(body);
+  const M=(par,geo,mat,x,y,z,rx,ry,rz)=>{const m=shadowy(new THREE.Mesh(geo,mat));m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);par.add(m);return m;};
+  const Bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d),Cy=(r1,r2,h)=>new THREE.CylinderGeometry(r1,r2,h,6);
+  // 등뼈
+  for(let k=0;k<9;k++){const z=-.95+k*.24,y=1.28+Math.cos(z*1.4)*.1;M(body,Bx(.16,.13,.15),HM.bone,0,y,z);M(body,Bx(.05,.16,.07),HM.old,0,y+.13,z,-.4);M(body,Bx(.26,.04,.05),HM.old,0,y,z);}
+  // 갈비뼈 (아래로 늘어진 반원)
+  [[.62,.36],[.42,.4],[.22,.41],[.02,.38],[-.18,.33],[-.36,.26]].forEach(([z,r],k)=>{const t=new THREE.TorusGeometry(r,.028,4,10,Math.PI*(k===1||k===4?.8:1));const m=M(body,t,k%2?HM.old:HM.bone,0,1.3,z,0,0,Math.PI+(k===1?.3:k===4?-.2:0));m.scale.set(.82,1,1);});
+  M(body,Bx(.08,.05,.9),HM.bone,0,.9,.25);
+  M(body,Bx(.12,.22,.08),HM.flesh,.2,1.0,.3,0,0,.2);M(body,Bx(.1,.3,.06),HM.flesh,-.24,1.05,-.05,0,0,-.15);M(body,Bx(.05,.4,.04),HM.flesh,.05,.95,.45);
+  // 골반, 어깨뼈
+  M(body,Bx(.46,.2,.3),HM.bone,0,1.2,-1.02);M(body,Bx(.12,.26,.14),HM.old,0,1.05,-1.1);
+  for(const sx of[-1,1])M(body,Bx(.05,.34,.26),HM.bone,sx*.23,1.28,.78,0,0,sx*.25);
+  // 목과 머리
+  const neck=new THREE.Group();neck.position.set(0,1.32,1.02);body.add(neck);for(let k=0;k<3;k++)M(neck,Bx(.13,.12,.12),HM.bone,0,k*.1,k*.13,-.5);
+  const head=new THREE.Group();head.position.set(0,.36,.42);neck.add(head);
+  M(head,Bx(.32,.28,.36),HM.bone,0,0,0);M(head,Bx(.34,.06,.1),HM.old,0,.13,-.08);M(head,Bx(.2,.15,.4),HM.bone,0,-.04,.34);M(head,Bx(.08,.06,.08),HM.dark,0,0,.54);
+  for(const sx of[-1,1]){M(head,Bx(.1,.08,.04),HM.dark,sx*.09,.04,.18);M(head,new THREE.SphereGeometry(.035,6,5),HM.eye,sx*.09,.04,.2);M(head,new THREE.SphereGeometry(.08,8,6),HM.glow,sx*.09,.04,.2);
+    M(head,Bx(.05,.12,.1),HM.bone,sx*.14,.18,-.12,-.4,0,sx*.3);}
+  for(let k=0;k<4;k++)for(const sx of[-1,1])M(head,new THREE.ConeGeometry(.018,.07,4),HM.bone,sx*(.04+k*.018),-.14,.5-k*.07,Math.PI);
+  const jaw=new THREE.Group();jaw.position.set(0,-.12,.06);head.add(jaw);M(jaw,Bx(.17,.06,.44),HM.old,0,-.02,.24);for(let k=0;k<4;k++)for(const sx of[-1,1])M(jaw,new THREE.ConeGeometry(.016,.06,4),HM.bone,sx*(.04+k*.016),.03,.42-k*.07);
+  // 다리 (앞 2, 뒤 2)
+  const legs=[];[[.2,.78,1,0],[-.2,.78,1,Math.PI],[.2,-1.0,-1,Math.PI*.5],[-.2,-1.0,-1,Math.PI*1.5]].forEach(([x,z,fr,off])=>{const hip=new THREE.Group();hip.position.set(x,1.15,z);body.add(hip);
+    M(hip,new THREE.SphereGeometry(.08,6,5),HM.bone,0,0,0);M(hip,Cy(.07,.05,.56),HM.bone,0,-.28,0);const knee=new THREE.Group();knee.position.set(0,-.56,0);hip.add(knee);
+    M(knee,new THREE.SphereGeometry(.06,6,5),HM.old,0,0,0);M(knee,Cy(.055,.04,.56),HM.bone,0,-.28,0);const paw=M(knee,Bx(.12,.05,.2),HM.old,0,-.57,.06);
+    for(let k=-1;k<=1;k++)M(knee,new THREE.ConeGeometry(.015,.08,4),HM.dark,k*.04,-.58,.18,Math.PI/2);
+    legs.push({hip,knee,fr,off});});
+  // 꼬리
+  const tail=[];let tp=body,tz=-1.15;for(let k=0;k<6;k++){const t=new THREE.Group();t.position.set(0,k?0:1.22,k?-.16:tz);tp.add(t);M(t,Bx(.07-k*.008,.06-k*.006,.13),k%2?HM.old:HM.bone,0,0,-.07);tail.push(t);tp=t;}
+  g.scale.setScalar(1.6);return {g,body,neck,head,jaw,legs,tail,ph:Math.random()*6,lx:null,lz:null,lt:performance.now(),amt:0};}
+function drawHound(z){let H=HOUNDS.get(z.id);if(!H){H=buildHound();HOUNDS.set(z.id,H);OUT.add(H.g);}H.mark=houndFrame;
+  const now=performance.now(),dt=Math.min(.1,(now-H.lt)/1000);H.lt=now;const sp=H.lx==null?0:Math.hypot(z.pos.x-H.lx,z.pos.z-H.lz)/Math.max(dt,.001);H.lx=z.pos.x;H.lz=z.pos.z;
+  H.amt+=((sp>.4&&!z.dead?1:0)-H.amt)*Math.min(1,dt*6);H.ph+=dt*(4+Math.min(sp,6)*1.6);const a=H.amt,p=H.ph;
+  H.g.position.set(z.pos.x,0,z.pos.z);H.g.rotation.y=z.rotY;
+  H.body.position.y=Math.abs(Math.sin(p))*.12*a+(1-a)*Math.sin(now*.002)*.02;H.body.rotation.x=Math.sin(p)*.06*a;
+  for(const L of H.legs){const s=Math.sin(p+L.off),c=Math.cos(p+L.off);if(L.fr>0){L.hip.rotation.x=-s*.55*a+.05;L.knee.rotation.x=Math.max(0,c)*-.8*a;}else{L.hip.rotation.x=-s*.6*a-.25;L.knee.rotation.x=.55+Math.max(0,-c)*.7*a;}}
+  H.tail.forEach((t,k)=>{t.rotation.x=k?.18:.5;t.rotation.y=Math.sin(now*.006-k*.7)*(.15+.2*a);});
+  const bite=z.att>0?Math.sin(Math.min(1,z.att/.4)*Math.PI):0;H.jaw.rotation.x=.12+bite*.7+(1-a)*Math.max(0,Math.sin(now*.0015))*.25;H.neck.rotation.x=-bite*.35+Math.sin(p*2)*.05*a;H.head.rotation.z=Math.sin(now*.001)*.08;
+  if(z.dead){const d=Math.min(1,z.deadT*2.5);H.g.rotation.z=d*1.45;H.g.position.y=z.deadT>2?-(z.deadT-2)*.8:0;}else H.g.rotation.z=0;
+  H.g.scale.setScalar(z.flash>0?1.68:1.6);
+}
+function drawZ(z){if(z.kind==='hound'){drawHound(z);return;}const [ROOT,BODY,HEAD,A,B]=ZM,f=z.flash>0,W=ZC.white,sk=f?W:z.cSk,sh=f?W:z.cSh,pa=f?W:z.cPa,k=z.kind;
   _zq.setFromAxisAngle(UPV,z.rotY);ROOT.compose(_zv.set(z.pos.x,0,z.pos.z),_zq,_zs.set(z.sc[0],z.sc[1],z.sc[2]));
   jnt(BODY,ROOT,0,z.by,0,z.bx,z.bz);
   prt(ZI.box,BODY,0,1.04,0,.34,.2,.21,pa);prt(ZI.cyl,BODY,0,1.34,0,.2,.5,.125,sh);prt(ZI.cyl,BODY,0,1.645,0,.055,.1,.055,sk);
@@ -1294,7 +1339,7 @@ function drawZ(z){const [ROOT,BODY,HEAD,A,B]=ZM,f=z.flash>0,W=ZC.white,sk=f?W:z.
     case 'ampman':prt(ZI.box,BODY,0,1.32,-.28,.5,.56,.28,f?W:ZC.amp);prt(ZI.box,BODY,0,1.32,-.43,.4,.44,.02,ZC.grille);prt(ZI.glow,BODY,.16,1.56,-.43,.04,.04,.02,ZC.ampg);prt(ZI.cyl,HEAD,0,.15,0,.15,.03,.03,ZC.dark);prt(ZI.box,HEAD,-.14,0,0,.04,.09,.09,ZC.dark);prt(ZI.box,HEAD,.14,0,0,.04,.09,.09,ZC.dark);break;
     case 'conductor':prt(ZI.cyl,BODY,0,1.63,0,.12,.05,.1,ZC.collar);prt(ZI.box,BODY,0,.86,-.1,.36,.5,.04,f?W:ZC.coat);prt(ZI.sph,HEAD,0,.07,-.02,.14,.12,.15,ZC.collar);break;
     case 'brute':prt(ZI.sph,BODY,0,1.5,-.05,.3,.2,.2,f?W:ZC.brute);break;}}
-function zFlush(){for(const k in ZI){const m=ZI[k];m.count=m.userData.n;m.userData.n=0;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;}}
+function zFlush(){for(const [id,H] of HOUNDS)if(H.mark!==houndFrame){OUT.remove(H.g);HOUNDS.delete(id);}houndFrame++;for(const k in ZI){const m=ZI[k];m.count=m.userData.n;m.userData.n=0;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;}}
 function nearBase(p,r){const c=cellAt(p.x,p.z);if(c<0)return false;const i=c%O.GW,j=(c/O.GW)|0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const n=idx(i+di,j+dj);if(lotOf[n]===STUDIO_LOT){
   const cx=wx(i+di+.5),cz=wz(j+dj+.5);if(Math.abs(p.x-cx)<O.CELL/2+r+.15&&Math.abs(p.z-cz)<O.CELL/2+r+.15)return true;}}return false;}
 function pickKind(z){const W=ZW[z];let tot=0;for(const k in W)tot+=W[k];let r=Math.random()*tot;for(const k in W){r-=W[k];if(r<=0)return k;}return 'walker';}
@@ -1330,25 +1375,16 @@ function zExplode(z){if(z.boomed)return;z.boomed=true;zSound('boomer','boom',z.p
 /* ================= 합주실 경비 + 바리케이드 ================= */
 const GUARDS=[],BARRS=[];
 function initGuards(){N=O;const sc=STUDIO.c||STUDIO.entry,ci=gx(sc.x),cj=gz(sc.y===undefined?sc.z:sc.z),SR=new THREE.Vector3(1,0,-1).normalize();
-  // 좀비가 실제로 오는 길 찾기: 사방 먼 곳에서 합주실 길찾기 지도를 따라 내려와, 합주실 10칸 앞을 지나는 곳을 모음
-  const cellXY=c=>[c%O.GW,(c/O.GW)|0],down=c=>{const [i,j]=cellXY(c);let b=c,bd=fd(FS,c);for(const [a,b2] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const n=idx(i+a,j+b2);const v=fd(FS,n);if(v<bd){bd=v;b=n;}}return b;};
-  const walkTo=(c,D)=>{let k=0;while(fd(FS,c)>D&&k++<400){const n=down(c);if(n===c)break;c=n;}return c;};
-  const bins=Array.from({length:36},()=>({n:0,sx:0,sz:0}));
-  for(let k=0;k<180;k++){const a=k/180*Math.PI*2;for(const R0 of [45,70,95]){const c0=nearestWalk(Math.floor(ci+Math.cos(a)*R0),Math.floor(cj+Math.sin(a)*R0),8);if(c0<0||fd(FS,c0)>=65535)continue;
-    const c=walkTo(c0,10),[i,j]=cellXY(c);const an=Math.atan2(j+.5-cj,i+.5-ci);const bI=((Math.floor((an+Math.PI)/(Math.PI*2)*36))%36+36)%36;bins[bI].n++;bins[bI].sx+=i+.5;bins[bI].sz+=j+.5;}}
-  const score=bins.map((b,k)=>({k,n:b.n+.6*(bins[(k+1)%36].n+bins[(k+35)%36].n)}));score.sort((p,q)=>q.n-p.n);
-  const pickB=[];for(const sc0 of score){if(pickB.length>=3)break;if(pickB.every(p=>{const d=Math.abs(p-sc0.k);return Math.min(d,36-d)>=4;}))pickB.push(sc0.k);}
-  for(const sc0 of score){if(pickB.length>=3)break;if(!pickB.includes(sc0.k))pickB.push(sc0.k);}
-  const routes=pickB.map(k=>{let n=0,sx=0,sz=0;for(const d of [-1,0,1]){const b=bins[(k+d+36)%36];n+=b.n;sx+=b.sx;sz+=b.sz;}const i=n?sx/n:ci+Math.cos(k/36*6.28-Math.PI)*20,j=n?sz/n:cj+Math.sin(k/36*6.28-Math.PI)*20;
-    const cB=nearestWalk(Math.floor(i),Math.floor(j),6),cG=walkTo(cB,4);const P=c=>new THREE.Vector3(wx(cellXY(c)[0]+.5),0,wz(cellXY(c)[1]+.5));const bp=P(cB),gp=P(cG);
-    const ed=bp.clone().sub(gp);ed.y=0;if(ed.lengthSq()<.01)ed.set(Math.cos(k/36*6.28),0,Math.sin(k/36*6.28));ed.normalize();return {bp,gp,ed,a:Math.atan2(ed.z,ed.x)};});
-  // 화면 왼쪽→오른쪽 순서로 JAE, Herb, Bene
-  routes.sort((p,q)=>(p.ed.x*SR.x+p.ed.z*SR.z)-(q.ed.x*SR.x+q.ed.z*SR.z));
+  // 입구 조금 앞에 세 명: 가운데 Herb, 화면 왼쪽 JAE, 오른쪽 Bene. 바리케이드는 그 앞을 반원으로
+  const E=STUDIO.entry,ed0=new THREE.Vector3(STUDIO.edir[0],0,STUDIO.edir[1]).normalize(),sd0=new THREE.Vector3(-ed0.z,0,ed0.x);
+  const snap=v=>{const c=nearestWalk(Math.floor(gx(v.x)),Math.floor(gz(v.z)),5);return c<0?v:new THREE.Vector3(wx(c%O.GW+.5),0,wz(((c/O.GW)|0)+.5));};
+  const lr=sd0.x*SR.x+sd0.z*SR.z<0?1:-1;// 화면 왼쪽으로 가는 옆방향 부호
+  const routes=[[lr,4.5],[0,6],[-lr,4.5]].map(([sg,f])=>{const gp=snap(E.clone().addScaledVector(ed0,f).addScaledVector(sd0,sg*4.2));const bp=E.clone().addScaledVector(ed0,f+5).addScaledVector(sd0,sg*5.5);const ed=bp.clone().sub(E);ed.y=0;ed.normalize();return {gp,bp,ed};});
   const defs=[{n:'JAE',c:'guitar',shirt:'#2a2a30',pants:'#1c2433',hair:'#141010',skin:'#d0a888',range:14,cd:.5,pow:1.1},
     {n:'Herb',c:'vocal',shirt:'#6a2a24',pants:'#24242a',hair:'#2a1a10',skin:'#c99a78',range:16,cd:.75,pow:.9},
     {n:'Bene',c:'bass',shirt:'#24384a',pants:'#2a2a2a',hair:'#0c0a0a',skin:'#c6a083',range:12,cd:.85,pow:1.5}];
   const wood=STD('#6a5238'),bag=STD('#7a6a4a'),metal=STD('#4a4e54');BARRS.length=0;
-  defs.forEach((d,k)=>{const r=routes[k];
+  defs.forEach((d,k)=>{const r=routes[k];if(k!==1){}
     const h=human({shirt:STD(d.shirt),sleeve:STD(d.shirt),skin:STD(d.skin),pants:STD(d.pants)});addHair(h,STD(d.hair));h.body.add(makeInst(d.c,[3,2,4][k]));const p=r.gp.clone();
     const ed=r.ed.clone(),side=new THREE.Vector3(-ed.z,0,ed.x);dressUp(h,[{hat:2,top:2,pants:2,shoes:2},{hat:null,top:1,pants:1,shoes:1},{hat:4,top:4,pants:4,shoes:4}][k]);h.g.position.copy(p);h.g.rotation.y=Math.atan2(ed.x,ed.z);joints(h);OUT.add(h.g);
     GUARDS.push(Object.assign({},d,{i:k,m:h,pos:p,home:p.clone(),face:h.g.rotation.y,swing:0,cdT:k*.3,shoutT:3,t:Math.random()*6}));
@@ -1963,7 +1999,7 @@ function simWorld(dt,now){const TG=simTargets(),entry=STUDIO.entry;simGuards(dt)
       z.aura=(z.aura||0)-dt;if(z.aura<=0){z.aura=1;for(const o of zombies)if(!o.dead&&o!==z&&Math.hypot(o.pos.x-z.pos.x,o.pos.z-z.pos.z)<10){o.hp=Math.min(o.max,o.hp+o.max*.03);o.haste=Math.max(o.haste,1.1);}}}
     if(!t||moving){
       if(T&&dp<1.5){moving=false;if(z.cd<=0&&k!=='boomer'){hitTarget(T,z.dmg);z.cd=1.2;z.att=.4;}t=[tp.x,tp.z];}
-      else if(nearBase(z.pos,.45)){moving=false;if(z.cd<=0){G.base-=z.dmg;z.cd=1.2;z.att=.4;}t=[entry.x,entry.z];}
+      else if(Math.hypot(z.pos.x-entry.x,z.pos.z-entry.z)<(z.kind==='hound'?3.6:2.7)){moving=false;if(z.cd<=0){G.base-=z.dmg;z.cd=1.2;z.att=.4;}t=[entry.x,entry.z];}
       else if(!t){const cz=cellAt(z.pos.x,z.pos.z),dP=T?fd(T.F,cz):65535;if(T&&(z.mode!=='base'||dp<14)&&dp<60&&dP<90){t=dp<8&&los(z.pos.x,z.pos.z,tp.x,tp.z)?[tp.x,tp.z]:stepDir(T.F,z.pos.x,z.pos.z);}else t=stepDir(FS,z.pos.x,z.pos.z);}}
     if(t){const dx=t[0]-z.pos.x,dz=t[1]-z.pos.z,d=Math.hypot(dx,dz)||1;z.face=Math.atan2(dx,dz);if(moving){const sp=Math.min(d,z.speed*ZSM*(z.slow>0?.4:1)*(z.haste>0?1.6:1)*(nearBarr(z.pos)?.45:1)*dt);moveEnt(z.pos,dx/d*sp,dz/d*sp,.38);z.phase+=dt*z.speed*ZSM*3;}}
     if(dp>150&&!(z.mode==='base'&&Math.hypot(z.pos.x-entry.x,z.pos.z-entry.z)<130)){z.dead=true;z.deadT=9;}
@@ -2025,7 +2061,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
 
 resize();scene.background=DAYC.bg;
 Promise.all([loadMap(),loadFx()]).then(()=>{N=O;buildWorld();buildInterior();N=O;buildMapCanvas();FP=makeField(O);FS=makeField(O);FD=makeField(O);FDi=makeField(I);
-  const seeds=[];STUDIO.cells.forEach(c=>{const i=c%O.GW,j=(c/O.GW)|0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const n=idx(i+a,j+b);if(O.walk[n])seeds.push(n);});});bfs(FS,seeds,60000);initLoot();tintZones();initZI();initGuards();
+  const seeds=[];{const ec=cellAt(STUDIO.entry.x,STUDIO.entry.z),i=ec%O.GW,j=(ec/O.GW)|0;seeds.push(ec);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const n=idx(i+a,j+b);if(O.walk[n]&&lotOf[n]!==STUDIO_LOT)seeds.push(n);});}bfs(FS,seeds,60000);initLoot();tintZones();initZI();initGuards();
   S.eq.weapon=makeItem('weapon',0,'guitar');refreshInv();updMats();newGame();$('tSub').textContent='준비 완료';requestAnimationFrame(loop);boot();
 }).catch(e=>{$('loginMsg').textContent='게임 데이터를 불러오지 못했어요';console.error(e);});
 $('again').onclick=()=>{if(MP.role==='client')return;$('over').classList.add('hide');newGame();state='play';if(MP.role==='host'){bcast({t:'reset'});for(const [id] of MP.peers)sendState(id);}};
