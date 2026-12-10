@@ -3302,10 +3302,7 @@ function opTick(dt){for(const o of OPS){const d=Math.hypot(player.pos.x-o.x,play
       if(o.tcd<=0){o.tcd=.11;const ang=Math.atan2(tgt.pos.z-hp.z,tgt.pos.x-hp.x);addBullet(hp.x+Math.cos(ang)*1.2,hp.z+Math.sin(ang)*1.2,ang,140,34,{mine:false});if(Math.random()<.35)gunSfx({cat:'mg'},hp.x,hp.z);if(MP.role!=='client'){const D=DIFF[MP.diff]||DIFF[0];hurt(tgt,Math.round((55+G.night*8)*Math.sqrt(D.hp)),{basic:true,hitfx:false,ax:hp.x,az:hp.z});}}}}}}
 const _opv=new THREE.Vector3();
 /* 무전 (자막 + 잡음 + 한국어 음성) */
-function say(who,txt,net){if(net&&MP.role==='host')bcast({t:'rs',w:who,txt});let b=$('rsay');if(!b){b=document.createElement('div');b.id='rsay';document.body.appendChild(b);}
-  b.innerHTML=`<span>📻 ${esc(who)}</span>${esc(txt)}`;b.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>b.classList.remove('on'),Math.max(4200,txt.length*130));
-  try{const a=ac();if(a&&AUD.sfx){const t=a.currentTime;nz(AUD.sfx,t,.14,.14,'bandpass',1600,1600,.9);nz(AUD.sfx,t+.2+txt.length*.075,.16,.12,'bandpass',2400,2400,.9);}}catch(e){}
-  try{if(window.speechSynthesis&&!muted&&AUD.sfx){const u=new SpeechSynthesisUtterance(txt),v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang));if(v){u.voice=v;u.lang=v.lang;u.rate=1.12;u.pitch=.75;u.volume=.9;speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),180);}}}catch(e){}}
+function say(who,txt,net){if(net&&MP.role==='host')bcast({t:'rs',w:who,txt});sysMsg(`📻 ${who}: ${txt}`);} // 무전 음성·자막 팝업은 끔 (다른 무전과 겹쳐서)
 /* 의뢰 만들기 */
 function genQuest(band,type){const n0=N;N=O;const sp=randSpot(QBANDS[band][0],QBANDS[band][1],QST.list.concat(G.wb?[G.wb]:[]),60);N=n0;if(!sp)return null;const D=QT[type];let ic=D.ic,item;
   if(type==='sup'){const it=D.L[ri(0,D.L.length-1)];ic=it[0];item=it[1];}else item=D.L[ri(0,D.L.length-1)];
