@@ -3367,7 +3367,7 @@ const QT={data:{g:'chon',ic:'💾',L:['감염 경로 데이터 상자','방역 �
 const QBANDS=[[22,60],[60,120],[120,230]],QST={list:[],seq:1};
 const QLV=[['쉬움','#8fe07a',1],['보통','#ffd27a',2],['어려움','#ff9a3a',3],['매우 어려움','#ff4a3a',4]];
 function qLv(q){const L=QLV[q.zone];return `<b style="color:${L[1]}">${'★'.repeat(L[2])}${'☆'.repeat(4-L[2])} ${L[0]}</b>`;}
-function qRew(type,x,z){const zn=zoneAt(x,z),m=meters(x,z),k=1+zn*.45;const r={scrap:0,ammo:0,sup:{}};
+function qRew(type,x,z,q){const zn=q&&q.zone!=null?q.zone:zoneAt(x,z),m=meters(x,z)+(q&&q.trip||0),k=1+zn*.45;const r={scrap:0,ammo:0,sup:{}};
   if(type==='data'){r.scrap=Math.round((90+m*.28)*k);r.ammo=1+zn;}else if(type==='rescue'){r.scrap=Math.round((80+m*.22)*k);r.sup={bandage:2,medkit:zn>=2?1:0};}
   else if(type==='gene'){r.scrap=450;r.sup={medkit:2};r.gun=1;}else{r.scrap=Math.round((45+m*.16)*k);r.ammo=1;r.gun=Math.random()<.2+zn*.1?1:0;}return r;}
 function qRewText(r){const p=[`고철 ${r.scrap}`];if(r.ammo)p.push(`탄약 꾸러미 ${r.ammo}`);for(const k in r.sup||{})if(r.sup[k])p.push(`${SUP[k].n} ${r.sup[k]}`);if(r.gun)p.push('무작위 총 1정');return p.join(' · ');}
@@ -3478,7 +3478,7 @@ function holdBar(v,txt){let b=$('holdbar');if(!b){b=document.createElement('div'
 function genQuest(band,type){const n0=N;N=O;const sp=randSpot(QBANDS[band][0],QBANDS[band][1],QST.list.concat(G.wb?[G.wb]:[]),60);N=n0;if(!sp)return null;const D=QT[type];let ic=D.ic,item;
   if(type==='sup'){const it=D.L[ri(0,D.L.length-1)];ic=it[0];item=it[1];}else item=D.L[ri(0,D.L.length-1)];
   const q={id:QST.seq++,type,giver:D.g,band,ic,item,x:+sp.x.toFixed(1),z:+sp.z.toFixed(1),zone:zoneAt(sp.x,sp.z),m:meters(sp.x,sp.z),st:'open',by:'',carrier:null,cname:''};
-  if(type==='data'){let bi=0,bd=1e9;OPS.forEach((o,i)=>{const d=Math.hypot(o.x-q.x,o.z-q.z);if(d<bd){bd=d;bi=i;}});q.dest=bi;}if(type==='rescue')rbPlace(q);q.rew=qRew(type,q.dx??q.x,q.dz??q.z);return q;}
+  if(type==='data'){let bi=0,bd=1e9;OPS.forEach((o,i)=>{const d=Math.hypot(o.x-q.x,o.z-q.z);if(d<bd){bd=d;bi=i;}});q.dest=bi;const o=OPS[bi];if(o){q.pz=q.zone;q.zone=Math.max(q.zone,zoneAt(o.x,o.z),2);q.trip=Math.round(bd*.76);}}if(type==='rescue')rbPlace(q);q.rew=qRew(type,q.dx??q.x,q.dz??q.z,q);return q;}
 function qInit(){QST.list=[];for(let b=0;b<3;b++){const a=genQuest(b,b===1?'rescue':'data');if(a)QST.list.push(a);const c=genQuest(b,'sup');if(c)QST.list.push(c);}qSync();}
 function qRefill(dt){G.qgT=(G.qgT??45)-dt;if(G.qgT>0)return;G.qgT=45;for(const g of ['chon','buck']){const open=QST.list.filter(q=>q.st==='open'&&q.giver===g);if(open.length>=4){QST.list=QST.list.filter(q=>q!==open[0]);}
     const b=ri(0,2),q=genQuest(b,g==='buck'?'sup':(Math.random()<.5?'data':'rescue'));if(q)QST.list.push(q);}qPush();}
@@ -3556,7 +3556,7 @@ const MS=[
  [1,'자전거 부품','fetch','🚲','버려진 자전거 2대에서 부품을 떼어 오기',{n:2,it:'자전거 부품'}],
  [1,'포복귀 소탕','kill','🐛','바닥을 기는 포복귀 8마리 처치',{n:8,z:'crawler'}],
  [1,'겁먹은 할머니','escort','🧓','집에 숨어 있던 할머니를 합주실까지 모시기',{it:'겁먹은 할머니'}],
- [1,'무전기 배터리','deliver','🔋','무전기 배터리를 경계 진지로 전달',{it:'무전기 배터리'}],
+ [1,'무전기 배터리','fetch','🔋','버려진 무전기에서 배터리를 빼서 합주실로',{it:'무전기 배터리'}],
  [1,'놀이터 사수','hold','🛝','놀이터에서 30초 버티기',{t:30}],
  [1,'첫 질주자','kill','🏃','핏발 질주자 6마리 처치',{n:6,z:'runner'}],
  // 2 보통
@@ -3567,7 +3567,7 @@ const MS=[
  [2,'버스 정류장 사수','hold','🚏','버스 정류장에서 45초 버티기',{t:45}],
  [2,'연료통 모으기','fetch','⛽','흩어진 연료통 3개를 모아 합주실로',{n:3,it:'연료통'}],
  [2,'고립된 배달 기사','escort','🛵','오토바이가 부서진 배달 기사 구출',{it:'배달 기사'}],
- [2,'방역 샘플 운반','deliver','🧪','방역 샘플 상자를 경계 진지로',{it:'방역 샘플 상자'}],
+ [2,'방역 샘플 회수','fetch','🧪','방역소에 남은 샘플 상자를 합주실로',{it:'방역 샘플 상자'}],
  [2,'곡소리 침묵','kill','😱','동료를 부르는 곡소리 4마리 처치',{n:4,z:'screamer'}],
  [2,'철거반장 사냥','boss','🔨','덩치 큰 철거반장 한 마리 사냥',{z:'brute',n:1,hp:3}],
  // 3 어려움
@@ -3637,7 +3637,7 @@ let QBOARD='chon';
 function openBoard(g){QBOARD=g;QWTAB='list';$('qwTabs').style.display=g==='chon'?'':'none';$('qwT').textContent=g==='buck'?'버크 훌리의 물자 회수 의뢰':'서울촌놈의 작전 지시';toggleWin('qw',true);qRender();}
 function qRender(){$('qwTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.qw===QWTAB));if(QWTAB==='op'&&QBOARD==='chon'){opRender();return;}const L=QST.list.filter(q=>q.giver===QBOARD&&q.mk==null);const TT={data:'데이터 회수 → 경계 진지로 전달',rescue:'생존자 구조 → 합주실까지 호송',gene:'유전자 데이터 → 서울촌놈에게',sup:'물자 회수 → 버크 훌리에게'};
   $('qlist').innerHTML=L.map(q=>{const st=q.st==='open'?'아직 아무도 안 맡음':q.st==='go'?`${esc(q.by)}님이 맡음 · ${q.type==='rescue'?'생존자가 기다리는 중':'물건이 그 자리에 있어요'}`:`${esc(q.cname)}님이 ${q.type==='rescue'?'호송':'운반'} 중`,D=qDest(q);
-    return `<div class="qc"><div><h4>${q.ic} ${esc(q.item)}</h4><div class="lv">${TT[q.type]} · 위험 ${qLv(q)}</div><div class="lv">📍 ${placeText(q.dx??q.x,q.dz??q.z)}${q.type==='data'&&D?` → 🪖 ${D.n}`:''} · 지키는 하메팀 약 ${[7,10,13,16][q.zone]}마리</div><div class="st">${st}</div></div>
+    return `<div class="qc"><div><h4>${q.ic} ${esc(q.item)}</h4><div class="lv">${TT[q.type]} · 위험 ${qLv(q)}</div><div class="lv">📍 ${placeText(q.dx??q.x,q.dz??q.z)}${q.type==='data'&&D?` → 🪖 ${D.n} (${q.trip||'?'}m 운반, 진지 근처는 하메팀이 많아요)`:''} · 지키는 하메팀 약 ${[7,10,13,16][q.pz!=null?q.pz:q.zone]}마리</div><div class="st">${st}</div></div>
     <button data-qa="${q.id}" ${q.st==='open'?'':'disabled'}>${q.st==='open'?'맡기':'진행 중'}</button><div class="rw">🎁 보상 (모두에게): ${qRewText(q.rew)}</div></div>`;}).join('')||'<p class="s">지금은 맡을 임무가 없어요. 잠시 후 새로 들어와요.</p>';}
 $('qwTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-qw]');if(!b)return;QWTAB=b.dataset.qw;qRender();});
 $('qlist').addEventListener('click',e=>{const t=e.target.closest('button[data-opt]');if(t){OPTAB=+t.dataset.opt;opRender();return;}const o=e.target.closest('button[data-op]');if(o){qAct('mk',+o.dataset.op);sfx.ui&&sfx.ui();o.disabled=true;o.textContent='진행 중';setTimeout(qRender,400);return;}const b=e.target.closest('button[data-qa]');if(!b)return;qAct('acc',+b.dataset.qa);sfx.ui&&sfx.ui();setTimeout(qRender,300);});
@@ -4003,9 +4003,9 @@ function zPose0(z,now){const k=z.kind,s=Math.sin(z.phase)*.55;
   if(z.leapF){z.aL=z.aR=-2.6;return;}
   if(k==='crawler'){const c=Math.sin(z.phase*.6);z.bx=1.38;z.lL=.15+c*.18;z.lR=.15-c*.18;z.aL=-2.35-c*.75;z.aR=-2.35+c*.75;z.hz=c*.12;z.bz=c*.07;}
   else{z.lL=s;z.lR=-s;const reach=z.att>0?(k==='screamer'?-2.8:-2.2):-1.35;z.aL=reach+s*.2;z.aR=(k==='conductor'?-.6+Math.sin(now/200)*.8:reach-s*.2);z.bx=k==='runner'?.32:k==='brute'?.25:.18;z.hz=Math.sin(z.phase*.5)*.15;}}
-function qGuards(TG){for(const q of QST.list){if(q.st!=='go'||q.gd||(q.type==='op'&&q.kd!=='beacon'))continue;if(!TG.some(T=>Math.hypot(T.x-q.x,T.z-q.z)<48))continue;q.gd=1;const zn=Math.max(1,q.zone),n=q.tier?[5,8,11,14,18][q.tier-1]:[7,10,13,16][q.zone];
+function qGuards(TG){for(const q of QST.list){if(q.st!=='go'||q.gd||(q.type==='op'&&q.kd!=='beacon'))continue;if(!TG.some(T=>Math.hypot(T.x-q.x,T.z-q.z)<48))continue;q.gd=1;const zq=q.pz!=null?q.pz:q.zone,zn=Math.max(1,zq),n=q.tier?[5,8,11,14,18][q.tier-1]:[7,10,13,16][zq];
     const sp=Object.keys(ZW[zn]).filter(k=>k!=='walker'&&k!=='crawler');for(let i=0;i<n;i++){const a=rnd(0,6.28),r=rnd(2.5,9),x=q.x+Math.cos(a)*r,z=q.z+Math.sin(a)*r;if(!walkable(x,z))continue;
-      const kind=i<2+q.zone?sp[ri(0,sp.length-1)]:pickKind(zn);const zz=spawnAt(x,z,kind,'p',q.zone);if(zz)zz.camp={x:q.x,z:q.z};}}}
+      const kind=i<2+zq?sp[ri(0,sp.length-1)]:pickKind(zn);const zz=spawnAt(x,z,kind,'p',zq);if(zz)zz.camp={x:q.x,z:q.z};}}}
 const PV=new Map();
 function spawnSiege(){const n0=N;N=O;let c=-1;for(let t=0;t<80;t++){const a=Math.random()*6.28,r=rnd(30,46),i=Math.floor(gx(STUDIO.entry.x))+Math.round(Math.cos(a)*r),j=Math.floor(gz(STUDIO.entry.z))+Math.round(Math.sin(a)*r);
     if(i<0||j<0||i>=O.GW||j>=O.GH)continue;const k=idx(i,j);if(!O.walk[k])continue;const d=fd(FS,k);if(d>=65535||d<20)continue;c=k;break;}
