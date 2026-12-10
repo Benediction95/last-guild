@@ -1810,7 +1810,7 @@ function envTick(dt){envInit();const now=performance.now()/1000,p=player.pos;ENV
 
 /* ================= 대형 운송 드론 · 체크포인트 ================= */
 const CPDEF=[['길드합주실 착륙장',0,0],['낙성대역',547,190],['낙성대공원 입구',370,493],['솔밭로 사거리',476,98],['행운동 언덕',249,83],['관악로 사거리',62,392]];
-let CPS=[];const DR={ph:'idle',el:0,from:0,to:0,riders:[],cd:0,by:''},DRDUR={in:6,wait:20,up:2.5,down:3,drop:1.2,out:5};let DRG=null,DRLINES=[];const DRALT=26,DRSPD=24;
+let CPS=[];const DR={ph:'idle',el:0,from:0,to:0,riders:[],cd:0,by:''},DRDUR={in:6,wait:20,up:4,down:4.5,drop:1.2,out:5};let DRG=null,DRLINES=[];const DRALT=50,DRSPD=24;
 function cpInit(){N=O;CPS=[];const ST=STUDIO,ed=new THREE.Vector3(ST.edir[0],0,ST.edir[1]),sd=new THREE.Vector3(-ed.z,0,ed.x);
   const clear=(x,z,r)=>{for(let a=-r;a<=r;a+=1.4)for(let b=-r;b<=r;b+=1.4)if(!walkable(x+a,z+b))return false;return true;};
   // 길드 착륙장: 입구 앞 트인 곳 (차와 겹치지 않게)
@@ -1842,13 +1842,13 @@ function buildDrone(){const g=new THREE.Group(),M=(c,o)=>STD(c,o),add=(geo,m,x,y
   const lbl=null;g.scale.setScalar(1.15);return g;}
 function drFlyDur(){const a=CPS[DR.from],b=CPS[DR.to];return Math.max(6,Math.hypot(b.x-a.x,b.z-a.z)/DRSPD);}
 function drState(){const a=CPS[DR.from],b=CPS[DR.to];if(!a||!b)return null;const ph=DR.ph,e=DR.el;let x=a.x,z=a.z,y=8,dir=Math.atan2(b.x-a.x,b.z-a.z);
-  if(ph==='in'){const k=Math.min(1,e/DRDUR.in),s=1-Math.pow(1-k,3);x=a.x-Math.sin(dir)*60*(1-s);z=a.z-Math.cos(dir)*60*(1-s);y=8+(DRALT+10-8)*(1-s);}
+  if(ph==='in'){const k=Math.min(1,e/DRDUR.in),s=1-Math.pow(1-k,3);x=a.x-Math.sin(dir)*80*(1-s);z=a.z-Math.cos(dir)*80*(1-s);y=8+(DRALT+10-8)*(1-s);}
   else if(ph==='wait'){y=8+Math.sin(e*2)*.25;}
   else if(ph==='up'){const k=Math.min(1,e/DRDUR.up);y=8+(DRALT-8)*k*k*(3-2*k);}
   else if(ph==='fly'){const k=Math.min(1,e/drFlyDur()),s=k*k*(3-2*k);x=a.x+(b.x-a.x)*s;z=a.z+(b.z-a.z)*s;y=DRALT+Math.sin(k*Math.PI)*4;}
   else if(ph==='down'){const k=Math.min(1,e/DRDUR.down);x=b.x;z=b.z;y=DRALT+(7-DRALT)*k*k*(3-2*k);}
   else if(ph==='drop'){x=b.x;z=b.z;y=7;}
-  else if(ph==='out'){const k=Math.min(1,e/DRDUR.out);x=b.x+Math.sin(dir)*70*k*k;z=b.z+Math.cos(dir)*70*k*k;y=7+30*k;}
+  else if(ph==='out'){const k=Math.min(1,e/DRDUR.out);x=b.x+Math.sin(dir)*70*k*k;z=b.z+Math.cos(dir)*70*k*k;y=7+60*k;}
   else return null;return {x,y,z,dir};}
 function drNext(){const P=DR.ph;const nx={in:'wait',wait:'up',up:'fly',fly:'down',down:'drop',drop:'out',out:'idle'}[P];if(P==='wait'&&!DR.riders.length){DR.ph='out';DR.el=0;DR.to=DR.from;drSync();return;}
   if(P==='drop'){drMsg(`🚁 드론이 [${CPS[DR.to].n}]에 도착했어요!`);}DR.ph=nx;DR.el=0;if(nx==='idle'){DR.riders=[];DR.cd=20;}drSync();}
