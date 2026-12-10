@@ -1280,7 +1280,7 @@ function spawnPoint(){N=O;let c=-1;for(let k=0;k<12;k++){c=nearestWalk(Math.floo
 let AC=null;const AUD={last:{}};
 function ac(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();setupAudio(AC);}if(AC.state==='suspended')AC.resume();}catch(e){}return AC;}
 function setupAudio(a){AUD.master=a.createGain();AUD.master.gain.value=muted?0:1;const comp=a.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;AUD.master.connect(comp);comp.connect(a.destination);
-  AUD.sfx=a.createGain();AUD.sfx.gain.value=.9;AUD.sfx.connect(AUD.master);AUD.mus=a.createGain();AUD.mus.gain.value=.12*OPT.mus/100;AUD.mus.connect(AUD.master);setTimeout(applyOpt,0);
+  AUD.sfx=a.createGain();AUD.sfx.gain.value=.9;AUD.sfx.connect(AUD.master);AUD.mus=a.createGain();AUD.mus.gain.value=.1*OPT.mus/100;AUD.mus.connect(AUD.master);setTimeout(applyOpt,0);
   const ir=a.createBuffer(2,a.sampleRate*2.2,a.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.6);}
   AUD.rev=a.createConvolver();AUD.rev.buffer=ir;const rg=a.createGain();rg.gain.value=.5;AUD.rev.connect(rg);rg.connect(AUD.master);
   const nb=a.createBuffer(1,a.sampleRate*2,a.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;AUD.noise=nb;
@@ -1406,11 +1406,11 @@ Object.assign(sfx,{
   pick(){const a=ac();if(!a||!AUD.sfx)return;const d=out(null,null,.8,.1,'pk',.05);if(!d)return;const t=a.currentTime;nz(d,t,.09,.11,'bandpass',1800,900,1.2,.01);nz(d,t+.07,.12,.09,'bandpass',900,500,1.2,.02);osc(d,'sine',150,70,t+.06,.12,.15);playBuf(d,metalBuf(),t+.07,.04,1.6);fm(d,1318,2,1.5,t+.1,.25,.08);},
   horn(){const a=ac();if(!a||!AUD.sfx)return;const d=out(null,null,.9,.5,'hn',3);if(!d)return;const t=a.currentTime;[0,.22,.44,.9].forEach((o,i)=>playBuf(d,taikoBuf(),t+o,i===3?.9:.6,i===3?.85:1));}});
 // ---------- 사용자 Suno 음악 (bgm_town.mp3 / bgm_war.mp3) ----------
-const BGMF={town:{url:'bgm_main.mp3'},war:{url:'bgm_night.mp3'},horde:{url:'bgm_horde.mp3'},van:{url:'bgm_van.mp3'},in1:{url:'bgm_in1.mp3'},in2:{url:'bgm_in2.mp3'},in3:{url:'bgm_in3.mp3'}};const INSIDE_BGM=['in1','in2','in3'];const BGM_OF={lobby:'town',day:'town',dawn:'town',inside:'town',dusk:'war',night:'war'};
+const BGMF={town:{url:'bgm_main.mp3',v:0.385},war:{url:'bgm_night.mp3',v:0.507},horde:{url:'bgm_horde.mp3',v:0.733},van:{url:'bgm_van.mp3',v:0.55},in1:{url:'bgm_in1.mp3',v:0.933},in2:{url:'bgm_in2.mp3',v:1},in3:{url:'bgm_in3.mp3',v:0.531}};const INSIDE_BGM=['in1','in2','in3'];const BGM_OF={lobby:'town',day:'town',dawn:'town',inside:'town',dusk:'war',night:'war'};
 function bgmLoad(k){const B=BGMF[k];if(B.buf||B.loading||B.fail||!AC)return;B.loading=true;fetch(B.url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(ab=>AC.decodeAudioData(ab)).then(buf=>{B.buf=buf;B.loading=false;MUS.mood=null;}).catch(()=>{B.fail=true;B.loading=false;});}
 function bgmPlay(k,muffle){const a=AC,B=BGMF[k];if(MUS.file===k&&MUS.fileMuffle===muffle)return;
-  if(MUS.file===k&&MUS.fsrc){MUS.flp.frequency.setTargetAtTime(muffle?900:20000,a.currentTime,.4);MUS.fg.gain.setTargetAtTime(muffle?.75:1,a.currentTime,.4);MUS.fileMuffle=muffle;return;}
-  bgmStop();const s=a.createBufferSource();s.buffer=B.buf;const pl=INSIDE_BGM.includes(k)&&INSIDE_BGM.length>1;s.loop=!pl;if(pl)s.onended=()=>{if(MUS.fsrc===s){MUS.inI=(MUS.inI+1+((Math.random()*(INSIDE_BGM.length-1))|0))%INSIDE_BGM.length;MUS.fsrc=null;MUS.file=null;}};const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=muffle?900:20000;const g=a.createGain();g.gain.value=0;g.gain.setTargetAtTime(muffle?.75:1,a.currentTime,.7);
+  if(MUS.file===k&&MUS.fsrc){MUS.flp.frequency.setTargetAtTime(muffle?900:20000,a.currentTime,.4);MUS.fg.gain.setTargetAtTime((muffle?.75:1)*(B.v||1),a.currentTime,.4);MUS.fileMuffle=muffle;return;}
+  bgmStop();const s=a.createBufferSource();s.buffer=B.buf;const pl=INSIDE_BGM.includes(k)&&INSIDE_BGM.length>1;s.loop=!pl;if(pl)s.onended=()=>{if(MUS.fsrc===s){MUS.inI=(MUS.inI+1+((Math.random()*(INSIDE_BGM.length-1))|0))%INSIDE_BGM.length;MUS.fsrc=null;MUS.file=null;}};const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=muffle?900:20000;const g=a.createGain();g.gain.value=0;g.gain.setTargetAtTime((muffle?.75:1)*(B.v||1),a.currentTime,.7);
   s.connect(lp);lp.connect(g);g.connect(AUD.mus);s.start();Object.assign(MUS,{file:k,fileMuffle:muffle,fsrc:s,fg:g,flp:lp});}
 function bgmStop(){if(!MUS.fsrc)return;const s=MUS.fsrc,g=MUS.fg;g.gain.setTargetAtTime(0,AC.currentTime,.6);setTimeout(()=>{try{s.stop();}catch(e){}},3500);MUS.fsrc=null;MUS.file=null;}
 // ---------- 배경음악 (시간대·장소별 자동 연주) ----------
@@ -2301,7 +2301,7 @@ let camShake=0,PAUSED=false;
 const OPT={master:100,mus:100,sfx:100,dmg:true,shake:true};try{Object.assign(OPT,JSON.parse(localStorage.getItem('nlg_opt')||'{}'));}catch(e){}
 
 function saveOpt(){try{localStorage.setItem('nlg_opt',JSON.stringify(OPT));}catch(e){}}
-function applyOpt(){if(AUD.master&&!muted)AUD.master.gain.value=OPT.master/100;if(AUD.mus)AUD.mus.gain.value=.12*OPT.mus/100;if(AUD.sfx)AUD.sfx.gain.value=.9*OPT.sfx/100;}
+function applyOpt(){if(AUD.master&&!muted)AUD.master.gain.value=OPT.master/100;if(AUD.mus)AUD.mus.gain.value=.1*OPT.mus/100;if(AUD.sfx)AUD.sfx.gain.value=.9*OPT.sfx/100;}
 function dmgTxt(p,d,crit,col){if(!OPT.dmg)return;const q=p.clone().setY(2.3+Math.random()*.4);q.x+=rnd(-.45,.45);q.z+=rnd(-.45,.45);
   if(crit){floats.push({p:q,txt:String(d),t:1.35,T:1.35,crit:true,col:'#ffe14a'});if(OPT.shake)camShake=Math.max(camShake,.16);}
   else floats.push({p:q,txt:String(d),t:.9,T:.9,dmg:true,col:col||'#ffffff'});
