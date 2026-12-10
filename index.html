@@ -1668,6 +1668,7 @@ const VEXT={body:{n:'차체 색',o:VCOL.map((c,i)=>({n:['하양','검정','빨�
   roof:{n:'지붕',o:['없음','짐 받침대','경광등','스피커 탑','위성 안테나','태양광 판','가시 철판'].map(n=>({n})),cost:{scrap:120,elec:30,wire:40}},
   wheel:{n:'휠',o:['기본 검정','크롬','금색','빨강','네온','오프로드'].map(n=>({n})),cost:{scrap:80,leather:15}},
   armor:{n:'장갑',o:['없음','앞 범퍼 가드','옆 철판','창문 철망','완전 무장'].map(n=>({n})),cost:{scrap:180,wood:60,wire:30}},
+  tur:{n:'지붕 자동 포탑',o:[],cost:{scrap:0},per:1},
   light:{n:'불빛',o:[['기본','#ffe8b0'],['파랑 하부등','#3a8aff'],['분홍 하부등','#ff3aa8'],['초록 하부등','#3aff7a'],['주황 하부등','#ff9a2a'],['보라 하부등','#a83aff']].map(([n,c])=>({n,c})),cost:{elec:45,wire:30}}};
 function vanWrapTex(e){const b=VCOL[e.body],a=VCOL[e.acc];return ctex(128,48,(c,w,h)=>{c.fillStyle=b;c.fillRect(0,0,w,h);c.fillStyle=a;const k=e.wrap;
   if(k===1){c.fillRect(0,18,w,5);c.fillRect(0,26,w,3);}else if(k===2){for(let x=-48;x<w;x+=16){c.beginPath();c.moveTo(x,h);c.lineTo(x+8,h);c.lineTo(x+56,0);c.lineTo(x+48,0);c.fill();}}
@@ -1701,6 +1702,7 @@ function buildVanMesh(e){const g=new THREE.Group(),b=VCOL[e.body],a=VCOL[e.acc],
   if(A===2||A===4)for(const s of[-1,1])for(let q=0;q<4;q++)add(B(.06,.7,1.05),M(['#6a6a6a','#5a5a5a'][q%2],{metalness:.5}),s*1.15,.95,-1.7+q*1.15);
   if(A===3||A===4)for(const s of[-1,1])for(let q=0;q<5;q++)add(B(.03,.6,.05),M('#333'),s*1.12,2.0,-1.8+q*.55);
   if(A===4)for(let q=0;q<5;q++){const c=add(new THREE.ConeGeometry(.07,.3,4),M('#aaa'),-.8+q*.4,.95,2.86);c.rotation.x=Math.PI/2;}
+  if(e.tur>0&&window.MDL&&MDL.veh){try{const t=MDL.veh(['vt'+e.tur+'b','vt'+e.tur+'h']);t.position.set(0,ry+.02,R===2?-.3:.35);t.scale.setScalar(1.4);g.add(t);g.userData.th=t.userData.N['vt'+e.tur+'h'];}catch(err){console.warn(err);}}
   return g;}
 let VAN0=null;function curVan(){if(MP.role==='client'&&HVAN)return HVAN;if(MP.role!=='client'&&VAN)return VAN;return VAN0||(VAN0=newVan());}
 function vanOwner(){return MP.role==='client'?(HVANN||'방장'):MYNAME;}
@@ -1811,8 +1813,8 @@ function decClick(){if(DEC.rm){const p=groundAt(mouse.x,mouse.y),c=Math.floor(p.
 let VEPR=null;
 function vextPreview(e){try{if(!VEPR){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(360,220);r.setPixelRatio(1);const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#dde','#334',1));const dl=new THREE.DirectionalLight('#fff',.9);dl.position.set(5,8,6);sc.add(dl);
     const cam=new THREE.PerspectiveCamera(32,360/220,.1,80);cam.position.set(7,4.2,7.5);cam.lookAt(0,1.1,0);VEPR={r,sc,cam};}const m=buildVanMesh(e);VEPR.sc.add(m);VEPR.r.render(VEPR.sc,VEPR.cam);VEPR.sc.remove(m);const cv=$('veCv'),g=cv.getContext('2d');g.clearRect(0,0,360,220);g.drawImage(VEPR.r.domElement,0,0);}catch(err){}}
-function vextRender(){const e=VAN.ext;vextPreview(e);$('veO').innerHTML=Object.entries(VEXT).map(([k,D])=>`<div class="veg"><h4>${D.n} <small>바꿀 때마다: ${costTxt(D.cost)}</small></h4><div class="veo">${D.o.map((o,i)=>`<span data-k="${k}" data-v="${i}" class="${e[k]===i?'on':''}">${o.c?`<i style="background:${o.c}"></i>`:''}${o.n}</span>`).join('')}</div></div>`).join('');
-  $('veO').querySelectorAll('[data-k]').forEach(s=>s.onclick=()=>{const k=s.dataset.k,v=+s.dataset.v;if(VAN.ext[k]===v)return;const c=VEXT[k].cost;if(!costOk(c)){sysMsg('재료가 모자라요: '+Object.entries(c).map(([a,b])=>`${MATS[a]} ${b}`).join(', '));sfx.empty&&sfx.empty();return;}
+function vextRender(){const e=VAN.ext;if(!VEXT.tur.o.length)VEXT.tur.o=VTUR.map(t=>({n:t[0],s:t[1],d:t[2]}));if(e.tur==null)e.tur=0;vextPreview(e);$('veO').innerHTML=Object.entries(VEXT).map(([k,D])=>`<div class="veg"><h4>${D.n} <small>${D.per?'포탑마다 값이 달라요 · 차 근처 하메팀을 알아서 쏴요':'바꿀 때마다: '+costTxt(D.cost)}</small></h4><div class="veo">${D.o.map((o,i)=>`<span data-k="${k}" data-v="${i}" class="${e[k]===i?'on':''}" ${o.d?`title="${o.d}"`:''}>${o.c?`<i style="background:${o.c}"></i>`:''}${o.n}${D.per&&i?` <small>· ${costTxt({scrap:o.s})}</small>`:''}</span>`).join('')}</div>${D.per&&e[k]?`<p class="s">지금: ${D.o[e[k]].n} — ${D.o[e[k]].d}</p>`:''}</div>`).join('');
+  $('veO').querySelectorAll('[data-k]').forEach(s=>s.onclick=()=>{const k=s.dataset.k,v=+s.dataset.v;if(VAN.ext[k]===v)return;const c=VEXT[k].per?{scrap:VEXT[k].o[v].s||0}:VEXT[k].cost;if(!costOk(c)){sysMsg('재료가 모자라요: '+Object.entries(c).map(([a,b])=>`${MATS[a]} ${b}`).join(', '));sfx.empty&&sfx.empty();return;}
     payCost(c);VAN.ext[k]=v;sfx.item();saveVan();vextRender();});}
 function vanBtn(w){if(w==='dec'){if(DEC.on)decEnd();else decStart();}else if(w==='ext'){if(!canEditVan()){sysMsg(`${vanOwner()}님의 차라서 외관은 차 주인만 바꿀 수 있어요`);return;}decEnd();toggleWin('vext',true);vextRender();}else if(w==='buf'){decEnd();toggleWin('vbuf',true);vbRender();}else if(w==='out'){exitVan();}}
 addEventListener('keydown',e=>{if(!inVan||state!=='play'||document.activeElement===cin)return;if(DEC.on&&(e.code==='KeyR')){DEC.r=(DEC.r+1)%4;e.stopImmediatePropagation();e.preventDefault();}
@@ -2172,6 +2174,8 @@ function fpvMesh(){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.Bo
 function huntMesh(){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.BoxGeometry(.8,.25,.8),STD('#3a3e46',{metalness:.5})));for(const [x,z] of[[.6,.6],[-.6,.6],[.6,-.6],[-.6,-.6]]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.02,10),new THREE.MeshBasicMaterial({color:'#aaa',transparent:true,opacity:.35}));r.position.set(x,.15,z);g.add(r);}
   const gun=new THREE.Mesh(new THREE.BoxGeometry(.08,.08,.5),STD('#111'));gun.position.set(0,-.2,.2);g.add(gun);scene.add(g);return g;}
 function dronesTick(dt){for(let i=DRONES.length-1;i>=0;i--){const d=DRONES[i];d.mesh.visible=!inside;
+  if(d.k==='vfpv'){if(!d.tgt||d.tgt.dead)d.tgt=vtTarget(d.x,d.z,40,'hp');d.t+=dt;const tx=d.tgt?d.tgt.pos.x:d.x,tz=d.tgt?d.tgt.pos.z:d.z,dx=tx-d.x,dz=tz-d.z,l=Math.hypot(dx,dz)||1;
+    if((d.tgt&&l<1)||d.t>9){const x=d.x,z=d.z;scene.remove(d.mesh);DRONES.splice(i,1);vtBoom(x,z,5,320,'#ffb030');continue;}const s=Math.min(l,18*dt);d.x+=dx/l*s;d.z+=dz/l*s;d.y+=(1.5-d.y)*Math.min(1,dt*2);d.mesh.position.set(d.x,d.y+Math.sin(d.t*20)*.05,d.z);d.mesh.rotation.y=Math.atan2(dx,dz);continue;}
   if(d.k==='fpv'){const dx=d.tx-d.x,dz=d.tz-d.z,l=Math.hypot(dx,dz);let hitZ=null;for(const z of zombies){if(!z.dead&&Math.hypot(z.pos.x-d.x,z.pos.z-d.z)<1.1){hitZ=z;break;}}
     if(l<.6||hitZ){const x=d.x,z=d.z;inRange(x,z,3.5,q=>hurt(q,170,{hitfx:false,ax:x,az:z,mod:'burn',bd:20}));fx('boom',x,z,{size:fxSize('boom',4.5),cap:1});ringFx(x,z,3.5,'#ff8a3a',.5);boomSfx(x,z,false);makeNoise(x,z,30);scene.remove(d.mesh);DRONES.splice(i,1);continue;}
     const s=Math.min(l,22*dt);d.x+=dx/l*s;d.z+=dz/l*s;d.t+=dt;d.mesh.position.set(d.x,1.6+Math.sin(d.t*20)*.05,d.z);d.mesh.rotation.y=Math.atan2(dx,dz);}
@@ -2774,6 +2778,49 @@ function mgTick(dt){nestInit();for(const n of MGN){n.g.visible=!inside;n.cd-=dt;
       if(Math.random()<.5)gunSfx({cat:'mg'},null,null);makeNoise(mz.x,mz.z,40);const m={t:'sh',x:+mz.x.toFixed(2),z:+mz.z.toFixed(2),a:+a.toFixed(3),c:'mg',s:0};if(MP.role==='client')sendHost(m);else if(MP.role==='host')bcast(m,true);}}
   else n.cd=Math.max(0,n.cd);}
 const TURS=[];
+/* ================= 차 지붕 자동 포탑 (10종) ================= */
+// [이름, 고철, 설명, 사거리, 간격(초)]
+const VTUR=[['없음',0,'포탑 없음',0,0],
+ ['자동 기관총',400,'가까운 하메팀에게 기관총을 쏨',20,.14],
+ ['자동 미니건',900,'엄청 빠르게 쏘는 회전 총열',18,.05],
+ ['미사일 포탑',1100,'2.5초마다 미사일 2발. 맞은 곳 폭발',30,2.5],
+ ['유도 폭발 드론',1300,'5초마다 가장 센 놈을 쫓아가 터지는 드론',40,5],
+ ['화염 방사 포탑',800,'가까이 온 놈들을 불태움',9,.2],
+ ['저격 포탑',1000,'2초마다 일직선을 꿰뚫는 한 방',55,2],
+ ['유탄 발사기',900,'1.6초마다 유탄. 무리에 강함',26,1.6],
+ ['테슬라 코일',1200,'번개가 최대 5마리를 타고 튐. 잠깐 기절',14,1.2],
+ ['박격포',1400,'4초마다 멀리 있는 무리에 포탄 3발',45,4],
+ ['레이저 포탑',1600,'끊기지 않는 빛줄기로 계속 태움',22,.1]];
+const VT={cd:0,spin:0,beam:null};
+function vtWorld(){if(!VANG||!VANG.userData.th)return null;const v=new THREE.Vector3();VANG.userData.th.getWorldPosition(v);return v;}
+function vtTarget(x,z,r,pick){let best=null,bv=-1e9;for(const zz of zombies){if(zz.dead)continue;const d=Math.hypot(zz.pos.x-x,zz.pos.z-z);if(d>r)continue;const v=pick==='hp'?(zz.hp||0)+(ZT[zz.kind].wb||zz.siege?1e6:0):pick==='far'?d:-d;if(v>bv){bv=v;best=zz;}}return best;}
+const vtHost=()=>MP.role!=='client';
+function vtHurt(zz,d,o){if(vtHost()){const D=DIFF[MP.diff]||DIFF[0];hurt(zz,Math.round(d*(1+G.night*.08)*Math.sqrt(D.hp)),Object.assign({basic:false,hitfx:false},o||{}));}}
+function vtBoom(x,z,r,d,col){if(!inside){fx('boom',x,z,{size:Math.min(2.4,r/2.4),cap:1});ringFx(x,z,r,col||'#ff8a3a',.4);boomSfx(x,z,r>4);}for(const zz of zombies){if(zz.dead)continue;const dd=Math.hypot(zz.pos.x-x,zz.pos.z-z);if(dd<r)vtHurt(zz,d*(1-.4*dd/r),{mod:'knock',ax:x,az:z});}}
+function vtShell(x0,z0,x1,z1,t,h,col,cb){if(inside){later(t,cb);return;}const m=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),new THREE.MeshBasicMaterial({color:col||'#ffd27a'}));scene.add(m);meshFx(m,t,k=>m.position.set(x0+(x1-x0)*k,2.6+Math.sin(k*Math.PI)*h,z0+(z1-z0)*k));later(t,cb);}
+function vtTick(dt){const V=curVan(),k=(V&&V.ext&&V.ext.tur)|0;if(!k||!VANG||!VANG.userData.th||state!=='play'){if(VT.beam){scene.remove(VT.beam);VT.beam=null;}return;}
+  const T=VTUR[k],H=VANG.userData.th,p=vtWorld();VT.cd-=dt;
+  const tg=vtTarget(p.x,p.z,T[3],k===4||k===6?'hp':k===9?'far':'near');
+  if(VT.beam&&(k!==10||!tg)){scene.remove(VT.beam);VT.beam=null;}
+  if(!tg)return;const a=Math.atan2(tg.pos.x-p.x,tg.pos.z-p.z);H.rotation.y=a-VANG.rotation.y;const ang=Math.atan2(tg.pos.z-p.z,tg.pos.x-p.x),mx=p.x+Math.cos(ang)*1,mz=p.z+Math.sin(ang)*1;
+  if(k===10){const d=Math.hypot(tg.pos.x-p.x,tg.pos.z-p.z);if(!inside){if(!VT.beam){VT.beam=new THREE.Mesh(new THREE.BoxGeometry(.09,.09,1),new THREE.MeshBasicMaterial({color:'#ff3a5a',transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(VT.beam);}
+      VT.beam.position.set((mx+tg.pos.x)/2,(p.y+.55+1.1)/2,(mz+tg.pos.z)/2);VT.beam.scale.z=d;VT.beam.lookAt(tg.pos.x,1.1,tg.pos.z);VT.beam.material.opacity=.6+Math.random()*.35;}}
+  if(VT.cd>0)return;VT.cd=T[4];
+  switch(k){
+   case 1:case 2:addBullet(mx,mz,ang+rnd(-.04,.04)*(k===2?2:1),120,T[3]+2,{mine:false});vtHurt(tg,k===1?32:20,{basic:true});if(!inside&&Math.random()<(k===2?.35:.6))gunSfx({cat:k===2?'heavy':'mg'},p.x,p.z);break;
+   case 3:{const L=zombies.filter(zz=>!zz.dead&&Math.hypot(zz.pos.x-p.x,zz.pos.z-p.z)<T[3]).sort((a,b)=>Math.hypot(a.pos.x-p.x,a.pos.z-p.z)-Math.hypot(b.pos.x-p.x,b.pos.z-p.z)).slice(0,2);
+     L.forEach((zz,i)=>later(i*.2,()=>{const x=zz.pos.x,z=zz.pos.z;vtShell(p.x,p.z,x,z,.5,1.2,'#ff6a2a',()=>vtBoom(x,z,4,230));}));if(!inside&&typeof sfxS==='function')sfxS('atgm',p.x,p.z,.4,1,3000);break;}
+   case 4:{DRONES.push({k:'vfpv',x:p.x,z:p.z,y:3,tgt:tg,mesh:fpvMesh(),t:0});if(!inside)sfxDrone();break;}
+   case 5:for(const zz of zombies){if(zz.dead)continue;const dx=zz.pos.x-p.x,dz=zz.pos.z-p.z,d=Math.hypot(dx,dz);if(d>T[3])continue;let da=Math.atan2(dz,dx)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<.5)vtHurt(zz,26,{mod:'burn'});}
+     if(!inside)for(let d=2;d<T[3];d+=2)fx('firering',p.x+Math.cos(ang)*d,p.z+Math.sin(ang)*d,{size:.5+d*.06,cap:.3});break;
+   case 6:{let n=0;for(const zz of zombies){if(zz.dead)continue;const dx=zz.pos.x-p.x,dz=zz.pos.z-p.z,t=dx*Math.cos(ang)+dz*Math.sin(ang);if(t<0||t>T[3])continue;if(Math.abs(dx*Math.sin(ang)-dz*Math.cos(ang))<.9){vtHurt(zz,420*(ZT[zz.kind].wb||zz.siege?2:1),{hitfx:true});n++;}}
+     if(!inside){const L=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,T[3]),new THREE.MeshBasicMaterial({color:'#bfe8ff',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));L.position.set(p.x+Math.cos(ang)*T[3]/2,1.6,p.z+Math.sin(ang)*T[3]/2);L.rotation.y=Math.atan2(Math.cos(ang),Math.sin(ang));scene.add(L);meshFx(L,.3,q=>{L.material.opacity=1-q;});gunSfx({cat:'sniper'},p.x,p.z);}break;}
+   case 7:{const x=tg.pos.x,z=tg.pos.z;vtShell(p.x,p.z,x,z,.7,2.2,'#4f5a34',()=>vtBoom(x,z,3.5,160));if(!inside)gunSfx({cat:'pistol'},p.x,p.z);break;}
+   case 8:{let cur=tg,px=p.x,pz=p.z,hit=new Set();for(let j=0;j<5&&cur;j++){hit.add(cur);vtHurt(cur,95,{mod:'stun'});if(!inside){const d=Math.hypot(cur.pos.x-px,cur.pos.z-pz),L=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,d),new THREE.MeshBasicMaterial({color:'#9adfff',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));L.position.set((px+cur.pos.x)/2,1.6,(pz+cur.pos.z)/2);L.lookAt(cur.pos.x,1.2,cur.pos.z);scene.add(L);meshFx(L,.25,q=>{L.material.opacity=1-q;});fx('zap',cur.pos.x,cur.pos.z,{size:.7,cap:.4});}
+     px=cur.pos.x;pz=cur.pos.z;let nb=null,nd=6;for(const zz of zombies){if(zz.dead||hit.has(zz))continue;const d=Math.hypot(zz.pos.x-px,zz.pos.z-pz);if(d<nd){nd=d;nb=zz;}}cur=nb;}break;}
+   case 9:{const x0=tg.pos.x,z0=tg.pos.z;for(let j=0;j<3;j++){const x=x0+rnd(-3,3),z=z0+rnd(-3,3);later(j*.3,()=>vtShell(p.x,p.z,x,z,1.3,9,'#ddd',()=>vtBoom(x,z,4,190)));}if(!inside)boomSfx(p.x,p.z,false);break;}
+   case 10:vtHurt(tg,16,{mod:'burn'});break;}}
+
 function applyDef(m){if(MP.role==='client')return;const E=STUDIO.entry,ed=new THREE.Vector3(STUDIO.edir[0],0,STUDIO.edir[1]).normalize();
   if(m.k==='rep')G.base=Math.min(G.baseMax,G.base+G.baseMax*.3);else if(m.k==='fort'){G.baseMax+=500;G.base+=500;}else if(m.k==='gtr')G.gLv=Math.min(4,(G.gLv||0)+1);
   else if(m.k==='bag'){const sd=new THREE.Vector3(-ed.z,0,ed.x),o=(Math.random()-.5)*8,x=E.x+ed.x*(9+Math.random()*4)+sd.x*o,z=E.z+ed.z*(9+Math.random()*4)+sd.z*o;tempBarr(x,z,ed,600,true);bcast({t:'tbarr',x,z,ex:ed.x,ez:ed.z,l:600});}
@@ -3617,7 +3664,7 @@ function update(dt){qTick(dt);updBossBar();if(MOBILE){$('mob').classList.toggle(
     if(inside&&!inVan&&player.enterCD<=0){const c=cellAt(p.x,p.z);if(c>=0&&IMAP.g[(c/IMAP.W)|0][c%IMAP.W]==='E')exitInterior();}}
   P.g.position.x=p.x;P.g.position.z=p.z;P.g.visible=!player.carried||true;let dr=player.face-P.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));P.g.rotation.y+=dr*Math.min(1,dt*14);
   meRing.position.set(p.x,.07,p.z);meRing.visible=!player.dead;shieldMesh.visible=player.shield>0;shieldMesh.position.set(p.x,1.1,p.z);
-  updOutdoor(dt,p,st);shTick(dt,SH.mv&&!player.dead);mgTick(dt);survTick(dt);turTick(dt);bloodTick(dt);smokeTick(dt);document.body.classList.toggle('shoot',!inside&&state==='play');if(inside){for(const n of NPCS){if(n.static)continue;n.t+=dt;n.m.body.rotation.y=Math.sin(n.t*.6)*.15;n.m.armR.rotation.x=Math.sin(n.t*1.3)*.2;joints(n.m);}}
+  updOutdoor(dt,p,st);shTick(dt,SH.mv&&!player.dead);mgTick(dt);survTick(dt);turTick(dt);vtTick(dt);bloodTick(dt);smokeTick(dt);document.body.classList.toggle('shoot',!inside&&state==='play');if(inside){for(const n of NPCS){if(n.static)continue;n.t+=dt;n.m.body.rotation.y=Math.sin(n.t*.6)*.15;n.m.armR.rotation.x=Math.sin(n.t*1.3)*.2;joints(n.m);}}
   // 투사체
   for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.x+=s.vx*dt;s.z+=s.vz*dt;s.life-=dt;let dead=s.life<=0||!walkable(s.x,s.z);if(s.f){s.f.s.position.set(s.x,1.05,s.z);}
     for(const z of zombies){if(dead)break;if(z.dead||s.hit.has(z))continue;if(Math.hypot(s.x-z.pos.x,s.z-z.pos.z)<.75){hurt(z,s.dmg,{mod:s.mod,crit:s.crit,hitfx:!s.hitfx,basic:s.basic});if(s.hitfx)fx(s.hitfx,z.pos.x,z.pos.z,{size:.6,cap:.5});s.hit.add(z);if(!s.pierce)dead=true;}}
