@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>프롬 길드</title>
-<meta name="claude:search" content="아포칼립스가 된 낙성대를 위성지도 그대로 옮긴 쿼터뷰 HD 도트 하메팀 액션 RPG 프로토타입. 좌클릭 이동·평타, 악기마다 붙은 랜덤 스킬 4개(QWER), I 인벤토리 드래그 장착, 골목 파밍과 NPC 제작, 지하 합주실 맵과 채팅이 있다. 다섯 직업(드러머, 베이시스트, 기타리스트, 키보디스트, 보컬). 디아블로풍 핵앤슬래시, 하메팀 서바이벌.">
+<meta name="claude:search" content="하메팀이 퍼져 장벽에 갇힌 관악구, 낙성대 지하 길드합주실을 지키는 탑뷰 생존 슈팅 RPG 프로토타입. 좌클릭 이동·평타, 악기마다 붙은 랜덤 스킬 4개(QWER), I 인벤토리 드래그 장착, 골목 파밍과 NPC 제작, 지하 합주실 맵과 채팅이 있다. 다섯 직업(드러머, 베이시스트, 기타리스트, 키보디스트, 보컬). 디아블로풍 핵앤슬래시, 하메팀 서바이벌.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Orbitron:wght@700;900&family=Noto+Sans+KR:wght@400;700;900&family=Nanum+Pen+Script&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
@@ -258,6 +258,8 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
 #bgv{filter:saturate(.35) brightness(.55) contrast(1.15) sepia(.25)}
 .gbook{background:linear-gradient(180deg,#1e2218,#12140e)!important;color:#d8dcc8!important;border:1px solid #4e5838!important;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
 .gbook h4{color:var(--amber)!important}.gbook .gsub{color:#8a9070!important}.gbook *{border-color:#3e4430}.gbook b{color:#e8c070!important}.gbook button{background:#161910!important;color:#c8ccb4!important;border:1px solid #3e4430!important}.gbook button.on{background:var(--amber)!important;color:#14140c!important}
+.gbook .gtabs span{background:#161910!important;color:#c8ccb4!important;border:1px solid #3e4430!important;box-shadow:none!important}.gbook .gtabs span.on{background:var(--amber)!important;color:#14140c!important;border-color:var(--amber)!important}
+.gbook .gpc{background:rgba(217,164,65,.1)!important;border:1px dashed #6a5a30!important;color:#d8dcc8!important}.gbook .gpage h5{color:#e8c070!important}.gbook .gnav,.gbook .gnav *{color:#a6aa92!important}
 </style>
 </head>
 <body>
@@ -265,7 +267,7 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
 <canvas id="ov"></canvas>
 
 <div id="time" class="ui pn"><div id="tDayW"><span id="tIco">☀️</span><span id="tDay">1일차</span><em id="tNight"></em></div><b id="tPhase">06:00</b><div id="zone"></div><small id="tSub">불러오는 중</small><div id="vbHud" class="hide"></div><button id="swap">로비로 나가기</button>
-  <div id="help"><kbd>좌클릭</kbd> 이동·평타·줍기·대화 <kbd>QWER</kbd> 악기 스킬 <kbd>F</kbd> 줍기<br><kbd>I</kbd> 인벤토리 <kbd>K</kbd> 스킬 도감 <kbd>M</kbd> 월드맵<br><kbd>Enter</kbd> 채팅 <kbd>휠</kbd> 줌 <kbd>V</kbd> 소리</div></div>
+  <div id="help"><kbd>WASD</kbd> 걷기 <kbd>Shift</kbd> 달리기 <kbd>좌클릭</kbd> 사격 <kbd>우클릭</kbd> 조준 <kbd>R</kbd> 재장전 <kbd>C</kbd> 앉기<br><kbd>Q</kbd><kbd>E</kbd> 직업 기술 <kbd>F</kbd> 줍기·대화 <kbd>5~8</kbd> 먹기·마시기·치료 <kbd>I</kbd> 가방 <kbd>M</kbd> 지도</div></div>
 <div id="right" class="ui">
   <div id="base" class="pn"><div class="t"><span>길드합주실</span><span id="bTxt">2000 / 2000</span></div><div class="bar"><i id="bBar" style="width:100%"></i></div></div>
   <div id="mmw" class="pn"><canvas id="mm" width="444" height="444"></canvas><small id="mmLbl">M 월드맵</small></div>
@@ -386,8 +388,8 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
     <label class="opt chk"><input type="checkbox" id="oShake"> 치명타 때 화면 흔들림</label>
     <div class="pbtns" style="margin-top:16px"><button id="pBack">← 돌아가기</button></div></div>
 </div><div id="pHelp"><b>조작법 메모</b>
-  <div class="pc"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 걷기 <kbd>Shift</kbd> 달리기<br><kbd>좌클릭</kbd> 사격 <kbd>우클릭</kbd> 조준<br><kbd>R</kbd> 재장전 <kbd>C</kbd> 앉기<br><kbd>1</kbd>~<kbd>4</kbd> 무기 바꾸기 <kbd>X</kbd> 다음 무기<br><kbd>Q</kbd><kbd>E</kbd> 직업 기술<br><kbd>F</kbd> 줍기 · 드론 · 차량<br><kbd>I</kbd> 인벤토리 <kbd>K</kbd> 스킬 도감<br><kbd>M</kbd> 월드맵 <kbd>V</kbd> 소리<br><kbd>Enter</kbd> 채팅 <kbd>휠</kbd> 확대·축소<br><kbd>Esc</kbd> 이 메뉴<br>다른 사람 클릭 → 거래</div>
-  <div class="pm">왼쪽 조이스틱 → 걷기<br>🔫 꾹 → 가까운 하메팀에게 사격<br>Q E → 직업 기술 · ⟳ 재장전 · ⇄ 무기<br>위쪽 버튼 → 가방 · 지도 · 줍기<br>아이템 톡 → 장착 · 분해 메뉴<br>사람·NPC 톡 → 대화 · 거래</div>
+  <div class="pc"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 걷기 <kbd>Shift</kbd> 달리기<br><kbd>좌클릭</kbd> 사격 <kbd>우클릭</kbd> 조준<br><kbd>R</kbd> 재장전 <kbd>C</kbd> 앉기<br><kbd>1</kbd>~<kbd>4</kbd> 무기 바꾸기 <kbd>X</kbd> 다음 무기<br><kbd>Q</kbd><kbd>E</kbd> 직업 기술<br><kbd>F</kbd> 줍기 · 대화 · 드론 · 차량<br><kbd>5</kbd>~<kbd>8</kbd> 먹기·마시기·붕대·구급<br><kbd>I</kbd> 인벤토리 <kbd>K</kbd> 직업 기술<br><kbd>M</kbd> 월드맵 <kbd>V</kbd> 소리<br><kbd>Enter</kbd> 채팅 <kbd>휠</kbd> 확대·축소<br><kbd>Esc</kbd> 이 메뉴<br>다른 사람 클릭 → 거래</div>
+  <div class="pm">왼쪽 조이스틱 → 걷기<br>🔫 꾹 → 가까운 하메팀에게 사격<br>Q E → 직업 기술 · ⟳ 재장전 · ⇄ 무기<br>위쪽 버튼 → 가방 · 지도 · 줍기<br>가방 물건 톡 → 사용<br>사람·NPC 톡 → 대화 · 거래</div>
   <i>— 길드 게시판에서 떼어 옴</i></div></div>
 <div id="over" class="ov hide"><div class="pn" style="text-align:center"><h1 style="color:var(--red)">길드합주실 함락</h1><p id="overTxt"></p><button id="again">다시 사수하기</button></div></div>
 
@@ -2193,20 +2195,22 @@ function shHUD(force){const L=S&&S.ld;if(!L)return;const el=$('slots');if(!el)re
 
 /* ================= 간이 가이드북 ================= */
 const GUIDE=[
- ['목표',`<h5>🎸 길드합주실을 지켜라</h5><p>낙성대가 하메팀 세상이 됐어요. 우리 아지트는 <b>지하 B1 길드합주실</b>뿐!</p><ul><li>오른쪽 위 <b>길드합주실 체력</b>이 0이 되면 함락돼요.</li><li>하메팀은 전부 <b>합주실 입구</b>만 노려요.</li><li>밤을 버티고 아침을 맞을수록 강해져요.</li></ul>`],
- ['하루',`<h5>☀ 낮과 🌙 밤</h5><ul><li><b>낮</b>: 골목을 돌며 바닥 물건을 주워 재료와 장비를 모아요. 하메팀이 적어요.</li><li><b>밤</b>: 하메팀 떼가 입구로 몰려와요. 시간이 갈수록 대규모 습격이 와요.</li><li>밤은 <b>3~4명이 같이</b> 막는 기준이라 첫날 밤부터 아주 거세요. 혼자서는 못 버텨요.</li><li><b>성문 파쇄기</b>가 입구만 부수러 와요. 첫날 밤 2마리, 그다음 밤 3마리… 밤마다 1마리씩 늘어나요(최대 8마리). 경비 공격은 거의 안 먹히니 다 같이 때려야 해요.</li><li>입구 앞엔 <b>경비 3명</b>이 시간을 벌어 줘요.</li><li>멀리 나갔다면 체크포인트에서 <b>운송 드론</b>을 불러 길드로 돌아올 수 있어요.</li></ul>`],
+ ['목표',`<h5>🪖 관악구 격리구역에서 살아남기</h5><p>하메팀이 서울에 퍼졌고, 군은 관악구를 장벽으로 봉쇄했어요. 우리 거점은 낙성대 삼거리 건물 <b>지하 B1 길드합주실</b>이에요.</p><ul><li>낮에는 골목에서 <b>식량·물·탄약·고철·붕대</b>를 모아요.</li><li>서울촌놈과 버크 훌리의 <b>임무</b>로 고철과 보급품을 벌어요.</li><li>밤에는 놈들이 입구로 몰려와요. 오른쪽 위 <b>길드합주실 체력</b>이 0이 되면 함락돼요.</li></ul>`],
+ ['조작',`<h5>🎮 조작법</h5><ul><li><b>WASD</b> 걷기 · <b>Shift</b> 달리기 · <b>C</b> 앉기 (앉아 움직이면 덜 들켜요)</li><li><b>좌클릭</b> 사격 · <b>우클릭</b> 조준 (덜 퍼짐) · <b>R</b> 재장전</li><li><b>1~4</b> 무기 칸 (1·2 주무기, 3 권총, 4 칼) · <b>X</b> 다음 무기</li><li><b>Q E</b> 직업 기술 · <b>F</b> 줍기 · 대화 · 드론 · 차량</li><li><b>5</b> 먹기 · <b>6</b> 마시기 · <b>7</b> 붕대 · <b>8</b> 구급키트</li><li><b>I</b> 인벤토리 · <b>K</b> 직업 기술 · <b>M</b> 지도 · <b>V</b> 소리</li></ul>`],
+ ['생존',`<h5>🍖 배고픔과 💧 목마름</h5><ul><li>체력 막대 아래 두 줄이 배고픔과 목마름이에요. 바깥에선 빨리, 합주실 안에선 천천히 줄어요.</li><li>25% 밑이면 느려지고, 0이 되면 체력이 깎여요.</li><li>통조림·컵라면·전투식량·초코바를 먹고, 생수·이온음료를 마셔요.</li><li>붕대는 체력 25%, 구급키트는 75%를 몇 초에 걸쳐 채워요. 메딕은 더 빨라요.</li></ul>`],
+ ['가방',`<h5>🎒 칸 가방과 창고</h5><ul><li>가방은 칸 수가 정해져 있어요. 물건마다 차지하는 칸 크기가 달라요 (생수 세로 2칸, 구급키트 2×2칸…).</li><li>끌어서 자리를 옮기고, 끄는 중에 <b>R</b>로 돌려요. 가방 밖으로 끌어내면 버려요.</li><li><b>배낭</b>을 바꾸면 칸이 늘어나요 (주머니만 24칸 ~ 특수부대 배낭 96칸).</li><li>라운지의 <b>공용 창고</b>(80칸)는 내 캐릭터 3명이 같이 써요.</li></ul>`],
+ ['고철',`<h5>⚙️ 고철 = 돈</h5><ul><li>고철 더미, 보급 상자, 하메팀, 임무 보상에서 나와요.</li><li><b>버크 훌리</b>: 총기 제작 · 총 개조(조준경·손잡이·확장 탄창·소음기) · 방어구와 배낭 제작</li><li><b>서울촌놈</b>: 보급품 교환 (먹을 것·물·붕대·구급키트·탄약) · 합주실 방어 시설 (입구 수리·보강, 모래주머니 벽, 자동 포탑, 경비 훈련)</li></ul>`],
+ ['임무',`<h5>📜 임무</h5><ul><li><b>서울촌놈 · 작전 지시</b><br>💾 데이터 회수 → 맵 끝 <b>군 진지</b>로 운반. 진지에 가까워지면 군인과 험비가 엄호 사격해요.<br>🧍 생존자 구조 → 생존자 옆에서 <b>F를 꾹</b> 눌러 따라오게 하고 합주실 입구까지 데려오면 험비가 태워 가요.<br>🧬 유전자 데이터 → 월드보스가 떨어뜨려요. 서울촌놈에게 넘겨요.</li><li><b>버크 훌리 · 물자 회수</b>: 상자를 가져다주면 고철·탄약, 가끔 총을 줘요.</li><li>누가 끝내든 작전에 있는 <b>모두가 보상</b>을 받아요. 진행 중엔 무전이 와요.</li></ul>`],
+ ['직업',`<h5>🪖 다섯 직업</h5><ul><li><b>패스파인더</b> — 저격총, 빠름. Q 표적 지정 · E 연막탄</li><li><b>헤비거너</b> — 기관총, 단단함. Q 탄띠 교체 · E 방탄 방패</li><li><b>스토커</b> — 소음기 권총, 잘 안 들킴. Q 은신 · E 투척 칼</li><li><b>메딕</b> — 기관단총, 치료. Q 응급 처치 · E 아드레날린</li><li><b>파이로매니악</b> — 드론. Q 자폭 드론 · E 자동 사냥 드론</li><li>다른 직업 총도 쓸 수 있지만 더 퍼져요.</li></ul>`],
+ ['하루',`<h5>☀ 낮과 🌙 밤</h5><ul><li><b>낮</b>: 파밍과 임무. 하메팀이 적어요.</li><li><b>해 질 녘</b>: 놈들이 늘어나요. 합주실 쪽으로 돌아오세요.</li><li><b>밤</b>: 입구로 떼가 몰려와요. 대규모 습격과 <b>성문 파쇄기</b>가 와요. 경비 3명과 방어 시설로 버텨요.</li><li><b>새벽</b>: 놈들이 흩어지고 다음 날이 와요.</li></ul>`],
  ['드론',`<h5>🚁 운송 드론과 체크포인트</h5><ul><li>길드합주실 입구 앞 <b>착륙장</b>과, 길드에서 300~500m 떨어진 <b>체크포인트 5곳</b>(낙성대역 · 낙성대공원 입구 · 솔밭로 사거리 · 행운동 언덕 · 관악로 사거리)이 있어요.</li><li>착륙장 옆 <b>드론 호출기</b>를 눌러 목적지를 고르면 대형 운송 드론이 와서 <b>20초</b> 기다려요. 길드에서 부르면 <b>10초</b> 뒤에 오고, 체크포인트에서 부르면 드론이 <b>길드에서부터 날아오는 시간</b>만큼 걸려요.</li><li>드론이 <b>착륙장에 도착한 뒤</b>, 드론(또는 호출기)을 눌러 <b>탑승 신청</b>을 하면 갈고리가 캐릭터에 걸려요. 20초가 지나면 출발!</li><li>탑승 신청을 안 한 사람은 두고 떠나요. 매달려 가는 동안엔 공격도, 피해도 없어요.</li><li><b>🔒 해금</b>: 체크포인트는 직접 걸어서(또는 드론을 타고) 가 봐야 해금돼요. 해금한 곳으로만 드론을 부를 수 있어요. 방장이 해금한 곳으로 부른 드론엔 <b>해금 안 한 사람도 탈 수 있고</b>, 도착하면 해금돼요.</li><li>체크포인트에도 호출기가 있어서 길드로 돌아올 수 있어요. </li><li>🔊 <b>드론 소음</b>: 체크포인트에서는 드론이 오고 기다리는 동안, 그리고 내려앉을 때 시끄러워서 <b>주변 하메팀들이 계속 몰려와요</b>. 위험한 지역일수록, 밤이 깊을수록 더 많이 와요. 동료와 함께 버티세요! (길드 착륙장은 안전해요)</li><li>체크포인트 근처는 위험 지역이니 꼭 같이 가세요!</li></ul>`],
  ['보상',`<h5>🎲 보스 보상 추첨</h5><ul><li><b>월드보스</b>와 <b>성문 파쇄기</b>를 잡으면, 싸움에 <b>기여한 사람만</b> 보상 추첨을 받아요.</li><li>기여 기준: 월드보스는 전체 체력의 3% 이상, 성문 파쇄기는 2% 이상 피해를 넣어야 해요. 구경만 하면 못 받아요.</li><li>무조건 받는 게 아니라 <b>확률</b>이에요. 꽝도 있어요!</li><li>월드보스: 재료 꾸러미 55% · 장비(희귀/영웅) 20% · 레전더리 4%</li><li>성문 파쇄기: 재료 꾸러미 43%~ · 장비 9.5%~ · 레전더리 1% — 밤이 깊어질수록 확률이 올라가요.</li><li>피해를 가장 많이 넣은 <b>기여 1등</b>은 레전더리 확률이 조금 더 높아요.</li><li>누가 무엇을 받았는지 화면 위에 알림으로 모두에게 보여요.</li></ul>`],
- ['직업',`<h5>🪖 다섯 직업</h5><ul><li><b>패스파인더</b> — 저격총 특기. 이동속도가 빠름. Q 정찰 신호탄(맞은 곳 하메팀 표시, 피해 +30%), E 질주</li><li><b>헤비거너</b> — 기관총 특기. 장전은 길지만 화력 최강. Q 거치 사격(느려지는 대신 연사·명중 증가), E 방탄 자세</li><li><b>스토커</b> — 소음기 권총 특기. 하메팀에게 잘 안 들킴. Q 은신, E 암살 준비(다음 칼 공격 4배)</li><li><b>메딕</b> — 기관단총 특기. Q 구급상자(주변 아군 치료), E 아드레날린(주변 아군 빨라지고 회복)</li><li><b>파이로매니악</b> — 드론 운용. Q 자폭 FPV 드론, E 자동 사냥 드론(따라다니며 사격)</li><li>다른 직업 무기도 쓸 수 있지만 <b>총알이 더 퍼져요</b>. 권총은 누구나 그대로 써요.</li></ul><h5>🔫 조작</h5><ul><li><b>WASD</b> 걷기 · <b>Shift</b> 누르고 있으면 달리기(더 잘 들킴) · <b>좌클릭</b> 사격 · <b>우클릭</b> 조준(덜 퍼짐, 느려짐)</li><li><b>R</b> 재장전 · <b>C</b> 앉기(덜 퍼지고 덜 들킴)</li><li><b>1</b> 주무기 · <b>2</b> 주무기2 · <b>3</b> 권총 · <b>4</b> 칼 · <b>X</b> 다음 무기</li><li><b>F</b> 줍기 · 드론 호출기 · 차량 타기</li></ul><h5>👁 들킴</h5><ul><li>하메팀은 가까이 온 사람을 알아채요. 화면 아래 눈 표시가 지금 얼마나 들키기 쉬운지 보여 줘요.</li><li>앉아서 움직이면 절반, 앉아서 가만히 있으면 30%로 줄어요. 밤과 비 오는 날은 조금 더 줄어요.</li><li>소음기 없는 총을 쏘면 멀리까지 소리가 퍼져서 하메팀이 몰려와요. 칼과 소음기는 거의 안 들려요.</li><li>알아채지 못한 하메팀을 칼로 치면 피해 2배예요.</li></ul>`],
-
- ['장비',`<h5>🛠 제작과 등급</h5><ul><li>모은 재료로 미디방의 <b>버크 훌리</b>에게 악기·방어구를 만들어요.</li><li>등급: 일반 → 고급 → 희귀 → <span style="color:#8a4ad0"><b>영웅</b></span> → <span style="color:#d0600a"><b>레전더리</b></span></li><li>같은 세트 4부위를 모두 입으면 <b>T 세트 스킬</b>이 열려요. 5초마다 쓸 수 있어요.</li><li>레전더리 세트는 직업마다 20종. 몸에 <b>오러</b>가 둘러져요.</li><li>필요 없는 장비는 <b>분해</b>해서 재료로.</li></ul>`],
- ['지역',`<h5>🗺 위험 구역</h5><p>합주실에서 멀어질수록 하메팀이 세지고 좋은 재료가 나와요.</p><ul><li><b style="color:#3a8a2a">안전권</b> → <b style="color:#b08a10">주택가 골목</b> → <b style="color:#c0600a">낙성대 외곽</b> → <b style="color:#c02a1a">사지(死地)</b></li><li><b>M 월드맵</b>에서 현재 위치와 구역을 볼 수 있어요.</li><li>재료가 어디서 나오는지는 <b>ESC → 도감</b>에 있어요.</li></ul>`],
  ['보스',`<h5>💀 월드보스 6마리</h5><ul><li>낮에 맵 어딘가에 갑자기 나타나요. 알림이 뜨고 <b>지도에 표시</b>돼요.</li><li>밤이 오면 사라져요. 그 전에 잡아야 해요!</li><li>처치하면 좋은 장비와 희귀 재료, 낮은 확률로 <b>레전더리</b>.</li><li>아주 단단해서 <b>3명 이상</b>이 같이 붙어야 잡을 수 있어요.</li><li>오래 끌거나 체력이 30% 아래로 떨어지면 <b>격노</b>해서 더 세져요.</li><li>모두 자리를 비우면 체력이 빠르게 다시 차요.</li></ul>`],
- ['의뢰',`<h5>📜 합동 운반 의뢰</h5><ul><li>카운터의 <b>서울촌놈</b>에게 의뢰를 받아요.</li><li>받기 전에 위치·난이도(★)·보상을 볼 수 있어요.</li><li>수락하면 물건 위치가 지도에 표시돼요. 주변엔 하메팀이 우글우글.</li><li>물건을 가져와 서울촌놈에게 건네면, <b>방에 있는 모두</b>가 같은 보상을 받아요.</li><li>멀고 어려울수록 보상이 커요.</li></ul>`],
- ['같이',`<h5>🤝 함께 하기</h5><ul><li>작전 본부에서 <b>작전 만들기</b>로 작전을 열어요 (최대 30명, 비밀번호 가능).</li><li>다른 사람을 클릭하면 <b>거래</b>할 수 있어요.</li><li>라운지의 <b>공용 창고</b>는 내 캐릭터 3명이 같이 써요.</li><li>로비 <b>게시판</b>에 포스트잇으로 글을 남길 수 있어요.</li></ul>`],
- ['팁',`<h5>💡 작은 팁</h5><ul><li>밤이 오기 전에 합주실 근처로 돌아오세요.</li><li>치명타가 터지면 큰 숫자가 떠요.</li><li>건물 뒤에 가면 가려진 부분만 비쳐 보여요.</li><li>ESC 메뉴를 열어도 게임은 멈추지 않아요!</li><li>휴대폰도 가로로 들고 하면 돼요.</li></ul>`]];
+ ['지역',`<h5>🗺 위험 구역</h5><p>합주실에서 멀어질수록 놈들이 세지고 물자가 많이 나와요.</p><ul><li><b style="color:#3a8a2a">안전권</b> → <b style="color:#b08a10">주택가 골목</b> → <b style="color:#c0600a">낙성대 외곽</b> → <b style="color:#c02a1a">사지(死地)</b></li><li>맵 끝에는 군 진지 3곳(관악 경계 진지 · 남부 봉쇄선 진지 · 관악산 검문소)이 있어요.</li></ul>`],
+ ['같이',`<h5>🤝 함께 하기</h5><ul><li>작전 본부에서 <b>작전 만들기</b>로 작전을 열어요 (최대 30명, 암호 가능).</li><li>다른 대원을 클릭하면 거래할 수 있어요.</li><li>쓰러지면 10초 뒤 합주실 앞에서 일어나요. 그동안 놈들이 몰려와 먹어요…</li></ul>`],
+ ['팁',`<h5>💡 작은 팁</h5><ul><li>총소리는 놈들을 끌어모아요. 소음기가 있으면 훨씬 조용해요.</li><li>앉아서 천천히 움직이면 잘 안 들켜요. 화면 아래 눈 아이콘이 들킴 정도예요.</li><li>밤이 오기 전에 고철로 입구를 보강하고 포탑을 세워 두세요.</li><li>PC는 크롬에서 F11 전체화면을 권장해요.</li></ul>`]];
 function initGuide(){document.querySelectorAll('[data-g]').forEach(el=>{let pg=0;
-  el.innerHTML='<h4>📘 생존 가이드북</h4><div class="gsub">프롬 길드 · 길드원 필독</div><div class="gpc">💻 PC는 <b>크롬</b>으로 접속해서 <b>F11</b>을 눌러 <b>전체화면</b>으로 하는 걸 권장해요!</div><div class="gtabs"></div><div class="gpage"></div><div class="gnav"><span class="gb" data-d="-1">◀ 이전</span><span class="gn"></span><span class="gb" data-d="1">다음 ▶</span></div>';
+  el.innerHTML='<h4>📘 생존 가이드북</h4><div class="gsub">관악구 격리구역 · 생존자 필독</div><div class="gpc">💻 PC는 <b>크롬</b>으로 접속해서 <b>F11</b>을 눌러 <b>전체화면</b>으로 하는 걸 권장해요!</div><div class="gtabs"></div><div class="gpage"></div><div class="gnav"><span class="gb" data-d="-1">◀ 이전</span><span class="gn"></span><span class="gb" data-d="1">다음 ▶</span></div>';
   const tb=el.querySelector('.gtabs'),pgEl=el.querySelector('.gpage'),num=el.querySelector('.gnav .gn');
   const show=i=>{pg=(i+GUIDE.length)%GUIDE.length;pgEl.innerHTML=GUIDE[pg][1];pgEl.scrollTop=0;num.textContent=`${pg+1} / ${GUIDE.length}`;[...tb.children].forEach((b,k)=>b.classList.toggle('on',k===pg));};
   GUIDE.forEach((g,i)=>{const b=document.createElement('span');b.textContent=g[0];b.onclick=e=>{e.stopPropagation();show(i);};tb.appendChild(b);});
