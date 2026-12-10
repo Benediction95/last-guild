@@ -12,7 +12,7 @@ const MAT={};const solMat=()=>MAT.sol||(MAT.sol=new THREE.MeshStandardMaterial({
 const sh=m=>{m.castShadow=true;m.receiveShadow=true;return m;};
 const ORDER=['body','head','armL','foreL','armR','foreR','legL','shinL','legR','shinR'];
 /* ---------- 병사 ---------- */
-const CLSUNI={guitar:'#5a6440',bass:'#3e4434',drum:'#222428',keys:'#7a745a',vocal:'#8c5c2e'};
+const CLSUNI={civ:'#6a6460',guitar:'#5a6440',bass:'#3e4434',drum:'#222428',keys:'#7a745a',vocal:'#8c5c2e'};
 MD.HATS=['cls','bandana','beanie','cap','none'];MD.BEARDS=['none','short','full'];MD.MASKS=['none','black','sun','skull'];
 MD.soldier=function(cls,look){look=look||{};if(!MD.d.sol[cls])cls='guitar';const S=MD.d.sol[cls],AC=MD.d.acc,g=new THREE.Group(),N={};
   const M=c=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,color:new THREE.Color(c)});
@@ -21,10 +21,14 @@ MD.soldier=function(cls,look){look=look||{};if(!MD.d.sol[cls])cls='guitar';const
   const put=(node,pt,key)=>{for(const sl of [0,1,2,3,4,5]){const ge=geoOf(pt,[sl],key+'/'+sl);if(ge)node.add(sh(new THREE.Mesh(ge,mats[sl]||mats[0])));}};
   const hat=look.hat||'cls';
   for(const nm of ORDER.concat(['hat','hair'])){const pt=S[nm];if(!pt)continue;if(nm==='hat'&&hat!=='cls')continue;const node=new THREE.Group(),par=pt.par?N[pt.par]:g,pp=pt.par?S[pt.par].pv:[0,0,0];node.position.set(pt.pv[0]-pp[0],pt.pv[1]-pp[1],pt.pv[2]-pp[2]);par.add(node);N[nm]=node;put(node,pt,'s/'+cls+'/'+nm);}
-  const acc=[];if(hat!=='cls'&&hat!=='none')acc.push(hat);if(look.beard&&look.beard!=='none')acc.push('beard_'+look.beard);if(look.mask&&look.mask!=='none')acc.push('mask_'+look.mask);acc.push('armband');
+  const acc=[];if(hat!=='cls'&&hat!=='none')acc.push(hat);if(look.beard&&look.beard!=='none')acc.push('beard_'+look.beard);if(look.mask&&look.mask!=='none')acc.push('mask_'+look.mask);if(cls!=='civ')acc.push('armband');
   for(const a of acc){const pt=AC&&AC[a];if(!pt)continue;const par=N[pt.par],pp=S[pt.par].pv,node=new THREE.Group();node.position.set(pt.pv[0]-pp[0],pt.pv[1]-pp[1],pt.pv[2]-pp[2]);par.add(node);put(node,pt,'a/'+a);}
   N.legL.knee=N.shinL;N.legR.knee=N.shinR;N.armL.elbow=N.foreL;N.armR.elbow=N.foreR;
   return {g,body:N.body,head:N.head,torso:N.body,legL:N.legL,legR:N.legR,armL:N.armL,armR:N.armR,cols:{skin:mats[1]},gear:[],mdl:cls,A:null};};
+/* ---------- 탈것 (험비) ---------- */
+MD.veh=function(names){const g=new THREE.Group(),N={},V=MD.d.veh,mat=MAT.veh||(MAT.veh=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75,metalness:.15}));
+  for(const nm of names){const pt=V[nm];if(!pt)continue;const node=new THREE.Group(),par=pt.par&&N[pt.par]?N[pt.par]:g,pp=pt.par&&V[pt.par]?V[pt.par].pv:[0,0,0];node.position.set(pt.pv[0]-pp[0],pt.pv[1]-pp[1],pt.pv[2]-pp[2]);par.add(node);N[nm]=node;node.add(sh(new THREE.Mesh(geoOf(pt,[0,1,2,3,4,5],'v/'+nm),mat)));}
+  g.userData.N=N;return g;};
 /* ---------- 무기 ---------- */
 MD.gunKey=function(w){if(!w)return null;const c=w.cat,t=w.ty||'',n=w.n||'';
   if(c==='knife'){const M={n6:'karambit',n8:'kukri',n9:'machete',n10:'hatchet',n11:'fireaxe',n12:'shovel',n13:'crowbar',n14:'bat',n15:'nailbat',n16:'baton',n17:'katana',n18:'chainsaw',n19:'knuckle'};return M[w.id]||'knife';}
