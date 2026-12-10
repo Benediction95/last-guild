@@ -25,6 +25,7 @@ html,body{cursor:var(--cN)}button,a,label,select,input[type=range],input[type=ch
 #time{left:14px;top:14px;padding:10px 16px;min-width:240px}
 #time b{font:900 34px/1.1 'Orbitron',monospace;display:block;letter-spacing:.06em;text-shadow:0 0 12px currentColor}
 #time small{color:#b9ae96;font-size:12.5px;display:block}
+#pause{gap:26px;flex-wrap:wrap}#pHelp{width:250px;padding:18px 18px 14px;background:linear-gradient(#fff6a8,#f7e27a);color:#3a2f12;font:21px/1.45 'Nanum Pen Script',cursive;transform:rotate(2.5deg);box-shadow:4px 8px 18px rgba(0,0,0,.55);position:relative}#pHelp:before{content:'';position:absolute;top:-12px;left:50%;width:90px;height:24px;margin-left:-45px;background:rgba(255,255,255,.45);transform:rotate(-3deg)}#pHelp b{display:block;font-size:27px;margin-bottom:6px;border-bottom:2px dashed rgba(90,70,20,.35)}#pHelp kbd{display:inline-block;min-width:18px;text-align:center;background:rgba(255,255,255,.55);border:1px solid rgba(90,70,20,.45);border-radius:3px;padding:0 4px;margin:1px 2px 1px 0;font:700 13px 'Noto Sans KR',sans-serif;color:#3a2f12}#pHelp i{display:block;text-align:right;font-size:17px;opacity:.6;margin-top:6px}#pHelp .pm{display:none}body.mobile #pHelp .pm{display:block}body.mobile #pHelp .pc{display:none}body.mobile #pHelp{zoom:.75}#help{display:none!important}
 #help{margin-top:6px;font-size:11.5px;color:#9a917c;line-height:1.7}
 #help kbd{background:#25211a;border:1px solid #4a4130;padding:0 4px;color:#fff;font:11px 'Noto Sans KR',sans-serif}
 #right{right:14px;top:14px;width:236px;display:flex;flex-direction:column;gap:8px}
@@ -310,7 +311,10 @@ body.mobile .ov{align-items:flex-start;overflow-y:auto;touch-action:pan-y;-webki
     <label class="opt chk"><input type="checkbox" id="oDmg"> 피해 숫자 보기</label>
     <label class="opt chk"><input type="checkbox" id="oShake"> 치명타 때 화면 흔들림</label>
     <div class="pbtns" style="margin-top:16px"><button id="pBack">← 돌아가기</button></div></div>
-</div></div>
+</div><div id="pHelp"><b>조작법 메모</b>
+  <div class="pc"><kbd>좌클릭</kbd> 이동 · 평타 · 줍기 · 대화<br><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> 악기 스킬<br><kbd>T</kbd> 세트 스킬<br><kbd>F</kbd> 줍기 <kbd>H</kbd> 귀환<br><kbd>I</kbd> 인벤토리 <kbd>K</kbd> 스킬 도감<br><kbd>M</kbd> 월드맵 <kbd>V</kbd> 소리<br><kbd>Enter</kbd> 채팅 <kbd>휠</kbd> 확대·축소<br><kbd>Esc</kbd> 이 메뉴<br>다른 사람 클릭 → 거래</div>
+  <div class="pm">왼쪽 조이스틱 → 걷기<br>⚔ → 가까운 좀비 공격<br>Q W E R · T → 스킬 (자동 조준)<br>위쪽 버튼 → 가방 · 지도 · 줍기 · 귀환<br>아이템 톡 → 장착 · 분해 메뉴<br>사람·NPC 톡 → 대화 · 거래</div>
+  <i>— 길드 게시판에서 떼어 옴</i></div></div>
 <div id="over" class="ov hide"><div class="pn" style="text-align:center"><h1 style="color:var(--red)">길드합주실 함락</h1><p id="overTxt"></p><button id="again">다시 사수하기</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
