@@ -180,8 +180,10 @@ MD.zDeath=function(z){const t=z.deadT;const k1=ss(0,.25,t),k2=ss(.18,.6,t);z.kL=
 MD.zParts=null;
 MD.initZ=function(parent,cap){const P=MD.d.zom.base,mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85});const R={};
   for(const nm of ORDER){R[nm]=[];for(const sl of [0,1,2,3]){const g=geoOf(P[nm],[sl],'z/'+nm+'/'+sl);if(!g)continue;const m=new THREE.InstancedMesh(g,mat,cap);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.setColorAt(0,new THREE.Color(1,1,1));m.frustumCulled=false;m.castShadow=true;m.count=0;m.userData={cap,n:0,sl};parent.add(m);R[nm].push(m);}}
+  R.kit={};const KP=MD.d.zom.kit||{};for(const nm in KP){R.kit[nm]=[];for(const sl of [0,1,2,3]){const g=geoOf(KP[nm],[sl],'zk/'+nm+'/'+sl);if(!g)continue;const m=new THREE.InstancedMesh(g,mat,Math.min(cap,160));m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.setColorAt(0,new THREE.Color(1,1,1));m.frustumCulled=false;m.castShadow=true;m.count=0;m.userData={cap:Math.min(cap,160),n:0,sl};parent.add(m);R.kit[nm].push(m);}}
   R.pv={};for(const nm of ORDER){const pt=P[nm],pp=pt.par?P[pt.par].pv:[0,0,0];R.pv[nm]=[pt.pv[0]-pp[0],pt.pv[1]-pp[1],pt.pv[2]-pp[2]];}MD.zParts=R;return R;};
 const WHITE=new THREE.Color(1,1,1);
 MD.zPut=function(nm,mat,cols){const L=MD.zParts[nm];for(const m of L){const u=m.userData;if(u.n>=u.cap)continue;m.setMatrixAt(u.n,mat);m.setColorAt(u.n,u.sl===0?WHITE:cols[u.sl]);u.n++;}};
-MD.zFlush=function(){if(!MD.zParts)return;for(const nm of ORDER)for(const m of MD.zParts[nm]){m.count=m.userData.n;m.userData.n=0;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;}};
+MD.zKit=function(kind,bone,mat,cols){const L=MD.zParts.kit&&MD.zParts.kit['k_'+kind+'_'+bone];if(!L)return;for(const m of L){const u=m.userData;if(u.n>=u.cap)continue;m.setMatrixAt(u.n,mat);m.setColorAt(u.n,u.sl===0?WHITE:cols[u.sl]);u.n++;}};
+MD.zFlush=function(){if(!MD.zParts)return;const all=ORDER.map(nm=>MD.zParts[nm]).concat(Object.values(MD.zParts.kit||{}));for(const L of all)for(const m of L){m.count=m.userData.n;m.userData.n=0;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;}};
 })();

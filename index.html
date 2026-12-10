@@ -2446,14 +2446,12 @@ const _zm=new THREE.Matrix4(),_zt=new THREE.Matrix4(),_zq=new THREE.Quaternion()
 const ZM=[...Array(8)].map(()=>new THREE.Matrix4());const ZCOL=[null,new THREE.Color(),new THREE.Color(),new THREE.Color()];
 function drawZM(z){if(!MDL.zParts)MDL.initZ(OUT,520);const [ROOT,BODY,HEAD,A,B,NECK]=ZM,f=z.flash>0,W=ZC.white,k=z.kind,PV=MDL.zParts.pv;ZCOL[1]=f?W:z.cSk;ZCOL[2]=f?W:z.cSh;ZCOL[3]=f?W:z.cPa;
   _zq.setFromAxisAngle(UPV,z.rotY);ROOT.compose(_zv.set(z.pos.x,0,z.pos.z),_zq,_zs.set(z.sc[0],z.sc[1],z.sc[2]));
-  jnt(BODY,ROOT,0,z.by||0,0,z.bx||0,z.bz||0);MDL.zPut('body',BODY,ZCOL);
-  jnt(NECK,BODY,0,1.64,0,z.hx||0,z.hz||0);MDL.zPut('head',NECK,ZCOL);jnt(HEAD,NECK,0,.22,0,0,0);
+  jnt(BODY,ROOT,0,z.by||0,0,z.bx||0,z.bz||0);MDL.zPut('body',BODY,ZCOL);MDL.zKit(k,'body',BODY,ZCOL);
+  jnt(NECK,BODY,0,1.64,0,z.hx||0,z.hz||0);MDL.zPut('head',NECK,ZCOL);MDL.zKit(k,'head',NECK,ZCOL);jnt(HEAD,NECK,0,.22,0,0,0);
   const ec=k==='stalker'?ZC.cyan:k==='conductor'?ZC.gold:ZC.eye;prt(ZI.glow,HEAD,-.046,.012,.118,.03,.02,.015,ec);prt(ZI.glow,HEAD,.046,.012,.118,.03,.02,.015,ec);
   for(const sd of [-1,1]){const n=sd<0?'L':'R',L=sd<0?z.lL:z.lR,K=sd<0?z.kL:z.kR;jnt(A,BODY,sd*.1,1.0,0,L||0,0);MDL.zPut('leg'+n,A,ZCOL);jnt(B,A,0,-.46,0,K==null?.08+Math.max(0,L||0)*1.1:K,0);MDL.zPut('shin'+n,B,ZCOL);
-    const R2=sd<0?z.aL:z.aR,RZ=sd<0?z.aLz:z.aRz,E=sd<0?z.eL:z.eR;jnt(A,BODY,sd*.235,1.56,0,R2||0,RZ||0);MDL.zPut('arm'+n,A,ZCOL);jnt(B,A,0,-.3,0,E==null?-.12:E,0);MDL.zPut('fore'+n,B,ZCOL);
-    if(k==='conductor'&&sd>0)prt(ZI.glow,B,0,-.48,.06,.02,.36,.02,ZC.white);
-    if(k==='riot'&&sd<0)prt(ZI.box,B,.05,-.18,.16,.5,.8,.05,f?W:ZC.steel);}
-  zExtra(k,BODY,HEAD,f,W);}
+    const R2=sd<0?z.aL:z.aR,RZ=sd<0?z.aLz:z.aRz,E=sd<0?z.eL:z.eR;jnt(A,BODY,sd*.235,1.56,0,R2||0,RZ||0);MDL.zPut('arm'+n,A,ZCOL);jnt(B,A,0,-.3,0,E==null?-.12:E,0);MDL.zPut('fore'+n,B,ZCOL);MDL.zKit(k,'fore'+n,B,ZCOL);}
+  if(!(MDL.zParts.kit&&MDL.zParts.kit['k_'+k+'_body']||MDL.zParts.kit&&MDL.zParts.kit['k_'+k+'_head']))zExtra(k,BODY,HEAD,f,W);}
 function jnt(d,par,x,y,z,rx,rz){_ze.set(rx,0,rz||0);_zq.setFromEuler(_ze);_zt.compose(_zv.set(x,y,z),_zq,ONE3);return d.multiplyMatrices(par,_zt);}
 function prt(mesh,par,x,y,z,sx,sy,sz,col){const u=mesh.userData;if(u.n>=u.cap)return;_zt.compose(_zv.set(x,y,z),IDQ,_zs.set(sx,sy,sz));_zm.multiplyMatrices(par,_zt);mesh.setMatrixAt(u.n,_zm);mesh.setColorAt(u.n,col);u.n++;}
 /* ===== 월드보스 6종 (낮에 무작위 지역에 나타났다 사라짐) ===== */
