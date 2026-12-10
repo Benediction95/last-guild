@@ -269,7 +269,7 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
 <canvas id="ov"></canvas>
 
 <div id="time" class="ui pn"><div id="tDayW"><span id="tIco">☀️</span><span id="tDay">1일차</span><em id="tNight"></em></div><b id="tPhase">06:00</b><div id="zone"></div><small id="tSub">불러오는 중</small><div id="vbHud" class="hide"></div><button id="swap">로비로 나가기</button>
-  <div id="help"><kbd>WASD</kbd> 걷기 <kbd>Shift</kbd> 달리기 <kbd>좌클릭</kbd> 사격 <kbd>우클릭</kbd> 조준 <kbd>R</kbd> 재장전 <kbd>C</kbd> 앉기<br><kbd>Q</kbd><kbd>E</kbd> 직업 기술 <kbd>F</kbd> 줍기·대화 <kbd>5~8</kbd> 먹기·마시기·치료 <kbd>I</kbd> 가방 <kbd>M</kbd> 지도</div></div>
+  <div id="help"><kbd>WASD</kbd> 걷기 <kbd>Shift</kbd> 달리기 <kbd>좌클릭</kbd> 사격 <kbd>R</kbd> 재장전 <kbd>C</kbd> 앉기<br><kbd>Q</kbd><kbd>E</kbd> 직업 기술 <kbd>F</kbd> 줍기·대화 <kbd>5~8</kbd> 먹기·마시기·치료 <kbd>I</kbd> 가방 <kbd>M</kbd> 지도</div></div>
 <div id="right" class="ui">
   <div id="base" class="pn"><div class="t"><span>길드합주실</span><span id="bTxt">2000 / 2000</span></div><div class="bar"><i id="bBar" style="width:100%"></i></div></div>
   <div id="mmw" class="pn"><canvas id="mm" width="444" height="444"></canvas><small id="mmLbl">M 월드맵</small></div>
@@ -282,9 +282,9 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
   <div id="ammoBig" class="pn"></div>
   <div id="hpw" class="pn"><div class="t"><span id="clsName">맨손</span><span id="hTxt">300 / 300</span></div><div class="bar"><i id="hBar" style="width:100%"></i></div><div class="bar sh" style="height:4px;margin-top:2px"><i id="sBar" style="width:0%"></i></div><div class="sv"><span>🍖</span><div class="bar hg"><i id="hgB" style="width:100%"></i></div><span>💧</span><div class="bar th"><i id="thB" style="width:100%"></i></div></div></div>
   <div id="slots" class="pn"></div>
-  <div id="kbtn">WASD 걷기 · Shift 달리기 · 좌클릭 사격 · 우클릭 조준 · R 재장전 · C 앉기 · 1~4 무기 · Q E 기술 · F 줍기·사용</div>
+  <div id="kbtn">WASD 걷기 · Shift 달리기 · 좌클릭 사격 · R 재장전 · C 앉기 · 1~4 무기 · Q E 기술 · F 줍기·사용</div>
 </div>
-<div id="chat" class="ui pn"><div id="clog"></div><input id="cin" maxlength="120" placeholder="메시지 입력 후 Enter · Esc 취소" autocomplete="off"><small id="cmode">무전기 · 연습 모드 (서버 연결 전에는 내 메시지만 보여요)</small></div>
+<div id="chat" class="ui pn"><button class="chclr" type="button" title="채팅 지우기" style="position:absolute;right:6px;top:4px;z-index:2;padding:1px 8px;font-size:11px;min-height:0;background:#151810;border:1px solid #3e4430;color:#c8ccb4">지우기</button><div id="clog"></div><input id="cin" maxlength="120" placeholder="메시지 입력 후 Enter · Esc 취소" autocomplete="off"><small id="cmode">무전기 · 연습 모드 (서버 연결 전에는 내 메시지만 보여요)</small></div>
 
 <div id="skw" class="ui pn win"><button class="x" data-close="skw" aria-label="닫기">×</button><h2 id="skT">스킬 도감</h2><p class="s">직업마다 Q와 E 두 가지 기술이 있어요. 기술은 재사용 시간이 지나면 다시 쓸 수 있어요.</p><div class="tabs" id="skTabs"></div><div id="sklist"></div></div>
 <div id="inv" class="ui pn win"><button class="x" data-close="inv" aria-label="닫기">×</button><h2>인벤토리</h2><p class="s">가방은 칸 수가 정해져 있어요. 물건마다 차지하는 칸 크기가 달라요. 누르면 사용 · 끌어서 자리 옮기기(끄는 중 R로 돌리기) · 가방 밖으로 끌어내면 버리기</p>
@@ -356,7 +356,7 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
   <h1 style="font-size:34px">작전 본부 · 무전 채널</h1><p id="lobLine" style="margin:0 0 6px"></p>
   <div class="lob"><div class="lcol"><h3>진행 중인 작전</h3><div id="rooms"></div>
       <div class="row"><button id="lJoin" disabled>합류</button><button id="lMake" class="sec">작전 만들기</button><button id="lRef" class="sec">새로고침</button></div></div>
-    <div class="lcol"><h3>길드 채팅</h3><div id="lchat"></div><input id="lcin" maxlength="120" placeholder="메시지 입력 후 Enter" autocomplete="off"></div></div>
+    <div class="lcol"><h3>길드 채팅 <button class="sec chclr" type="button" style="float:right;padding:2px 10px;min-height:0;font-size:12px">채팅 지우기</button></h3><div id="lchat"></div><input id="lcin" maxlength="120" placeholder="메시지 입력 후 Enter" autocomplete="off"></div></div>
   <div class="bdh"><h3>📌 길드 게시판</h3><button id="bdNew">✏ 포스트잇 쓰기</button><button id="bdRef" class="sec">새로고침</button></div>
   <div id="board"></div>
   <div class="row"><button id="lSolo" class="sec">단독 작전</button><button id="lBack" class="sec">캐릭터 변경</button></div></div></div>
@@ -386,11 +386,11 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
     <label class="opt">전체 소리 <input type="range" id="oMaster" min="0" max="100"><b id="oMasterV"></b></label>
     <label class="opt">배경 음악 <input type="range" id="oMus" min="0" max="100"><b id="oMusV"></b></label>
     <label class="opt">효과음 <input type="range" id="oSfx" min="0" max="100"><b id="oSfxV"></b></label>
-    <label class="opt chk"><input type="checkbox" id="oDmg"> 피해 숫자 보기</label>
+    <label class="opt chk" style="display:none"><input type="checkbox" id="oDmg"> 피해 숫자 보기</label>
     <label class="opt chk"><input type="checkbox" id="oShake"> 치명타 때 화면 흔들림</label>
     <div class="pbtns" style="margin-top:16px"><button id="pBack">← 돌아가기</button></div></div>
 </div><div id="pHelp"><b>조작법 메모</b>
-  <div class="pc"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 걷기 <kbd>Shift</kbd> 달리기<br><kbd>좌클릭</kbd> 사격 <kbd>우클릭</kbd> 조준<br><kbd>R</kbd> 재장전 <kbd>C</kbd> 앉기<br><kbd>1</kbd>~<kbd>4</kbd> 무기 바꾸기 <kbd>X</kbd> 다음 무기<br><kbd>Q</kbd><kbd>E</kbd> 직업 기술<br><kbd>F</kbd> 줍기 · 대화 · 드론 · 차량<br><kbd>5</kbd>~<kbd>8</kbd> 먹기·마시기·붕대·구급<br><kbd>I</kbd> 인벤토리 <kbd>K</kbd> 직업 기술<br><kbd>M</kbd> 월드맵 <kbd>V</kbd> 소리<br><kbd>Enter</kbd> 채팅 <kbd>휠</kbd> 확대·축소<br><kbd>Esc</kbd> 이 메뉴<br>다른 사람 클릭 → 거래</div>
+  <div class="pc"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 걷기 <kbd>Shift</kbd> 달리기<br><kbd>좌클릭</kbd> 사격<br><kbd>R</kbd> 재장전 <kbd>C</kbd> 앉기<br><kbd>1</kbd>~<kbd>4</kbd> 무기 바꾸기 <kbd>X</kbd> 다음 무기<br><kbd>Q</kbd><kbd>E</kbd> 직업 기술<br><kbd>F</kbd> 줍기 · 대화 · 드론 · 차량<br><kbd>5</kbd>~<kbd>8</kbd> 먹기·마시기·붕대·구급<br><kbd>I</kbd> 인벤토리 <kbd>K</kbd> 직업 기술<br><kbd>M</kbd> 월드맵 <kbd>V</kbd> 소리<br><kbd>Enter</kbd> 채팅 <kbd>휠</kbd> 확대·축소<br><kbd>Esc</kbd> 이 메뉴<br>다른 사람 클릭 → 거래</div>
   <div class="pm">왼쪽 조이스틱 → 걷기<br>🔫 꾹 → 가까운 하메팀에게 사격<br>Q E → 직업 기술 · ⟳ 재장전 · ⇄ 무기<br>위쪽 버튼 → 가방 · 지도 · 줍기<br>가방 물건 톡 → 사용<br>사람·NPC 톡 → 대화 · 거래</div>
   <i>— 길드 게시판에서 떼어 옴</i></div></div>
 <div id="over" class="ov hide"><div class="pn" style="text-align:center"><h1 style="color:var(--red)">길드합주실 함락</h1><p id="overTxt"></p><button id="again">다시 사수하기</button></div></div>
@@ -489,7 +489,7 @@ const shopMat=cutaway(new THREE.MeshStandardMaterial({map:shopTile,vertexColors:
 const roofMat=cutaway(new THREE.MeshStandardMaterial({map:roofTile,vertexColors:true,roughness:1}));
 
 /* ================= 내비게이션 (야외 / 지하 전환) ================= */
-let N=null,O=null,I=null,MAP=null,cls,pal,lotOf,lotH,cellH,LW,STUDIO_LOT=-1;
+const RBX=44;let N=null,O=null,I=null,MAP=null,cls,pal,lotOf,lotH,cellH,LW,STUDIO_LOT=-1;
 const LOT=5;
 const idx=(i,j)=>j*N.GW+i;
 const gx=x=>x/N.CELL+N.SX,gz=z=>z/N.CELL+N.SY,wx=i=>(i-N.SX)*N.CELL,wz=j=>(j-N.SY)*N.CELL;
@@ -501,11 +501,13 @@ async function loadMap(){
   for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;$('loginMsg').textContent=`지도 불러오는 중… ${Math.round(got/1024)}KB`+(total?` / ${Math.round(total/1024)}KB`:'');}
   const buf=new Uint8Array(got);let o=0;for(const c of chunks){buf.set(c,o);o+=c.length;}
   MAP=JSON.parse(new TextDecoder().decode(buf));
-  const GW=MAP.w,GH=MAP.h,NN=GW*GH,bin=atob(MAP.rle),raw=new Uint8Array(NN);let p=0;
-  for(let i=0;i<bin.length;i+=2){const v=bin.charCodeAt(i),n=bin.charCodeAt(i+1);raw.fill(v,p,p+n);p+=n;}
+  // 지도 오른쪽에 구조 건물 실내용 빈 땅(RBX칸)을 덧붙임
+  const W0=MAP.w,GW=MAP.w+RBX,GH=MAP.h,NN=GW*GH,bin=atob(MAP.rle),raw0=new Uint8Array(W0*GH),raw=new Uint8Array(NN);let p=0;MAP.w0=W0;
+  for(let i=0;i<bin.length;i+=2){const v=bin.charCodeAt(i),n=bin.charCodeAt(i+1);raw0.fill(v,p,p+n);p+=n;}
+  for(let j=0;j<GH;j++)raw.set(raw0.subarray(j*W0,(j+1)*W0),j*GW);
   cls=new Uint8Array(NN);pal=new Uint8Array(NN);const walk=new Uint8Array(NN);
   for(let i=0;i<NN;i++){cls[i]=raw[i]&7;pal[i]=raw[i]>>3;const c=cls[i];walk[i]=(c===1||c===2||c===3||c===4||c===5||c===7)?1:0;}
-  if(MAP.bid){const bb=atob(MAP.bid);MAP.bidA=new Uint16Array(NN);let q=0;for(let i=0;i<bb.length;i+=4){const v=bb.charCodeAt(i)|(bb.charCodeAt(i+1)<<8),n=bb.charCodeAt(i+2)|(bb.charCodeAt(i+3)<<8);MAP.bidA.fill(v,q,q+n);q+=n;}}
+  if(MAP.bid){const bb=atob(MAP.bid),b0=new Uint16Array(W0*GH);MAP.bidA=new Uint16Array(NN);let q=0;for(let i=0;i<bb.length;i+=4){const v=bb.charCodeAt(i)|(bb.charCodeAt(i+1)<<8),n=bb.charCodeAt(i+2)|(bb.charCodeAt(i+3)<<8);b0.fill(v,q,q+n);q+=n;}for(let j=0;j<GH;j++)MAP.bidA.set(b0.subarray(j*W0,(j+1)*W0),j*GW);}
   O={GW,GH,SX:MAP.studio[0],SY:MAP.studio[1],CELL:2.1,walk,QB:new Int32Array(NN)};N=O;
 }
 function makeField(n){return {d:new Uint16Array(n.GW*n.GH),st:new Uint32Array(n.GW*n.GH),stamp:0,nav:n};}
@@ -1482,9 +1484,9 @@ function curFD(){return inVan?FDv:inside?FDi:FD;}
 function goTo(p,mark){const i=Math.floor(gx(p.x)),j=Math.floor(gz(p.z));if(i<0||j<0||i>=N.GW||j>=N.GH)return;let c=idx(i,j);const exact=N.walk[c];if(!exact)c=nearestWalk(i,j,12);if(c<0)return;
   player.dest=exact?new THREE.Vector3(p.x,0,p.z):new THREE.Vector3(wx(c%N.GW+.5),0,wz(((c/N.GW)|0)+.5));bfs(curFD(),[c],2500);player.recall=0;if(mark)clickMark(player.dest);}
 addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
-glc.addEventListener('mousedown',e=>{if(state==='play'&&!inside&&e.button===2){AIM=true;return;}if(e.button!==0||state!=='play')return;ac();if(!inside){FIRE=true;mDown=false;closeDlg();return;}mDown=false;closeDlg();player.vanGo=0;if(inVan&&DEC.on&&(DEC.sel||DEC.rm)){decClick();return;}if(!inside&&!player.carried){const dh=drPick();if(dh){drOpen(dh);return;}}if(!inside&&!player.carried&&VANPOS){const [vx,vy]=project(tmp.set(VANPOS.x,1.2,VANPOS.z));if(Math.hypot(mouse.x-vx,mouse.y-vy)<55){player.vanGo=1;player.target=null;goTo(new THREE.Vector3(VANPOS.door.x,0,VANPOS.door.z),true);floatTxt(player.pos.clone().setY(3.4),'차량으로 이동','#ffd27a');return;}}
+glc.addEventListener('mousedown',e=>{if(e.button===2)return; /* 우클릭 조준 없앰 */if(e.button!==0||state!=='play')return;ac();if(!inside){FIRE=true;mDown=false;closeDlg();return;}mDown=false;closeDlg();player.vanGo=0;if(inVan&&DEC.on&&(DEC.sel||DEC.rm)){decClick();return;}if(!inside&&!player.carried){const dh=drPick();if(dh){drOpen(dh);return;}}if(!inside&&!player.carried&&VANPOS){const [vx,vy]=project(tmp.set(VANPOS.x,1.2,VANPOS.z));if(Math.hypot(mouse.x-vx,mouse.y-vy)<55){player.vanGo=1;player.target=null;goTo(new THREE.Vector3(VANPOS.door.x,0,VANPOS.door.z),true);floatTxt(player.pos.clone().setY(3.4),'차량으로 이동','#ffd27a');return;}}
   $('pmenu').classList.add('hide');});
-addEventListener('mouseup',e=>{mDown=false;if(e.button===0)FIRE=false;if(e.button===2)AIM=false;});addEventListener('blur',()=>{FIRE=false;AIM=false;for(const k in KEYS)KEYS[k]=false;});
+addEventListener('mouseup',e=>{mDown=false;if(e.button===0)FIRE=false;});addEventListener('blur',()=>{FIRE=false;AIM=false;for(const k in KEYS)KEYS[k]=false;});
 glc.addEventListener('contextmenu',e=>e.preventDefault());
 glc.addEventListener('wheel',e=>{e.preventDefault();VIEW=clamp(VIEW+Math.sign(e.deltaY)*2,10,52);updateCam();},{passive:false});
 const cin=$('cin');
@@ -2261,7 +2263,7 @@ function shHUD(force){const L=S&&S.ld;if(!L)return;const el=$('slots');if(!el)re
 /* ================= 간이 가이드북 ================= */
 const GUIDE=[
  ['목표',`<h5>🪖 관악구 격리구역에서 살아남기</h5><p>하메팀이 서울에 퍼졌고, 군은 관악구를 장벽으로 봉쇄했어요. 우리 거점은 낙성대 삼거리 건물 <b>지하 B1 길드합주실</b>이에요.</p><ul><li>낮에는 골목에서 <b>식량·물·탄약·고철·붕대</b>를 모아요.</li><li>서울촌놈과 버크 훌리의 <b>임무</b>로 고철과 보급품을 벌어요.</li><li>밤에는 놈들이 입구로 몰려와요. 오른쪽 위 <b>길드합주실 체력</b>이 0이 되면 함락돼요.</li></ul>`],
- ['조작',`<h5>🎮 조작법</h5><ul><li><b>WASD</b> 걷기 · <b>Shift</b> 달리기 · <b>C</b> 앉기 (앉아 움직이면 덜 들켜요)</li><li><b>좌클릭</b> 사격 · <b>우클릭</b> 조준 (덜 퍼짐) · <b>R</b> 재장전</li><li><b>1~4</b> 무기 칸 (1·2 주무기, 3 권총, 4 칼) · <b>X</b> 다음 무기</li><li><b>Q E</b> 직업 기술 · <b>F</b> 줍기 · 대화 · 드론 · 차량</li><li><b>5</b> 먹기 · <b>6</b> 마시기 · <b>7</b> 붕대 · <b>8</b> 구급키트</li><li><b>I</b> 인벤토리 · <b>K</b> 직업 기술 · <b>M</b> 지도 · <b>V</b> 소리</li></ul>`],
+ ['조작',`<h5>🎮 조작법</h5><ul><li><b>WASD</b> 걷기 · <b>Shift</b> 달리기 · <b>C</b> 앉기 (앉아 움직이면 덜 들켜요)</li><li><b>좌클릭</b> 사격 · <b>R</b> 재장전</li><li><b>1~4</b> 무기 칸 (1·2 주무기, 3 권총, 4 칼) · <b>X</b> 다음 무기</li><li><b>Q E</b> 직업 기술 · <b>F</b> 줍기 · 대화 · 드론 · 차량</li><li><b>5</b> 먹기 · <b>6</b> 마시기 · <b>7</b> 붕대 · <b>8</b> 구급키트</li><li><b>I</b> 인벤토리 · <b>K</b> 직업 기술 · <b>M</b> 지도 · <b>V</b> 소리</li></ul>`],
  ['생존',`<h5>🍖 배고픔과 💧 목마름</h5><ul><li>체력 막대 아래 두 줄이 배고픔과 목마름이에요. 바깥에선 빨리, 합주실 안에선 천천히 줄어요.</li><li>25% 밑이면 느려지고, 0이 되면 체력이 깎여요.</li><li>통조림·컵라면·전투식량·초코바를 먹고, 생수·이온음료를 마셔요.</li><li>붕대는 체력 25%, 구급키트는 75%를 몇 초에 걸쳐 채워요. 메딕은 더 빨라요.</li></ul>`],
  ['가방',`<h5>🎒 칸 가방과 창고</h5><ul><li>가방은 칸 수가 정해져 있어요. 물건마다 차지하는 칸 크기가 달라요 (생수 세로 2칸, 구급키트 2×2칸…).</li><li>끌어서 자리를 옮기고, 끄는 중에 <b>R</b>로 돌려요. 가방 밖으로 끌어내면 <b>바닥에 내려놔요</b>. 누구든 <b>F</b>로 다시 주울 수 있어요.</li><li><b>배낭</b>을 바꾸면 칸이 늘어나요 (주머니만 24칸 ~ 특수부대 배낭 96칸).</li><li>라운지의 <b>공용 창고</b>(80칸)는 내 캐릭터 3명이 같이 써요.</li></ul>`],
  ['고철',`<h5>⚙️ 고철 = 돈</h5><ul><li>고철 더미, 보급 상자, 하메팀, 임무 보상에서 나와요.</li><li><b>버크 훌리</b>: 총기 제작 · 총 개조(조준경·손잡이·확장 탄창·소음기) · 방어구와 배낭 제작</li><li><b>서울촌놈</b>: 보급품 교환 (먹을 것·물·붕대·구급키트·탄약) · 합주실 방어 시설 (입구 수리·보강, 모래주머니 벽, 자동 포탑, 경비 훈련)</li></ul>`],
@@ -2303,7 +2305,8 @@ const OPT={master:100,mus:100,sfx:100,dmg:true,shake:true};try{Object.assign(OPT
 
 function saveOpt(){try{localStorage.setItem('nlg_opt',JSON.stringify(OPT));}catch(e){}}
 function applyOpt(){if(AUD.master&&!muted)AUD.master.gain.value=OPT.master/100;if(AUD.mus)AUD.mus.gain.value=.1*OPT.mus/100;if(AUD.sfx)AUD.sfx.gain.value=.9*OPT.sfx/100;}
-function dmgTxt(p,d,crit,col){if(!OPT.dmg)return;const q=p.clone().setY(2.3+Math.random()*.4);q.x+=rnd(-.45,.45);q.z+=rnd(-.45,.45);
+function dmgTxt(p,d,crit,col){return; // 하메팀 피해 숫자 표시 끔
+  if(!OPT.dmg)return;const q=p.clone().setY(2.3+Math.random()*.4);q.x+=rnd(-.45,.45);q.z+=rnd(-.45,.45);
   if(crit){floats.push({p:q,txt:String(d),t:1.35,T:1.35,crit:true,col:'#ffe14a'});if(OPT.shake)camShake=Math.max(camShake,.16);}
   else floats.push({p:q,txt:String(d),t:.9,T:.9,dmg:true,col:col||'#ffffff'});
   if(floats.length>120)floats.splice(0,floats.length-120);}
@@ -2769,7 +2772,7 @@ function inSmoke(x,z){return SMOKES.some(q=>Math.hypot(x-q.x,z-q.z)<q.r);}
 /* ---- 합주실 앞 거치 기관총 3정 (탄약 무제한, F로 잡기) ---- */
 const MGN=[];
 function nestInit(){if(MGN.length||!window.MDL||!MDL.ok||!STUDIO.edir)return;N=O;const E=STUDIO.entry,ed=new THREE.Vector3(STUDIO.edir[0],0,STUDIO.edir[1]).normalize(),sd=new THREE.Vector3(-ed.z,0,ed.x);
-  for(const [f,k,sdir] of [[8,-6.5,0],[9.5,0,0],[8,6.5,0],[4,-12,-1],[4,12,1]]){let x=E.x+ed.x*f+sd.x*k,z=E.z+ed.z*f+sd.z*k;const c=nearestWalk(Math.floor(gx(x)),Math.floor(gz(z)),4);if(c>=0){x=wx(c%O.GW+.5);z=wz(((c/O.GW)|0)+.5);}
+  for(const a0 of [-1.25,-.62,0,.62,1.25]){const R=9.5,f=Math.cos(a0)*R,k=Math.sin(a0)*R,sdir=0;let x=E.x+ed.x*f+sd.x*k,z=E.z+ed.z*f+sd.z*k;const c=nearestWalk(Math.floor(gx(x)),Math.floor(gz(z)),4);if(c>=0){x=wx(c%O.GW+.5);z=wz(((c/O.GW)|0)+.5);}
     const g=MDL.veh(['nest','mggun']);const face=sdir?Math.atan2(sd.x*sdir+ed.x*.35,sd.z*sdir+ed.z*.35):Math.atan2(x-E.x,z-E.z);g.position.set(x,0,z);g.rotation.y=face;OUT.add(g);MGN.push({x,z,face,g,gun:g.userData.N.mggun,cd:0,yaw:0});}}
 function mgMount(n){player.mount=n;CROUCH=false;player.dest=null;const bx=n.x-Math.sin(n.face)*.75,bz=n.z-Math.cos(n.face)*.75;player.pos.set(bx,0,bz);floatTxt(player.pos.clone().setY(3.2),'거치 기관총 · 탄약 무제한 · F로 내리기','#ffd27a');sfx.equip&&sfx.equip();}
 function mgUnmount(){if(!player.mount)return;player.mount=null;if(GUNM)GUNM.visible=true;}
@@ -2906,7 +2909,7 @@ function clearOthers(){for(const [,o] of NET.others){scene.remove(o.m.g);if(o.m.
 async function chatOn(){if(NET.chat||ACCT.mode!=='online')return;NET.chat=true;
   try{const sb=NET.sb;await sb.from('profiles').upsert({id:NET.uid,nickname:MYNAME,cls:stat().cls,updated_at:new Date().toISOString()});
     const h=await sb.from('chat_messages').select('user_id,nickname,cls,text,created_at').order('created_at',{ascending:false}).limit(30);
-    (h.data||[]).reverse().forEach(m=>addChat(m.nickname,m.cls,m.text,m.user_id===NET.uid&&m.nickname===MYNAME));
+    let clr=0;try{clr=+localStorage.getItem('nlg_chat_clr')||0;}catch(e){}(h.data||[]).reverse().filter(m=>new Date(m.created_at).getTime()>clr).forEach(m=>addChat(m.nickname,m.cls,m.text,m.user_id===NET.uid&&m.nickname===MYNAME));
     sb.channel('chat-db').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},({new:m})=>{if(m.user_id===NET.uid&&m.nickname===MYNAME)return;addChat(m.nickname,m.cls,m.text,false);bubbles.push({who:m.user_id,text:m.text,t:4.5});sfx.chat();}).subscribe();
   }catch(e){console.warn(e);NET.chat=false;}}
 function pushSave(){if(ACCT.mode!=='online'||!CUR||!NET.sb)return;NET.dirty=false;NET.sb.from('characters').update({data:S,updated_at:new Date().toISOString()}).eq('id',CUR.id).then(r=>{if(r.error){NET.dirty=true;console.warn(r.error);}});}
@@ -2930,6 +2933,8 @@ function sendChat(t){t=(t||'').trim();if(!t)return;const now=performance.now();i
 /* ================= 로비 · 방 · 방장 동기화 ================= */
 const MP={role:'solo',room:null,ch:null,hostId:null,peers:new Map(),members:[],zmap:new Map(),zid:0,diff:0,joinAt:0,beatT:0,gT:0,psT:0,meT:0,lastHost:0,sel:null,deadHosts:new Set(),subAt:0,ready:false};
 const RTC_CFG={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+function chatClear(){$('clog').innerHTML='';const L=$('lchat');if(L)L.innerHTML='';try{localStorage.setItem('nlg_chat_clr',String(Date.now()));}catch(e){}}
+document.querySelectorAll('.chclr').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();chatClear();}));
 function mirrorChat(name,cls,text,me){const L=$('lchat');if(!L)return;const d=document.createElement('div');d.className=me?'me':name?'ot':'sys';d.innerHTML=name?`<b>${esc(name)}</b>: ${esc(text)}`:esc(text);L.appendChild(d);while(L.children.length>80)L.firstChild.remove();L.scrollTop=1e9;}
 let roomTimer=null;
 /* ===== 로비 게시판 (포스트잇) ===== */
@@ -3168,11 +3173,11 @@ function tipFor(it){const r=RAR[it.rar],um=upMul(it);let h=`<h4 style="color:${r
     if(SK)h+=`<div style="color:${SK.col};font-size:12px;margin-top:4px">4부위 고유 스킬 [T] ${SK.glyph} <b>${esc(SK.name)}</b>${SK.gen?`<br><span style="color:#cfc4ab">${esc(SK.desc)}</span>`:''}</div>`;h+=`<div style="margin-top:4px;color:#8fe0c0;font-size:12px">${st2.n}: 2개 ${Object.entries(st2.b2).map(([k,v])=>ACCST[k][0]+' '+ACCST[k][1](v)).join(', ')} / 4개 ${Object.entries(st2.b4).map(([k,v])=>ACCST[k][0]+' '+ACCST[k][1](v)).join(', ')}</div>`;}}
   if(it.aff)h+='<div style="margin-top:4px">'+Object.entries(it.aff).map(([k,v])=>`<span style="color:#7ad46a">추가 · ${ACCST[k][0]} ${ACCST[k][1](v)}</span>`).join('<br>')+'</div>';
   if(it.kind==='acc')h+=Object.entries(it.st).map(([k,v])=>`${ACCST[k][0]} <b>${ACCST[k][1](v)}</b>`).join('<br>');
-  return h+'<div style="margin-top:6px;color:#7d7462;font-size:11.5px">드래그해서 장착 · 가방에서 우클릭하면 분해</div>';}
+  return h+'<div style="margin-top:6px;color:#7d7462;font-size:11.5px">드래그해서 장착</div>';}
 const tip=$('tip');
 document.addEventListener('mouseover',e=>{const el=e.target.closest('.it');if(!el||drag){if(!e.target.closest('[data-sk]'))tip.style.display='none';return;}const f=findItem(+el.dataset.uid)||(TR&&TR.theirs.find(x=>x.uid===+el.dataset.uid)?{it:TR.theirs.find(x=>x.uid===+el.dataset.uid)}:null);if(!f)return;tip.innerHTML=tipFor(f.it);tip.style.display='block';});
 document.addEventListener('mousemove',e=>{if(tip.style.display==='block'){const x=Math.min(e.clientX+16,innerWidth-tip.offsetWidth-8),y=Math.min(e.clientY+16,innerHeight-tip.offsetHeight-8);tip.style.left=x+'px';tip.style.top=y+'px';}});
-document.addEventListener('contextmenu',e=>{const el=e.target.closest('.it');if(!el)return;e.preventDefault();const f0=findItem(+el.dataset.uid);if(!f0||f0.where!=='bag'||(TR&&TR.mine.has(f0.it.uid)))return;
+document.addEventListener('contextmenu',e=>{const el=e.target.closest('.it');if(!el)return;e.preventDefault();return;const f0=findItem(+el.dataset.uid);if(!f0||f0.where!=='bag'||(TR&&TR.mine.has(f0.it.uid)))return;
   if(f0.it.rar>=4||f0.it.leg){tip.style.display='none';askYN(`<b style="color:#ff8a1a">★ 레전더리</b> <b>${esc(itemName(f0.it))}</b><br>정말 분해할까요?<br><small>분해하면 되돌릴 수 없어요.</small>`,()=>dismantle(f0.it.uid));return;}
   dismantle(f0.it.uid);});
 function dismantle(uid){const f=findItem(uid);if(!f||f.where!=='bag')return;
