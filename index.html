@@ -1584,7 +1584,7 @@ function buildVanMesh(e){const g=new THREE.Group(),b=VCOL[e.body],a=VCOL[e.acc],
   if(A===3||A===4)for(const s of[-1,1])for(let q=0;q<5;q++)add(B(.03,.6,.05),M('#333'),s*1.12,2.0,-1.8+q*.55);
   if(A===4)for(let q=0;q<5;q++){const c=add(new THREE.ConeGeometry(.07,.3,4),M('#aaa'),-.8+q*.4,.95,2.86);c.rotation.x=Math.PI/2;}
   return g;}
-function curVan(){return MP.role==='client'?(HVAN||newVan()):(VAN||newVan());}
+let VAN0=null;function curVan(){if(MP.role==='client'&&HVAN)return HVAN;if(MP.role!=='client'&&VAN)return VAN;return VAN0||(VAN0=newVan());}
 function vanOwner(){return MP.role==='client'?(HVANN||'방장'):MYNAME;}
 function canEditVan(){return MP.role!=='client';}
 function refreshVanExt(){if(!VANPOS)return;if(VANG)OUT.remove(VANG);VANG=buildVanMesh(curVan().ext);VANG.position.set(VANPOS.x,0,VANPOS.z);VANG.rotation.y=VANPOS.ry;OUT.add(VANG);}
@@ -1634,7 +1634,7 @@ function vanConcept(V){const cnt={};let tot=0;for(const p of V.items){const it=V
 // ---- 저장·불러오기 ----
 let vanT=null;
 async function loadVan(){let d=null;try{if(ACCT.mode==='online'&&NET.sb){const r=await NET.sb.from('vans').select('data').maybeSingle();if(r.error)throw r.error;d=r.data&&r.data.data;}else d=JSON.parse(localStorage.getItem('nlg_van_v1')||'null');}catch(e){console.warn('밴',e);}
-  VAN=d&&d.ext?d:newVan();refreshVanExt();}
+  VAN=d&&d.ext?d:newVan();refreshVanExt();if(MP.role==='host')bcast({t:'van',d:VAN,n:MYNAME});}
 function saveVan(){refreshVanExt();if(inVan)vanRebuildItems();if(MP.role==='host')bcast({t:'van',d:VAN,n:MYNAME});clearTimeout(vanT);vanT=setTimeout(()=>{
   if(ACCT.mode==='online'&&NET.sb&&NET.uid)NET.sb.from('vans').upsert({user_id:NET.uid,data:VAN,updated_at:new Date().toISOString()}).then(r=>{if(r.error)console.warn(r.error);});
   else try{localStorage.setItem('nlg_van_v1',JSON.stringify(VAN));}catch(e){}},500);}
@@ -1654,15 +1654,15 @@ function vanOverlay(){oc.textAlign='center';for(const n of VNPCS){const [x,y]=pr
 function vanOutLabel(){if(!VANPOS||inside)return;const d=Math.hypot(player.pos.x-VANPOS.x,player.pos.z-VANPOS.z);if(d>16)return;const [x,y]=project(tmp.set(VANPOS.x,3.2,VANPOS.z));oc.textAlign='center';oc.font="900 13px 'Noto Sans KR',sans-serif";
   const t=`🚐 ${vanOwner()}의 길드 밴`;oc.fillStyle='#000';oc.fillText(t,x+1,y+1);oc.fillStyle='#7ae0ff';oc.fillText(t,x,y);if(d<7){const [dx,dy]=project(tmp.set(VANPOS.door.x,.6,VANPOS.door.z));oc.font="800 12px 'Noto Sans KR',sans-serif";oc.fillStyle='#ffd27a';oc.fillText('여기로 들어가기',dx,dy);}}
 // ---- 버프 콘솔 ----
-function vbRender(){const V=curVan(),cc=vanConcept(V),mul=1+cc.bonus,ed=canEditVan();while(V.buffs.length<cc.slots)V.buffs.push(vbRoll(V.buffs.map(b=>b.id)));
+function vbRender(){const V=curVan(),cc=vanConcept(V),mul=1+cc.bonus,ed=canEditVan();if(ed&&VAN===V&&V.buffs.length<cc.slots){while(V.buffs.length<cc.slots)V.buffs.push(vbRoll(V.buffs.map(b=>b.id)));saveVan();}const NS=Math.min(cc.slots,V.buffs.length),ready=ed?!!VAN:!!HVAN;
   const rc={scrap:150,wire:80,elec:60,cloth:60},rcA={scrap:360,wire:200,elec:150,cloth:150};
   $('vbB').innerHTML=`<p class="s">${cc.th?`콘셉트 <b style="color:#ffe08a">${cc.th.n}</b> (가구 ${cc.n}개) → 버프 효과 <b>+${Math.round(cc.bonus*100)}%</b>`:'가구를 같은 콘셉트로 많이 놓을수록 버프 효과가 세져요'} · 가구 ${cc.tot}개 · 버프 칸 ${cc.slots}개 <small>(가구 25개·50개에서 칸이 늘어요)</small></p>`+
-    V.buffs.slice(0,cc.slots).map((b,i)=>`<div class="vbr"><b>${vbTxt(b,mul)}</b><span>${b.dur}분 동안</span>${ed?`<button data-vr="${i}" ${costOk(rc)?'':'disabled'}>다시 뽑기</button>`:''}</div>`).join('')+
-    (ed?`<p class="s">다시 뽑기 비용 (한 칸): ${costTxt(rc)}<br>전부 다시 뽑기: ${costTxt(rcA)} <button id="vbAll" ${costOk(rcA)?'':'disabled'}>전부 다시 뽑기</button></p>`:`<p class="s">${vanOwner()}님의 차라서 다시 뽑기는 차 주인만 할 수 있어요</p>`)+
-    `<button id="vbGet" style="width:100%;margin-top:8px">✨ 버프 받기 (지금 받은 버프는 시간이 다시 채워져요)</button>`;
+    V.buffs.slice(0,NS).map((b,i)=>`<div class="vbr"><b>${vbTxt(b,mul)}</b><span>${b.dur}분 동안</span>${ed?`<button data-vr="${i}" ${costOk(rc)?'':'disabled'}>다시 뽑기</button>`:''}</div>`).join('')+
+    (ed?`<p class="s">다시 뽑기 비용 (한 칸): ${costTxt(rc)}<br>전부 다시 뽑기: ${costTxt(rcA)} <button id="vbAll" ${costOk(rcA)?'':'disabled'}>전부 다시 뽑기</button></p>`:`<p class="s">🔒 차 주인 <b>${vanOwner()}</b>님이 정해 둔 버프예요. 바꾸는 건 차 주인만 할 수 있어요</p>`)+
+    `<button id="vbGet" style="width:100%;margin-top:8px" ${ready?'':'disabled'}>${ready?'✨ 버프 받기 (지금 받은 버프는 시간이 다시 채워져요)':'차 정보를 받는 중…'}</button>`;
   $('vbB').querySelectorAll('[data-vr]').forEach(b=>b.onclick=()=>{if(!costOk(rc))return;payCost(rc);const i=+b.dataset.vr;V.buffs[i]=vbRoll(V.buffs.filter((_,k)=>k!==i).map(q=>q.id));sfx.item();saveVan();vbRender();});
   if($('vbAll'))$('vbAll').onclick=()=>{if(!costOk(rcA))return;payCost(rcA);V.buffs=[];for(let i=0;i<cc.slots;i++)V.buffs.push(vbRoll(V.buffs.map(b=>b.id)));sfx.item();saveVan();vbRender();};
-  $('vbGet').onclick=()=>{const now=Date.now();S.vb=V.buffs.slice(0,cc.slots).map(b=>({id:b.id,v:b.v*mul,until:now+b.dur*60000}));save();refreshInv&&refreshInv();sfx.item();banner('✨ 차량 버프를 받았다!');sysMsg('✨ 차량 버프: '+S.vb.map(b=>vbTxt(b)).join(' · '));fx('healring',player.pos.x,player.pos.z,{size:1,cap:.8});};}
+  $('vbGet').onclick=()=>{if(!ready)return;const now=Date.now();S.vb=V.buffs.slice(0,NS).map(b=>({id:b.id,v:b.v*mul,until:now+b.dur*60000}));save();refreshInv&&refreshInv();sfx.item();banner('✨ 차량 버프를 받았다!');sysMsg('✨ 차량 버프: '+S.vb.map(b=>vbTxt(b)).join(' · '));fx('healring',player.pos.x,player.pos.z,{size:1,cap:.8});};}
 // ---- 내부 꾸미기 ----
 const DEC={on:false,sel:null,r:0,ghost:null,rm:false,th:'all',cx:-1,cz:-1,why:''};let VPR=null;const VICON=new Map();
 function vIcon(it){if(VICON.has(it.id))return VICON.get(it.id);let u='';try{if(!VPR){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(96,80);r.setPixelRatio(1);const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#fff','#556',1.1));const dl=new THREE.DirectionalLight('#fff',.8);dl.position.set(3,5,4);sc.add(dl);
