@@ -482,7 +482,8 @@ function buildWorld(){
   let BCOL=null,RUIN=null;
   if(MAP.bidA){const nb=MAP.bh.length;lotH=new Float32Array(nb);STUDIO_LOT=MAP.studioB;lotOf=new Int32Array(NN).fill(-1);cellH=new Float32Array(NN);LW=nb;
     for(let c=0;c<NN;c++){const b=MAP.bidA[c];if(b&&cls[c]===6)lotOf[c]=b;}for(let b=0;b<nb;b++)lotH[b]=MAP.bh[b];
-    BCOL=MAP.bcol.map(c=>new THREE.Color(c[0]/255,c[1]/255,c[2]/255).multiplyScalar(1.05));RUIN=MAP.bruin;
+    {const RP=[['#5ec4b2',30],['#4fb3a6',12],['#e6e8e4',16],['#c9cdcc',12],['#8fa6b8',6],['#6fa8d6',8],['#b8644e',6],['#9a9a94',10]],tot=RP.reduce((a,b)=>a+b[1],0);
+      BCOL=MAP.bcol.map((c,b)=>{let r=hash(b*131+7)*tot,col=RP[0][0];for(const [cc,w] of RP){if((r-=w)<0){col=cc;break;}}const base=new THREE.Color(c[0]/255,c[1]/255,c[2]/255);return new THREE.Color(col).lerp(base,.18).multiplyScalar(.9);});}RUIN=MAP.bruin;
     for(let c=0;c<NN;c++){const L=lotOf[c];if(L<0)continue;let h=lotH[L]*FH;if(RUIN[L]){const r=hash(c*7+L);if(r<.35)h-=FH*(.3+hash(c*3)*.6);else if(r<.45)h+=FH*.35;}cellH[c]=Math.max(FH*.6,h);}}
   else{
   LW=Math.ceil(GW/LOT);const LH=Math.ceil(GH/LOT);lotH=new Float32Array(LW*LH+1);STUDIO_LOT=LW*LH;lotOf=new Int32Array(NN).fill(-1);cellH=new Float32Array(NN);
@@ -513,7 +514,7 @@ function buildWorld(){
         const ua=(di?az:ax)/(BAY*4)+off,ub=(di?bz:bx)/(BAY*4)+off;
         if(hn===0&&L!==STUDIO_LOT){quad(B.s,ax,az,bx,bz,di,dj,0,FH,ua,ub,FH,SHOP_TINT[(hash(L)*4)|0],true);if(h>FH)quad(B.w[wv],ax,az,bx,bz,di,dj,FH,h,ua,ub,FH*3,tint,false);}
         else quad(B.w[wv],ax,az,bx,bz,di,dj,hn,h,ua,ub,FH*3,L===STUDIO_LOT?stCol:tint,hn===0);}
-      roofQuad(B.r,wx(i),wz(j),wx(i+1),wz(j+1),h,L===STUDIO_LOT?stRoof:BCOL?(RUIN[L]?BROKE.clone().lerp(BCOL[L],.35+hash(c)*.25):BCOL[L]):roofCols[pal[c]]);}
+      roofQuad(B.r,wx(i),wz(j),wx(i+1),wz(j+1),h,L===STUDIO_LOT?stRoof:BCOL?(RUIN[L]?BROKE.clone().lerp(BCOL[L],.6+hash(c)*.25):BCOL[L]):roofCols[pal[c]]);}
     B.w.forEach((b,k)=>flush(b,wallMats[k]));flush(B.s,shopMat);flush(B.r,roofMat);}
   // 바닥
   const PX=4,cw=GW*PX,chh=GH*PX,cv=document.createElement('canvas');cv.width=cw;cv.height=chh;const g=cv.getContext('2d');const id=g.createImageData(cw,chh),D=id.data;
