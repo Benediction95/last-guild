@@ -1867,11 +1867,11 @@ function drNext(){const P=DR.ph;const nx={in:'wait',wait:'up',up:'fly',fly:'down
   if(P==='drop'){drMsg(`🚁 드론이 [${CPS[DR.to].n}]에 도착했어요!`);}DR.ph=nx;DR.el=0;if(nx==='idle'){DR.riders=[];DR.cd=0;}if(nx==='out')DR.riders=[];drSync();}
 function drSync(){if(MP.role==='host')bcast({t:'dr',s:{ph:DR.ph,el:DR.el,from:DR.from,to:DR.to,riders:DR.riders,cd:DR.cd,by:DR.by}});drUI();}
 function drMsg(t){sysMsg(t);if(MP.role==='host')bcast({t:'qm',txt:t});}
-function drReq(op,a,b){if(MP.role==='client'){sendHost({t:'drq',op,a,b,n:MYNAME});return;}drHandle(myId(),MYNAME,op,a,b);}
+function drReq(op,a,b){if(MP.role==='client'&&(op==='board'||op==='leave')){if(op==='board'){if(DR.ph!=='wait')return;if(!DR.riders.includes(myId()))DR.riders.push(myId());DR._meB=1;sysMsg('🪝 갈고리에 연결됐어요');}else{DR.riders=DR.riders.filter(r=>r!==myId());DR._meB=0;}drUI();sendHost({t:'drq',op,n:MYNAME});return;}if(MP.role==='client'){sendHost({t:'drq',op,a,b,n:MYNAME});return;}drHandle(myId(),MYNAME,op,a,b);}
 function drHandle(from,nm,op,a,b){if(op==='call'){if(!(DR.ph==='idle'||DR.ph==='out'))return;if(a===b||!CPS[a]||!CPS[b])return;const near=DR.ph==='out'&&DR.to===a;DR.ph='in';DR.from=a;DR.to=b;DR.el=near?Math.max(0,drInDur()-3):0;DR.riders=[];DR.by=nm;DR.cd=0;drMsg(`🚁 ${nm}님이 운송 드론을 불렀어요 — [${CPS[a].n}] → [${CPS[b].n}]. ${a&&!near?'길드에서 출발해서 ':''}약 ${Math.round(drInDur()-DR.el)}초 뒤 도착, 도착하면 20초 기다려요. 도착하면 탑승 신청!`);drSync();}
-  else if(op==='board'){if(DR.ph!=='wait'||DR.riders.includes(from))return;DR.riders.push(from);drMsg(`🪝 ${nm}님이 드론 갈고리에 연결됐어요`);drSync();}
+  else if(op==='board'){if(!(DR.ph==='wait'||DR.ph==='up')||DR.riders.includes(from))return;DR.riders.push(from);drMsg(`🪝 ${nm}님이 드론 갈고리에 연결됐어요`);drSync();}
   else if(op==='leave'){if(!(DR.ph==='in'||DR.ph==='wait'))return;DR.riders=DR.riders.filter(r=>r!==from);drSync();}}
-function onDr(s){const was=DR.riders.includes(myId());Object.assign(DR,s);if(was&&!DR.riders.includes(myId())&&DR.ph==='idle')player.carried=0;drUI();}
+function onDr(s){const was=DR.riders.includes(myId());const keep=DR._meB&&s.ph==='wait'&&DR.ph==='wait';Object.assign(DR,s);DR.riders=(DR.riders||[]).slice();if(keep&&!DR.riders.includes(myId()))DR.riders.push(myId());if(!(DR.ph==='wait'||DR.ph==='in'))DR._meB=0;if(['up','fly','down','drop'].includes(DR.ph)&&DR._meB2&&!DR.riders.includes(myId()))DR.riders.push(myId());DR._meB2=DR.riders.includes(myId())&&DR.ph==='wait'?1:DR._meB2&&DR.ph!=='idle'&&DR.ph!=='out'?1:0;if(was&&!DR.riders.includes(myId())&&DR.ph==='idle')player.carried=0;drUI();}
 function drNoise(dt){if(MP.role==='client'||state!=='play')return;const ph=DR.ph;let c=null,rate=0,k=0;
   if(ph==='in'||ph==='wait'){c=CPS[DR.from];rate=1.5;k=(MOBILE?2:4)+(c.zone||0)+Math.min(4,Math.floor((G.night||0)/2));}
   else if(ph==='down'||ph==='drop'){c=CPS[DR.to];if(!DR._land){DR._land=1;DR._nT=0;k=(MOBILE?6:12)+(c.zone||0)*2;rate=99;}}
@@ -1907,7 +1907,7 @@ let DRSEL=-1,camY=0;
 function cpOk(i){return i===0||!!(S&&S.cpU&&S.cpU.includes(i));}
 function cpCheck(){if(!CPS.length||inside||player.dead||player.carried||!S)return;for(let i=1;i<CPS.length;i++){if(cpOk(i))continue;const c=CPS[i];if(Math.hypot(c.x-player.pos.x,c.z-player.pos.z)<9){S.cpU=(S.cpU||[]).concat(i);save();sysMsg(`🚩 체크포인트 해금! [${c.n}] — 이제 이곳으로 드론을 부를 수 있어요`);if(typeof banner==='function')banner(`🚩 체크포인트 해금 — ${c.n}`);sfx&&sfx.pick&&sfx.pick();}}}
 function drOpen(h){if(h.k==='cp'){const c=CPS[h.i];if(Math.hypot(c.kx-player.pos.x,c.kz-player.pos.z)>6)goTo(new THREE.Vector3(c.kx-1,0,c.kz),true);DRSEL=h.i;}else DRSEL=-2;toggleWin('drw',true);drUI();}
-function drUI(){const w=$('drw');if(!w||!w.classList.contains('on'))return;const near=i=>Math.hypot(CPS[i].x-player.pos.x,CPS[i].z-player.pos.z)<12;let h='';
+function drUI(){const w=$('drw');if(!w||!w.classList.contains('on'))return;const near=i=>Math.hypot(CPS[i].x-player.pos.x,CPS[i].z-player.pos.z)<20;let h='';
   if(DR.ph!=='idle'&&DR.ph!=='out'){const a=CPS[DR.from],b=CPS[DR.to],me=DR.riders.includes(myId());h+=`<p><b>🚁 운송 드론</b> — [${a.n}] → [${b.n}] (${b.m}m) · 부른 사람 ${esc(DR.by||'')}</p>`;
     h+=DR.ph==='in'?`<p class="s">🚁 드론이 ${DR.from?'길드에서 날아오는 중':'오는 중'}… <b style="color:#ffd27a">${Math.max(0,Math.ceil(drInDur()-DR.el))}초</b> 뒤 도착</p>`:DR.ph==='wait'?`<p class="s">⏱ <b style="color:#ffd27a">${Math.ceil(DRDUR.wait-DR.el)}초</b> 뒤 출발 · 탑승 ${DR.riders.length}명</p>`:`<p class="s">비행 중 · 탑승 ${DR.riders.length}명</p>`;
     if(DR.ph==='in'&&!me){h+='<p class="s">🪝 드론이 착륙장에 도착하면 갈고리를 걸 수 있어요</p>';}else if(DR.ph==='wait'){if(me)h+=`<p style="color:#7affe8">🪝 갈고리에 연결됐어요! 출발까지 기다려요.</p><button id="drLeave" class="sec">갈고리 풀기</button>`;else h+=near(DR.from)?`<button id="drBoard">🪝 탑승 신청</button>`:`<p class="s">드론 근처(착륙장)로 가야 탑승할 수 있어요</p>`;}}
