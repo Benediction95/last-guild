@@ -151,7 +151,9 @@ MD.animSoldier=function(h,s,dt){const A=h.A||(h.A={ph:0,w:{idle:1,walk:0,run:0,c
 const ZG={walker:{A:.42,K:.7,lean:.2,arm:-1.35,sway:.18,limp:.35},runner:{A:.95,K:1.6,lean:.48,arm:.5,sway:1.1,limp:0},brute:{A:.38,K:.55,lean:.28,arm:-.25,sway:.3,limp:0,wide:.38},
   boomer:{A:.3,K:.45,lean:.05,arm:-.5,sway:.2,limp:0,wide:.45,roll:.12},riot:{A:.4,K:.6,lean:.12,arm:-.9,sway:.1,limp:0},screamer:{A:.4,K:.65,lean:-.05,arm:-.3,sway:.3,limp:.2,headBack:.5},
   spitter:{A:.38,K:.6,lean:.4,arm:-.2,sway:.25,limp:.2},stalker:{A:.6,K:1.3,lean:.38,arm:-.35,sway:.5,limp:0,low:.22},ampman:{A:.4,K:.6,lean:.18,arm:-.6,sway:.2,limp:0},conductor:{A:.38,K:.55,lean:.05,arm:-.4,sway:.15,limp:0}};
-MD.zPose=function(z,now){zPose1(z,now);if(!z.leapF&&!(z.stun>0))zGround(z,z.kind==='runner'||z.kind==='stalker');};
+MD.zPose=function(z,now){z.crawl=0;zPose1(z,now);if(z.crawl){// 팔 흔들림이 몸을 들어 올리지 않게: 중간 자세로 높이를 정해 고정
+    const sv=[z.aL,z.aR,z.eL,z.eR];z.aL=z.aR=-2.4;z.eL=z.eR=-.6;z.by=0;zGround(z,false);z.by=Math.max(z.by,.02);[z.aL,z.aR,z.eL,z.eR]=sv;return;}
+  if(!z.leapF&&!(z.stun>0))zGround(z,z.kind==='runner'||z.kind==='stalker');};
 function zGround(z,flight){const bx=z.bx||0,by=z.by||0,c=Math.cos(bx),hy=by+c,sy=by+1.56*c;
   const leg=(x,k)=>{const a=bx+(x||0),kn=hy-.46*Math.cos(a);return Math.min(kn-.06,kn-.54*Math.cos(a+(k||0)));},arm=(x,e)=>{const a=bx+(x||0),el=sy-.3*Math.cos(a);return Math.min(el,el-.33*Math.cos(a+(e||0)));};
   const m=Math.min(leg(z.lL,z.kL),leg(z.lR,z.kR),arm(z.aL,z.eL),arm(z.aR,z.eR));if(m<0||!flight)z.by=by-m;else if(m>.25)z.by=by-(m-.25);}
@@ -159,7 +161,9 @@ function zPose1(z,now){const k=z.kind,ph=z.phase||0,s=Math.sin(ph),c=Math.cos(ph
   if(z.stun>0){z.bz=Math.sin(now/60)*.08;z.bx=.3;z.hx=.5;z.lL=z.lR=0;z.kL=z.kR=.3;z.aL=z.aR=-.2;z.eL=z.eR=-.3;z.hz=Math.sin(now/45)*.3;return;}
   if(z.eat){const b=Math.sin(now/140+(+z.id||0)),c2=Math.sin(now/230+(+z.id||0)*2);z.bx=1.15;z.bz=.06*c2;z.lL=-1.25;z.lR=-1.15;z.kL=2.55;z.kR=2.45;z.aL=-1.0+.35*b;z.aR=-1.0-.35*b;z.eL=-.6-.3*Math.max(0,b);z.eR=-.6-.3*Math.max(0,-b);z.aLz=-.2;z.aRz=.2;z.hx=.35+.25*Math.abs(c2);z.hz=.2*b;return;}
   if(z.leapF){z.aL=z.aR=-2.6;z.lL=.6;z.lR=-.4;z.kL=1.2;z.kR=.6;z.bx=.5;z.eL=z.eR=-.2;return;}
-  if(k==='crawler'){const c2=Math.sin(ph*.6),c3=Math.cos(ph*.6);z.bx=1.38;z.by=-.02;z.lL=.15+c2*.2;z.lR=.15-c2*.2;z.kL=.4+Math.max(0,c3)*.5;z.kR=.4+Math.max(0,-c3)*.5;z.aL=-2.35-c2*.75;z.aR=-2.35+c2*.75;z.eL=-.3-Math.max(0,c3)*.8;z.eR=-.3-Math.max(0,-c3)*.8;z.aLz=-.25;z.aRz=.25;z.hz=c2*.12;z.hx=-.9;z.bz=c2*.07;return;}
+  if(k==='crawler'){const q=ph*.45,c2=Math.sin(q),pl=(Math.sin(q)+1)/2,pr=1-pl;   // 팔로 바닥을 짚고 몸을 끌어당김, 다리는 질질
+    z.bx=1.42;z.lL=.04+c2*.04;z.lR=.04-c2*.04;z.kL=.12;z.kR=.18;
+    z.aL=-2.9+pl*1.0;z.aR=-2.9+pr*1.0;z.eL=-.15-pl*.9;z.eR=-.15-pr*.9;z.aLz=-.3;z.aRz=.3;z.hx=-1.0;z.hz=c2*.06;z.bz=c2*.03;z.crawl=1;return;}
   // 다리 (절뚝: 오른다리 끌기)
   const A=Z.A,lim=Z.limp||0;z.lL=s*A;z.lR=-s*A*(1-lim*.5);z.kL=.06+Z.K*Math.pow(Math.max(0,-c),1.2);z.kR=.06+Z.K*(1-lim*.7)*Math.pow(Math.max(0,c),1.2);
   z.bx=Z.lean+(Z.low||0);z.by=(Z.low?-Z.low:0)+.025*Math.cos(2*ph)*(A>.6?2:1)-(lim?.03*Math.max(0,-s):0);z.bz=(Z.roll||.05)*s+(lim?.06*Math.max(0,s):0);
