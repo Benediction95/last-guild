@@ -23,6 +23,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05060a;color:var(--in
 html,body{cursor:var(--cN)}button,a,label,select,input[type=range],input[type=checkbox],.cell,[data-sk]{cursor:var(--cH)!important}
 .pn{background:var(--panel);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.45)}
 #time{left:14px;top:14px;padding:10px 16px;min-width:240px}
+#tDayW{display:flex;align-items:baseline;gap:8px;margin-bottom:2px}#tIco{font-size:26px;line-height:1;display:inline-flex;align-items:center;white-space:nowrap;filter:drop-shadow(0 0 6px rgba(255,200,120,.6))}#tIco small{font:700 11px 'Noto Sans KR';color:#e8dcc0;margin-left:3px;vertical-align:middle}#tDay{font:22px 'Black Han Sans',sans-serif;color:#ff9a5a;letter-spacing:.04em;text-shadow:0 0 10px rgba(255,120,60,.5)}#tNight{font:700 11px 'Noto Sans KR';color:#cfa89a;font-style:normal}
 #time b{font:900 34px/1.1 'Orbitron',monospace;display:block;letter-spacing:.06em;text-shadow:0 0 12px currentColor}
 #time small{color:#b9ae96;font-size:12.5px;display:block}
 .gbook{width:270px;flex:0 0 270px;align-self:center;max-height:92vh;display:flex;flex-direction:column;background:linear-gradient(90deg,#2a1d12 0,#3a2818 10px,#e9dcc0 10px,#f3e8cf 40%,#e6d6b6);color:#3a2a18;border:2px solid #6a4a2a;border-radius:4px 10px 10px 4px;box-shadow:6px 10px 24px rgba(0,0,0,.6);padding:14px 14px 10px 24px;transform:rotate(-1.2deg);position:relative}
@@ -214,7 +215,7 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
 <canvas id="gl"></canvas>
 <canvas id="ov"></canvas>
 
-<div id="time" class="ui pn"><b id="tPhase">06:00</b><div id="zone"></div><small id="tSub">불러오는 중</small><div id="vbHud" class="hide"></div><button id="swap">로비로 나가기</button>
+<div id="time" class="ui pn"><div id="tDayW"><span id="tIco">☀️</span><span id="tDay">1일차</span><em id="tNight"></em></div><b id="tPhase">06:00</b><div id="zone"></div><small id="tSub">불러오는 중</small><div id="vbHud" class="hide"></div><button id="swap">로비로 나가기</button>
   <div id="help"><kbd>좌클릭</kbd> 이동·평타·줍기·대화 <kbd>QWER</kbd> 악기 스킬 <kbd>F</kbd> 줍기<br><kbd>I</kbd> 인벤토리 <kbd>K</kbd> 스킬 도감 <kbd>M</kbd> 월드맵 <kbd>H</kbd> 귀환<br><kbd>Enter</kbd> 채팅 <kbd>휠</kbd> 줌 <kbd>V</kbd> 소리</div></div>
 <div id="right" class="ui">
   <div id="base" class="pn"><div class="t"><span>길드합주실</span><span id="bTxt">2000 / 2000</span></div><div class="bar"><i id="bBar" style="width:100%"></i></div></div>
@@ -1780,7 +1781,7 @@ function envBuildWorld(){N=O;const GW=O.GW,GH=O.GH;const L=[];const SXc=O.SX,SYc
     const b=new THREE.Mesh(new THREE.BoxGeometry(1.9,.75,4.1),wk);b.position.y=.55;b.rotation.z=.08;g.add(b);const cb=new THREE.Mesh(new THREE.BoxGeometry(1.6,.5,2),wk);cb.position.set(0,1.1,-.2);g.add(cb);
     const fl=[];for(let k=0;k<5;k++){const f=new THREE.Mesh(new THREE.ConeGeometry(.35+hash(t+k)*.3,1.2+hash(t*3+k)*1.2,6),k%2?fm2:fm);f.position.set((hash(t*5+k)-.5)*1.4,1.4,(hash(t*7+k)-.5)*3);g.add(f);fl.push(f);}
     ENV.fires.push({x,z,g,fl});cnt++;}}
-function bossIntro(x,z,col){ENV.dark=Math.max(ENV.dark,.5);camShake=Math.max(camShake,.5);if(!inside){wfx&&wfx('holypillar',x,z,{size:1.6,cap:1.4,tint:col||0xff3a2a});oring(x,z,7,'#ff3a2a',.9);}}
+function bossIntro(x,z,col){ENV.dark=Math.max(ENV.dark,.65);camShake=Math.max(camShake,.6);if(!inside){wfx&&wfx('holypillar',x,z,{size:1.6,cap:1.4,tint:col||0xff3a2a});oring(x,z,7,'#ff3a2a',.9);}}
 function envTick(dt){envInit();const now=performance.now()/1000,p=player.pos;ENV.t+=dt;const U=postMat.uniforms;U.time.value=now;
   // 화면: 피격·체력 낮음·어둡게
   ENV.hurt=Math.max(0,ENV.hurt-dt*3);ENV.dark=Math.max(0,ENV.dark-dt*.5);U.hurt.value=ENV.hurt;U.dark.value=ENV.dark;
@@ -2824,7 +2825,7 @@ function buildSlots(){const w=weapon();const T=setSkill();$('slots').innerHTML=[
 function updMats(){$('mats').innerHTML=Object.entries(MATS).map(([k,n])=>`<span>${n}<b>${S.mats[k]||0}</b></span>`).join('');if($('craft').classList.contains('on'))buildCraft();}
 function banner(t){const b=$('banner');b.textContent=t;b.style.opacity=1;clearTimeout(banner._t);banner._t=setTimeout(()=>b.style.opacity=0,3800);}
 function updHUD(){const isN=G.phase==='night'||G.phase==='dusk',s=Math.ceil(G.t),st=stat();
-  const ph=PH[G.pi],mn=Math.floor((ph.h0+(ph.h1-ph.h0)*phProg())*60)%1440;$('tPhase').textContent=`${String(Math.floor(mn/60)).padStart(2,'0')}${(performance.now()%1000)<500?':':' '}${String(mn%60).padStart(2,'0')}`;$('tPhase').style.color=G.phase==='night'?'#ff7a5a':G.phase==='dusk'?'#ff9a5a':G.phase==='dawn'?'#9ab8ff':'#f0b45a';
+  const ph=PH[G.pi],mn=Math.floor((ph.h0+(ph.h1-ph.h0)*phProg())*60)%1440;{const nn=G.phase==='night'?G.night:G.night+1,sg=Math.min(8,1+nn);$('tDay').textContent=`${G.day}일차`;{const PI={day:['☀️','낮'],dusk:['🌇','저녁'],night:['🌙','밤'],dawn:['🌅','새벽']}[G.phase]||['☀️','낮'],WI={rain:'🌧',dust:'🌫',clear:''}[(typeof ENV!=='undefined'&&ENV.wx)||'clear'];const h=`${PI[0]}<small>${PI[1]}${WI?' '+WI:''}</small>`;if($('tIco').innerHTML!==h)$('tIco').innerHTML=h;}$('tNight').textContent=G.phase==='night'?`☠ ${G.night}번째 밤 · 성문 파쇄기 ${sg}마리`:`오늘 밤: 성문 파쇄기 ${sg}마리`;}$('tPhase').textContent=`${String(Math.floor(mn/60)).padStart(2,'0')}${(performance.now()%1000)<500?':':' '}${String(mn%60).padStart(2,'0')}`;$('tPhase').style.color=G.phase==='night'?'#ff7a5a':G.phase==='dusk'?'#ff9a5a':G.phase==='dawn'?'#9ab8ff':'#f0b45a';
   $('tSub').textContent=(inVan?'🚐 길드 밴 안':inside?'지하 B1 · 길드합주실':{day:'낮',dusk:'저녁 · 놈들이 빨라진다',night:'밤 · 놈들이 몰려온다',dawn:'새벽 · 놈들이 느려진다'}[G.phase])+` · 처치 ${G.kills}`+(inside?'':` · 합주실까지 ${Math.round(player.pos.distanceTo(STUDIO.entry))}m`);
   if(updHUD.lb!==undefined&&G.base<updHUD.lb-.5&&!inside)sfx.gatehit(STUDIO.entry.x,STUDIO.entry.z);updHUD.lb=G.base;
   $('bTxt').textContent=`${Math.max(0,Math.ceil(G.base))} / ${G.baseMax}`;$('bBar').style.width=Math.max(0,G.base/G.baseMax*100)+'%';
@@ -2883,7 +2884,7 @@ function setPhase(pi){G.pi=pi;G.phase=PH[pi].k;
   if(G.phase==='dusk'){sfx.dusk();banner('해가 진다 — 놈들이 슬슬 뛰기 시작한다');sysMsg('[무전] 저녁이다. 밤 되기 전에 합주실 근처로 돌아와');}
   else if(G.phase==='night'){G.night++;sfx.horn();banner('밤이 왔다 — 놈들이 몰려온다');sfx.siren();sysMsg('[무전] 밤이 시작됐다. 합주실을 지켜라');}
   else if(G.phase==='dawn'){banner('새벽 — 놈들이 느려지기 시작한다');sysMsg('[무전] 조금만 버텨. 곧 해가 뜬다');}
-  else{G.day++;zombies.forEach(z=>{if(!z.dead){z.dead=true;z.deadT=0;z.burnUp=true;}});banner('동이 텄다 — 놈들이 흩어졌다');sfx.dawn();}}
+  else{G.day++;zombies.forEach(z=>{if(!z.dead){z.dead=true;z.deadT=0;z.burnUp=true;}});banner(`${G.day}일차 — 동이 텄다. 놈들이 흩어졌다`);sfx.dawn();}}
 function update(dt){qTick(dt);updBossBar();if(MOBILE){$('mob').classList.toggle('hide',state!=='play');mobSlots();}
   G.t-=dt;
   if(G.t<=0){if(MP.role!=='client')nextPhase();else G.t=0;}
