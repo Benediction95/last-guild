@@ -6,7 +6,7 @@
 <title>낙성대 라스트 길드</title>
 <meta name="claude:search" content="아포칼립스가 된 낙성대를 위성지도 그대로 옮긴 쿼터뷰 HD 도트 좀비 액션 RPG 프로토타입. 좌클릭 이동·평타, 악기마다 붙은 랜덤 스킬 4개(QWER), I 인벤토리 드래그 장착, 골목 파밍과 NPC 제작, 지하 합주실 맵과 채팅이 있다. 다섯 직업(드러머, 베이시스트, 기타리스트, 키보디스트, 보컬). 디아블로풍 핵앤슬래시, 좀비 서바이벌.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Orbitron:wght@700;900&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Orbitron:wght@700;900&family=Noto+Sans+KR:wght@400;700;900&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 폐허 도시의 야전 무전기 같은 HUD — 거칠고 짧고 실용적
    IDEA: 위성지도를 그대로 옮긴 낙성대를 저해상도로 렌더링 = 촘촘한 HD 도트
@@ -159,6 +159,19 @@ svg.g{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .rm.hd{cursor:default;color:#8f866f;font-size:12px;background:#12100b}.rm.hd:hover{background:#12100b}
 #rooms .empty{padding:30px 14px;text-align:center;color:#8f866f;font-size:13.5px}
 #lchat{height:292px;overflow:auto;border:1px solid #4a3f2c;background:#0c0b09;padding:8px;font-size:13px;line-height:1.55}#lchat .me b{color:#ffd27a}#lchat .ot b{color:#7ac8ff}#lchat .sys{color:#8f866f}
+.bdh{display:flex;align-items:center;gap:8px;margin:14px 0 6px}.bdh h3{margin:0 auto 0 0;font-size:14px;color:#cfc4ab}.bdh button{padding:6px 12px;font-size:13px}
+#board{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;max-height:250px;overflow:auto;padding:10px 6px;background:#3a2a1c url() ;border:1px solid #4a3f2c;
+  background-image:radial-gradient(#4a3624 1px,transparent 1px);background-size:6px 6px}
+.pi{position:relative;padding:22px 14px 14px;color:#2a2010;font-family:'Nanum Pen Script',cursive;box-shadow:2px 4px 8px rgba(0,0,0,.45);cursor:var(--cH);transition:transform .15s}
+.pi.yellow{background:#ffe98a}.pi.pink{background:#ffb3cf}.pi.blue{background:#a8dcff}.pi.green{background:#b8f0a0}.pi.orange{background:#ffc890}.pi.purple{background:#d8c0ff}
+.pi .pin{position:absolute;top:6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#b8231a);box-shadow:0 2px 2px rgba(0,0,0,.4)}
+#board .pi{min-height:118px;font-size:21px;line-height:1.05;overflow:hidden;word-break:break-all}#board .pi:hover{transform:scale(1.05) rotate(0deg)!important;z-index:2}
+.pi-who{font:700 12px 'Noto Sans KR',sans-serif;color:#6a5030;margin-bottom:4px}.pi .tx{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.pi-wrap{width:min(420px,92vw)}.pi-wrap .pi{min-height:300px;transform:rotate(-1.5deg)}.pi.big{transform:rotate(1deg)}
+#bdTxt{width:100%;height:230px;background:transparent;border:0;resize:none;outline:none;font:30px/1.1 'Nanum Pen Script',cursive;color:#2a2010}
+.pi-cnt{position:absolute;right:12px;bottom:6px;font:12px 'Noto Sans KR';color:#7a6040}.pi-body{font-size:32px;line-height:1.1;white-space:pre-wrap;word-break:break-all}
+.pi-cols{display:flex;gap:10px;justify-content:center;margin-top:14px}.pi-cols button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:var(--cH);padding:0}.pi-cols button.on{border-color:#fff;box-shadow:0 0 0 2px #000}
+#board .empty{grid-column:1/-1;color:#cfc4ab;text-align:center;padding:30px 0;font-size:13px}
 #lcin{width:100%;margin-top:6px;background:#0c0b09;border:1px solid #6a5a3a;color:#fff;padding:9px;font:14px 'Noto Sans KR',sans-serif}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -169,7 +182,7 @@ svg.g{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:2;stroke
 <canvas id="ov"></canvas>
 
 <div id="time" class="ui pn"><b id="tPhase">06:00</b><div id="zone"></div><small id="tSub">불러오는 중</small><button id="swap">로비로 나가기</button>
-  <div id="help"><kbd>좌클릭</kbd> 이동·평타·줍기·대화 <kbd>QWER</kbd> 악기 스킬 <kbd>F</kbd> 줍기<br><kbd>I</kbd> 인벤토리 <kbd>K</kbd> 스킬 도감 <kbd>M</kbd> 월드맵 <kbd>H</kbd> 귀환<br><kbd>Enter</kbd> 채팅 <kbd>휠</kbd> 줌 <kbd>V</kbd> 소리 <kbd>N</kbd> 다음 시간대(테스트)</div></div>
+  <div id="help"><kbd>좌클릭</kbd> 이동·평타·줍기·대화 <kbd>QWER</kbd> 악기 스킬 <kbd>F</kbd> 줍기<br><kbd>I</kbd> 인벤토리 <kbd>K</kbd> 스킬 도감 <kbd>M</kbd> 월드맵 <kbd>H</kbd> 귀환<br><kbd>Enter</kbd> 채팅 <kbd>휠</kbd> 줌 <kbd>V</kbd> 소리</div></div>
 <div id="right" class="ui">
   <div id="base" class="pn"><div class="t"><span>길드합주실</span><span id="bTxt">2000 / 2000</span></div><div class="bar"><i id="bBar" style="width:100%"></i></div></div>
   <div id="mmw" class="pn"><canvas id="mm" width="444" height="444"></canvas><small id="mmLbl">M 월드맵</small></div>
@@ -245,7 +258,15 @@ svg.g{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:2;stroke
   <div class="lob"><div class="lcol"><h3>열린 게임</h3><div id="rooms"></div>
       <div class="row"><button id="lJoin" disabled>참가</button><button id="lMake" class="sec">게임 만들기</button><button id="lRef" class="sec">새로고침</button></div></div>
     <div class="lcol"><h3>길드 채팅</h3><div id="lchat"></div><input id="lcin" maxlength="120" placeholder="메시지 입력 후 Enter" autocomplete="off"></div></div>
+  <div class="bdh"><h3>📌 길드 게시판</h3><button id="bdNew">✏ 포스트잇 쓰기</button><button id="bdRef" class="sec">새로고침</button></div>
+  <div id="board"></div>
   <div class="row"><button id="lSolo" class="sec">혼자 하기</button><button id="lBack" class="sec">캐릭터 변경</button></div></div></div>
+<div id="bdw" class="ov hide" style="z-index:14"><div class="pi-wrap"><div id="bdNote" class="pi yellow"><div class="pin"></div><div class="pi-who" id="bdWho"></div>
+  <textarea id="bdTxt" maxlength="300" placeholder="여기에 적어 주세요…"></textarea><div class="pi-cnt"><span id="bdCnt">0</span>/300</div></div>
+  <div class="pi-cols" id="bdCols"></div><p id="bdErr" style="color:var(--red);min-height:1.3em;margin:6px 0 0;text-align:center"></p>
+  <div class="row" style="justify-content:center"><button id="bdOk">붙이기</button><button id="bdNo" class="sec">취소</button></div></div></div>
+<div id="bdv" class="ov hide" style="z-index:14"><div class="pi-wrap"><div id="bdVN" class="pi yellow big"><div class="pin"></div><div class="pi-who" id="bdVW"></div><div class="pi-body" id="bdVB"></div></div>
+  <div class="row" style="justify-content:center"><button id="bdVDel" class="sec" style="color:#ff9a7a">떼어내기 (삭제)</button><button id="bdVX">닫기</button></div></div></div>
 <div id="mkroom" class="ov hide" style="z-index:13"><div class="pn" style="max-width:460px">
   <h1 id="mkT" style="font-size:30px">게임 만들기</h1>
   <div class="cr" style="grid-template-columns:1fr;gap:0"><div>
@@ -515,7 +536,7 @@ function buildWorld(){
     P(new THREE.PlaneGeometry(2.3,.58),new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}),0,2.95,.08);
     const lampG=P(B(.9,.06,.14),new THREE.MeshBasicMaterial({color:'#ffe2a8'}),0,2.68,.14);const pl=new THREE.PointLight('#ffcf8a',1.1,6,1.6);pl.position.set(0,2.4,.8);g.add(pl);
     const mat=P(B(2,.03,1.1),STD('#3a2a20'),0,.02,.6);}
-  const sign=new THREE.Mesh(new THREE.PlaneGeometry(5.2,1.45),new THREE.MeshBasicMaterial({map:signTex,side:THREE.DoubleSide}));{let sx=0,sz=0;lotCells.forEach(c=>{sx+=wx(c%GW+.5);sz+=wz(((c/GW)|0)+.5);});STUDIO.c={x:sx/lotCells.length,z:sz/lotCells.length};}sign.position.set(STUDIO.c.x,FH+2.2,STUDIO.c.z);sign.scale.set(1.5,1.5,1.5);sign.lookAt(sign.position.x+1,sign.position.y+1,sign.position.z+1);sign.renderOrder=6;sign.material.depthTest=false;OUT.add(sign);
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(5.2,1.45),new THREE.MeshBasicMaterial({map:signTex,side:THREE.DoubleSide}));{let sx=0,sz=0;lotCells.forEach(c=>{sx+=wx(c%GW+.5);sz+=wz(((c/GW)|0)+.5);});STUDIO.c={x:sx/lotCells.length,z:sz/lotCells.length};}sign.position.set(STUDIO.c.x,FH+2.2,STUDIO.c.z);sign.scale.set(1.5,1.5,1.5);sign.lookAt(sign.position.x+1,sign.position.y+1,sign.position.z+1);sign.visible=false;OUT.add(sign);
   const post=new THREE.Mesh(new THREE.BoxGeometry(.15,2.6,.15),STD('#2a2a2a'));post.position.set(sign.position.x,1.3,sign.position.z);OUT.add(post);neon.position.set(ex+1,3,ez+1);
   const bagMat=STD('#7a6a4a');for(let k=0;k<26;k++){const a=rr(0,6.28),r=rr(4,7);const x=ex+Math.cos(a)*r,z=ez+Math.sin(a)*r;if(!walkable(x,z))continue;
     const b=new THREE.Mesh(new THREE.BoxGeometry(1,.45,.6),bagMat);b.position.set(x,.25+(R()<.3?.42:0),z);b.rotation.y=a+Math.PI/2;shadowy(b);OUT.add(b);}
@@ -1257,7 +1278,7 @@ addEventListener('keydown',e=>{if(state!=='play')return;if(!$('pause').classList
 
   
   if(e.code==='KeyF'&&!inside&&!player.dead&&!player.search){let b=null,bd=3.5;for(const pl of nearPiles){if(!pl.alive)continue;const d=Math.hypot(pl.x-player.pos.x,pl.z-player.pos.z);if(d<bd){bd=d;b=pl;}}if(b){player.dest=null;player.target=null;startSearch(b);}}
-  if(e.code==='KeyV'){setMute(!muted);banner(muted?'소리 끔 (V)':'소리 켬 (V)');}if(e.code==='KeyN'&&MP.role!=='client')G.t=.01;// 테스트: 다음 시간대로
+  if(e.code==='KeyV'){setMute(!muted);banner(muted?'소리 끔 (V)':'소리 켬 (V)');}
   if(e.code==='KeyH'&&!player.dead&&!player.recall&&!inside){player.recall=3;player.dest=null;player.target=null;}});
 addEventListener('resize',resize);
 function openPause(on){$('pause').classList.toggle('hide',!on);$('pMain').classList.remove('hide');$('pOpts').classList.add('hide');PAUSED=false;
@@ -1718,9 +1739,29 @@ const MP={role:'solo',room:null,ch:null,hostId:null,peers:new Map(),members:[],z
 const RTC_CFG={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
 function mirrorChat(name,cls,text,me){const L=$('lchat');if(!L)return;const d=document.createElement('div');d.className=me?'me':name?'ot':'sys';d.innerHTML=name?`<b>${esc(name)}</b>: ${esc(text)}`:esc(text);L.appendChild(d);while(L.children.length>80)L.firstChild.remove();L.scrollTop=1e9;}
 let roomTimer=null;
-function showLobby(){state='menu';$('lobby').classList.remove('hide');$('chars').classList.add('hide');const on=ACCT.mode==='online';
+/* ===== 로비 게시판 (포스트잇) ===== */
+const PICOL={yellow:'#ffe98a',pink:'#ffb3cf',blue:'#a8dcff',green:'#b8f0a0',orange:'#ffc890',purple:'#d8c0ff'};let BD={list:[],col:'yellow',view:null};
+function agoTxt(t){const d=(Date.now()-new Date(t).getTime())/1000;return d<60?'방금':d<3600?Math.floor(d/60)+'분 전':d<86400?Math.floor(d/3600)+'시간 전':Math.floor(d/86400)+'일 전';}
+async function loadBoard(){const el=$('board');if(ACCT.mode!=='online'||!NET.sb){el.innerHTML='<div class="empty">오프라인 모드에서는 게시판을 볼 수 없어요</div>';return;}
+  const r=await NET.sb.from('board_posts').select('id,user_id,name,color,body,created_at').order('created_at',{ascending:false}).limit(60);if(r.error){el.innerHTML=`<div class="empty">게시판을 불러오지 못했어요</div>`;return;}
+  BD.list=r.data||[];el.innerHTML=BD.list.length?BD.list.map((p,i)=>`<div class="pi ${p.color}" data-pi="${i}" style="transform:rotate(${((p.id*37)%7-3)*.8}deg)"><div class="pin"></div><div class="pi-who">${esc(p.name)} · ${agoTxt(p.created_at)}</div><div class="tx">${esc(p.body)}</div></div>`).join('')
+    :'<div class="empty">아직 붙은 포스트잇이 없어요. 첫 글을 남겨 보세요!</div>';}
+$('board').addEventListener('click',e=>{const c=e.target.closest('[data-pi]');if(!c)return;const p=BD.list[+c.dataset.pi];BD.view=p;$('bdVN').className='pi big '+p.color;$('bdVW').textContent=`${p.name} · ${agoTxt(p.created_at)}`;$('bdVB').textContent=p.body;
+  $('bdVDel').style.display=p.user_id===NET.uid?'':'none';$('bdv').classList.remove('hide');});
+$('bdVX').onclick=()=>$('bdv').classList.add('hide');
+$('bdVDel').onclick=async()=>{const p=BD.view;if(!p)return;const r=await NET.sb.from('board_posts').delete().eq('id',p.id);$('bdv').classList.add('hide');if(r.error)sysMsg('삭제 실패');loadBoard();};
+function bdCols(){$('bdCols').innerHTML=Object.entries(PICOL).map(([k,c])=>`<button data-c="${k}" class="${k===BD.col?'on':''}" style="background:${c}" aria-label="${k}"></button>`).join('');$('bdNote').className='pi '+BD.col;}
+$('bdCols').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;BD.col=b.dataset.c;bdCols();});
+$('bdNew').onclick=()=>{if(ACCT.mode!=='online'){sysMsg('오프라인에서는 글을 쓸 수 없어요');return;}$('bdTxt').value='';$('bdCnt').textContent='0';$('bdErr').textContent='';$('bdWho').textContent=MYNAME;bdCols();$('bdw').classList.remove('hide');setTimeout(()=>$('bdTxt').focus(),50);};
+$('bdTxt').addEventListener('input',()=>{$('bdCnt').textContent=$('bdTxt').value.length;});
+$('bdNo').onclick=()=>$('bdw').classList.add('hide');
+$('bdOk').onclick=async()=>{const t=$('bdTxt').value.trim();if(!t){$('bdErr').textContent='내용을 적어 주세요';return;}$('bdOk').disabled=true;
+  const r=await NET.sb.from('board_posts').insert({name:(MYNAME||'길드원').slice(0,16),color:BD.col,body:t.slice(0,300)});$('bdOk').disabled=false;
+  if(r.error){$('bdErr').textContent='붙이지 못했어요: '+r.error.message;return;}$('bdw').classList.add('hide');sfx.ui&&sfx.ui();loadBoard();};
+$('bdRef').onclick=loadBoard;
+function showLobby(){state='menu';setTimeout(loadBoard,0);$('lobby').classList.remove('hide');$('chars').classList.add('hide');const on=ACCT.mode==='online';
   $('lobLine').innerHTML=`<b style="color:var(--amber)">${esc(MYNAME)}</b> · ${on?'게임을 만들거나 열린 게임에 참가하세요. 한 게임에 최대 30명':'오프라인이라 혼자 하기만 가능해요'}`;
-  $('lMake').disabled=!on;$('lRef').disabled=!on;$('lcin').disabled=!on;if(on){chatOn();loadRooms();clearInterval(roomTimer);roomTimer=setInterval(()=>{if(!$('lobby').classList.contains('hide'))loadRooms();},4000);}
+  $('lMake').disabled=!on;$('lRef').disabled=!on;$('lcin').disabled=!on;if(on){chatOn();loadRooms();clearInterval(roomTimer);roomTimer=setInterval(()=>{if(!$('lobby').classList.contains('hide')){loadRooms();if((roomTimer.n=(roomTimer.n||0)+1)%5===0&&$('bdw').classList.contains('hide'))loadBoard();}},4000);}
   else $('rooms').innerHTML='<div class="empty">오프라인 모드에서는 다른 사람과 같이 할 수 없어요</div>';}
 let ROOMS=[];
 async function loadRooms(){if(!NET.sb)return;const r=await NET.sb.from('rooms').select('*').gt('heartbeat_at',new Date(Date.now()-30000).toISOString()).order('created_at',{ascending:false}).limit(60);
@@ -2421,7 +2462,9 @@ function drawOverlay(){oc.clearRect(0,0,W,H);oc.textAlign='center';
     oc.font="800 12px 'Noto Sans KR',sans-serif";for(const g of GUARDS){const [x,y]=project(tmp.set(g.pos.x,2.45,g.pos.z));if(x<-40||x>W+40||y<-40||y>H+40)continue;const lbl=`${g.n} · 경비 ${CLASS_INFO[g.c].name}`;oc.fillStyle='rgba(0,0,0,.7)';oc.fillText(lbl,x+1,y+1);oc.fillStyle='#8fe0c0';oc.fillText(lbl,x,y);}
     const [sx,sy]=project(tmp.set(STUDIO.entry.x,3.6,STUDIO.entry.z));
     if(sx<0||sx>W||sy<0||sy>H){const a=Math.atan2(sy-H/2,sx-W/2),R0=Math.min(W,H)/2-70;oc.font="800 13px 'Noto Sans KR',sans-serif";oc.fillStyle='rgba(255,179,90,.95)';oc.fillText('◆ 길드합주실',W/2+Math.cos(a)*R0,H/2+Math.sin(a)*R0);}
-    else{const [lx,ly]=project(tmp.set(STUDIO.c.x,FH+4.6,STUDIO.c.z));oc.font="900 16px 'Noto Sans KR',sans-serif";const tw=oc.measureText('◆ 길드합주실').width+20;oc.fillStyle='rgba(10,8,5,.8)';oc.fillRect(lx-tw/2,ly-20,tw,28);oc.strokeStyle='#ffb35a';oc.lineWidth=1.5;oc.strokeRect(lx-tw/2,ly-20,tw,28);oc.fillStyle='#ffb35a';oc.fillText('◆ 길드합주실',lx,ly);
+    else{const [lx,ly0]=project(tmp.set(STUDIO.c.x,FH+2.6,STUDIO.c.z)),ly=ly0,t=performance.now()/1000,fl=.85+.15*Math.sin(t*7)*Math.sin(t*2.3);oc.save();oc.textAlign='center';oc.textBaseline='middle';
+      const bw=232,bh=74;oc.fillStyle='rgba(14,9,4,.88)';oc.fillRect(lx-bw/2,ly-bh/2,bw,bh);oc.shadowColor='#ff9a2a';oc.shadowBlur=16*fl;oc.strokeStyle=`rgba(255,170,70,${.9*fl})`;oc.lineWidth=3;oc.strokeRect(lx-bw/2+3,ly-bh/2+3,bw-6,bh-6);
+      oc.font="36px 'Black Han Sans',sans-serif";oc.fillStyle=`rgba(255,214,130,${fl})`;oc.shadowBlur=22*fl;oc.fillText('길드합주실',lx,ly-9);oc.shadowBlur=6;oc.font="700 13px 'Noto Sans KR',sans-serif";oc.fillStyle='#ffcf8a';oc.fillText('B1 · 유리문으로 내려가기 ↓',lx,ly+22);oc.restore();oc.textAlign='center';
       if(player.pos.distanceTo(STUDIO.entry)<9){oc.font="800 13px 'Noto Sans KR',sans-serif";oc.fillStyle='#ffd27a';oc.fillText('유리문으로 들어가면 지하 합주실로',sx,sy-12);}}}
   else{for(const n of NPCS){const [x,y]=project(tmp.set(n.pos.x,2.7,n.pos.z));n.sx=x;n.sy=y+20;oc.font="900 13px 'Noto Sans KR',sans-serif";oc.fillStyle='#000';oc.fillText(n.name,x+1,y+1);oc.fillStyle='#8fe0c0';oc.fillText(n.name,x,y);oc.font="700 11px 'Noto Sans KR',sans-serif";oc.fillStyle='#cfc4ab';oc.fillText(n.role,x,y+14);}
     const [ex,ey]=project(tmp.set(1.5,.5,16.5));oc.font="800 12px 'Noto Sans KR',sans-serif";oc.fillStyle='#ffd27a';oc.fillText('← 지상으로',ex,ey);for(const L of ROOMLBL){const [lx,ly]=project(tmp.set(L.x,.3,L.z));oc.font="800 12px 'Noto Sans KR',sans-serif";oc.fillStyle='rgba(0,0,0,.6)';oc.fillText(L.t,lx+1,ly+1);oc.fillStyle='#e8dcc0';oc.fillText(L.t,lx,ly);}}
