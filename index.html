@@ -2852,9 +2852,9 @@ function joinChannel(room){const sb=NET.sb;MP.hostId=room.host_id;MP.joinAt=Date
   ch.on('broadcast',{event:'m'},({payload:p})=>{if(!p||(p.to!==NET.uid&&p.to!=='*')||p.from===NET.uid)return;if(p.b){const bin=Uint8Array.from(atob(p.b),c=>c.charCodeAt(0)).buffer;onMsg(p.from,bin);}else onMsg(p.from,p.m);});
   ch.on('broadcast',{event:'sig'},({payload:p})=>{if(p&&p.to===NET.uid)onSig(p);});
   ch.subscribe(async st=>{if(st==='SUBSCRIBED'){MP.subAt=performance.now();await ch.track({n:MYNAME,at:MP.joinAt});
-      if(MP.role==='host'){sb.rpc('room_beat',{p_room:room.id,p_players:1,p_host_name:MYNAME});netStatus(`무전기 · [${room.name}] 방장 · 1명`);}else{chSend(MP.hostId,{t:'hello'});connectHost();}}
+      if(MP.role==='host'){sb.rpc('room_beat',{p_room:room.id,p_players:1,p_host_name:MYNAME}).then(r=>{if(r&&r.error)console.warn('방 신호 실패',r.error);},e=>console.warn(e));netStatus(`무전기 · [${room.name}] 방장 · 1명`);}else{chSend(MP.hostId,{t:'hello'});connectHost();}}
     else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')netStatus('무전기 · 연결이 불안정해요');});}
-function leaveRoom(){const ch=MP.ch;if(ch){if(MP.role==='host'){if(MP.members.filter(m=>m.id!==NET.uid).length)bcast({t:'bye'});else NET.sb.rpc('room_close',{p_room:MP.room.id});}
+function leaveRoom(){const ch=MP.ch;if(ch){if(MP.role==='host'){if(MP.members.filter(m=>m.id!==NET.uid).length)bcast({t:'bye'});else NET.sb.rpc('room_close',{p_room:MP.room.id}).then(()=>{},()=>{});}
     try{ch.untrack();NET.sb.removeChannel(ch);}catch(e){}}
   for(const [,p] of MP.peers)closePeer(p);MP.peers.clear();MP.ch=null;MP.room=null;MP.role='solo';clearOthers();state='menu';zombies=[];MP.zmap.clear();}
 // 방장 선출: 방장이 사라지면 가장 먼저 들어온 사람이 넘겨받음
@@ -2865,7 +2865,7 @@ function checkHost(){if(!MP.ch||!MP.subAt||performance.now()-MP.subAt<2500)retur
 function becomeHost(){MP.role='host';MP.hostId=NET.uid;MP.ready=true;for(const [,p] of MP.peers)closePeer(p);MP.peers.clear();
   MP.zid=Math.max(0,...zombies.map(z=>z.id||0))+1000;for(const pl of piles)if(!pl.alive)pl.rt=60;
   for(const z of zombies){z.cd=1;z.cd2=2;z.stun=0;z.mode=z.mode||'p';}for(const [,o] of NET.others){o.F=null;o.fAt=0;}
-  NET.sb.rpc('room_beat',{p_room:MP.room.id,p_players:MP.members.length,p_host_name:MYNAME});MP.beatT=8;
+  NET.sb.rpc('room_beat',{p_room:MP.room.id,p_players:MP.members.length,p_host_name:MYNAME}).then(r=>{if(r&&r.error)console.warn('방 신호 실패',r.error);},e=>console.warn(e));MP.beatT=8;
   updStatus();banner('방장이 나갔다 — 이제 당신이 방장이에요');sysMsg('[무전] 이제 내 컴퓨터가 이 게임을 돌려요. 창을 닫으면 다음 사람에게 넘어가요');}
 // ---------- 전송 ----------
 function chSend(to,m,bin){if(!MP.ch)return;const payload={to,from:NET.uid};if(bin){let s2='';const u=new Uint8Array(m);for(let i=0;i<u.length;i++)s2+=String.fromCharCode(u[i]);payload.b=btoa(s2);}else payload.m=m;MP.ch.send({type:'broadcast',event:'m',payload});}
@@ -2967,12 +2967,12 @@ function mpTick(dt){if(MP.role==='solo'||!MP.ch||state==='menu')return;const now
   MP.psT-=dt;if(MP.psT<=0){MP.psT=.1;const l=[myPos()];for(const [id,o] of NET.others)l.push({id,n:o.n,c:o.c,x:+o.tx.toFixed(2),z:+o.tz.toFixed(2),f:o.f,i:o.inside||0,d:o.dead?1:0,k:o.carried?1:0,dt:o.det,h:o.hp,l:o.l});
     for(const [id,p] of MP.peers){const direct=p.u&&p.u.readyState==='open';p.psT=(p.psT||0)-1;if(!direct&&p.psT>0)continue;p.psT=direct?0:2;psend(p,{t:'ps',l:l.filter(q=>q.id!==id)},true);}}
   for(const [id,p] of MP.peers){p.snapT-=dt;if(p.snapT>0)continue;const direct=p.u&&p.u.readyState==='open';p.snapT=direct?.1:.25;if(!MP.members.some(m=>m.id===id)&&now-MP.subAt>5000)continue;psend(p,snapFor(p.pos),true);}
-  MP.beatT-=dt;if(MP.beatT<=0){MP.beatT=8;NET.sb.rpc('room_beat',{p_room:MP.room.id,p_players:Math.max(1,MP.members.length),p_host_name:MYNAME});updStatus();
+  MP.beatT-=dt;if(MP.beatT<=0){MP.beatT=8;NET.sb.rpc('room_beat',{p_room:MP.room.id,p_players:Math.max(1,MP.members.length),p_host_name:MYNAME}).then(r=>{if(r&&r.error)console.warn('방 신호 실패',r.error);},e=>console.warn(e));updStatus();
     for(const [id,p] of [...MP.peers])if(!MP.members.some(m=>m.id===id)&&now-MP.subAt>10000){closePeer(p);MP.peers.delete(id);const o=NET.others.get(id);if(o){scene.remove(o.m.g);NET.others.delete(id);}}}}
 window.addEventListener('beforeunload',()=>{if(MP.ch)leaveRoom();});
 
 /* ================= UI: 창 / 인벤토리 / 제작 / 도감 ================= */
-function toggleWin(id,v){if(id==='craft'){openShop('gun');return;}const w=$(id);const on=v===undefined?!w.classList.contains('on'):v;w.classList.toggle('on',on);if(on){if(id==='inv')refreshInv();if(id==='skw')buildCodex();if(id==='craft')buildCraft();if(id==='wm')drawWM();if(id==='stash')refreshStash();if(id==='qw')qRender();if(id==='book')bookRender();}if(!on)$('tip').style.display='none';}
+function toggleWin(id,v){if(id==='craft'){if(v!==false&&!(v===undefined&&false))openShop('gun');return;}const w=$(id);const on=v===undefined?!w.classList.contains('on'):v;w.classList.toggle('on',on);if(on){if(id==='inv')refreshInv();if(id==='skw')buildCodex();if(id==='craft')buildCraft();if(id==='wm')drawWM();if(id==='stash')refreshStash();if(id==='qw')qRender();if(id==='book')bookRender();}if(!on)$('tip').style.display='none';}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>toggleWin(b.dataset.close,false));
 function itemHTML(it){if(!it)return '';const r=RAR[it.rar];return `<div class="it${it.leg?' leg':''}" data-uid="${it.uid}" style="border-color:${r.c};color:${r.c}">${iconSvg(it)}<i>${it.leg?'★':ROMAN[it.tier]}</i>${it.up?`<b class="up">+${it.up}</b>`:''}${it.kind==='weapon'?`<em class="atk">${Math.round(it.atk*upMul(it))}</em>`:''}</div>`;}
 function findItem(uid){{const i=STASH.items.findIndex(x=>x&&x.uid===uid);if(i>=0&&$('stash').classList.contains('on'))return {where:'st',key:i,it:STASH.items[i]};}for(const k in S.eq)if(S.eq[k]&&S.eq[k].uid===uid)return {where:'eq',key:k,it:S.eq[k]};const i=S.bag.findIndex(x=>x&&x.uid===uid);return i>=0?{where:'bag',key:i,it:S.bag[i]}:null;}
