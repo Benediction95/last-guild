@@ -109,7 +109,9 @@ MD.animSoldier=function(h,s,dt){const A=h.A||(h.A={ph:0,w:{idle:1,walk:0,run:0,c
   for(const k in A.w){A.w[k]+=(tw[k]-A.w[k])*Math.min(1,dt*10);tot+=A.w[k];}
   for(const k in A.w)addPose(o,CLIP[k],A.w[k]/tot,A.ph,s.T);
   // 옆걸음: 다리를 옆으로 벌림
-  if(sp&&Math.abs(s.dirS)>.3){const k=Math.sin(A.ph*TAU)*.32*Math.sign(s.dirS)*(1-A.w.run*.5);o.lz-=k;o.rz-=k;o.lx*=.6;o.rx*=.6;}
+  // 옆걸음: 앞뒤 다리 흔들림을 옆으로 벌렸다 모으는 걸음으로 바꾸고, 엉덩이 흔들림은 없앰
+  {const w=sp?clamp((Math.abs(s.dirS||0)-.2)/.6,0,1):0;A.sw=(A.sw||0)+(w-(A.sw||0))*Math.min(1,dt*8);const W=A.sw;
+   if(W>.01){const sx=Math.sign(s.dirS||1);o.lz+=-o.lx*.5*sx*W;o.rz+=-o.rx*.5*sx*W;o.lx*=1-.8*W;o.rx*=1-.8*W;o.bz*=1-.9*W;o.bry*=1-.9*W;o.bx*=1-.5*W;}}
   const gun=s.gun,G=gun&&gun.userData.G,fam=gun&&gun.userData.fam;
   A.aim+=((s.aim&&gun?1:0)-A.aim)*Math.min(1,dt*12);
   if(gun&&G){const H=HOLD[fam],run=A.w.run;let P=A.hold||(A.hold=cp(H.rdy));const tg=cp(H.rdy);mix(tg,H.run,run*(1-A.aim),tg);mix(tg,H.aim,A.aim,tg);
