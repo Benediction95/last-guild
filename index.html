@@ -1818,7 +1818,7 @@ function envTick(dt){envInit();const now=performance.now()/1000,p=player.pos;ENV
   ENV.fl.forEach((l,i)=>{const F=fs[i];if(!F||inside){l.intensity=0;return;}l.position.set(F.x,2,F.z);l.intensity=(.8+nf*2)*(.75+.25*Math.sin(now*13+i*2)*Math.sin(now*7.7));});}
 
 /* ================= 대형 운송 드론 · 체크포인트 ================= */
-const CPDEF=[['길드합주실 착륙장',0,0],['낙성대역',547,190],['낙성대공원 입구',370,493],['솔밭로 사거리',476,98],['행운동 언덕',249,83],['관악로 사거리',62,392]];
+const CPDEF=[['길드합주실 착륙장',0,0],['낙성대역',547,190],['낙성대공원 입구',370,493],['솔밭로 사거리',476,98],['행운동 언덕',249,83],['관악로 사거리',40,404]];
 let CPS=[];const DR={ph:'idle',el:0,from:0,to:0,riders:[],cd:0,by:''},DRDUR={in:6,wait:20,up:4,down:4.5,drop:1.2,out:5};let DRG=null,DRLINES=[];const DRALT=50,DRSPD=24;
 function cpInit(){N=O;CPS=[];const ST=STUDIO,ed=new THREE.Vector3(ST.edir[0],0,ST.edir[1]),sd=new THREE.Vector3(-ed.z,0,ed.x);
   const clear=(x,z,r)=>{for(let a=-r;a<=r;a+=1.4)for(let b=-r;b<=r;b+=1.4)if(!walkable(x+a,z+b))return false;return true;};
@@ -1828,7 +1828,8 @@ function cpInit(){N=O;CPS=[];const ST=STUDIO,ed=new THREE.Vector3(ST.edir[0],0,S
     padL:for(let k=10;k<=34;k+=1.5)for(const m of[0,3,-3,6,-6,9,-9]){const x=bx+LX*k+FX*m,z=bz+LZ*k+FZ*m;if(Math.hypot(x-ST.entry.x,z-ST.entry.z)<20)continue;if(VANPOS&&Math.hypot(x-VANPOS.x,z-VANPOS.z)<10)continue;if(clear(x,z,3.2)){pad={x,z};break padL;}}}
   if(!pad)for(const m of[22,26,30,18])for(const k of[0,-6,6,-12,12]){const x=ST.entry.x+ed.x*m+sd.x*k,z=ST.entry.z+ed.z*m+sd.z*k;if(clear(x,z,2.8)){pad={x,z};break;}}
   if(!pad)pad={x:ST.entry.x+ed.x*9,z:ST.entry.z+ed.z*9};
-  CPDEF.forEach(([n,ci,cj],i)=>{let x,z;if(i===0){x=pad.x;z=pad.z;}else{let c=nearestWalk(Math.round(ci),Math.round(cj),30);for(let r=0;r<12&&c>=0;r++){const cx=wx(c%O.GW+.5),cz=wz(((c/O.GW)|0)+.5);if(clear(cx,cz,2.2))break;c=nearestWalk(Math.round(ci)+ri(-8,8),Math.round(cj)+ri(-8,8),30);}x=wx(c%O.GW+.5);z=wz(((c/O.GW)|0)+.5);}
+  CPDEF.forEach(([n,ci,cj],i)=>{let x,z;if(i===0){x=pad.x;z=pad.z;}else{let best=-1,bs=1e9;const ti=Math.round(ci),tj=Math.round(cj),lim=500/1.6*O.CELL;for(let dj=-40;dj<=40;dj++)for(let di=-40;di<=40;di++){const ii=ti+di,jj=tj+dj;if(ii<0||jj<0||ii>=O.GW||jj>=O.GH)continue;const cc=idx(ii,jj);if(!O.walk[cc])continue;const k=cls[cc];if(!(k===1||k===2||k===7))continue;const cx=wx(ii+.5),cz=wz(jj+.5);if(Math.hypot(cx-pad.x,cz-pad.z)>lim)continue;const sc=Math.hypot(di,dj)-(k===1||k===2?3:0);if(sc>=bs)continue;if(!clear(cx,cz,3.2))continue;bs=sc;best=cc;}
+      let c=best>=0?best:nearestWalk(ti,tj,30);x=wx(c%O.GW+.5);z=wz(((c/O.GW)|0)+.5);}
     const m=Math.round(Math.hypot(x-pad.x,z-pad.z)/O.CELL*1.6);CPS.push({n,x,z,m,zone:zoneAt(x,z)});});
   CPS.forEach((c,i)=>{const g=new THREE.Group();g.position.set(c.x,0,c.z);OUT.add(g);c.g=g;
     const ring=new THREE.Mesh(new THREE.RingGeometry(2.4,2.8,32),new THREE.MeshBasicMaterial({color:i?'#3affd8':'#ffb35a',transparent:true,opacity:.75,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
