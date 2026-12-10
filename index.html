@@ -1504,6 +1504,8 @@ addEventListener('keydown',e=>{if(state!=='play')return;if(!$('pause').classList
   if(e.key==='Escape'){const open=['inv','skw','wm','craft','stash','qw','book','vbuf','vext','drw'].some(w=>$(w).classList.contains('on'))||$('dlg').classList.contains('on')||!$('pmenu').classList.contains('hide');if(open){['inv','skw','wm','craft','stash','qw','book','vbuf','vext','drw'].forEach(w=>toggleWin(w,false));closeDlg();$('pmenu').classList.add('hide');}else if(TR){}else openPause(true);return;}
 
   
+  if(e.code==='KeyF'&&!inside&&player.mount){mgUnmount();return;}
+  if(e.code==='KeyF'&&!inside&&!player.dead&&!player.carried&&!player.mount){let nb=null,nd=2.4;for(const n of MGN){const d=Math.hypot(n.x-player.pos.x,n.z-player.pos.z);if(d<nd){nd=d;nb=n;}}if(nb){mgMount(nb);return;}}
   if(e.code==='KeyF'&&!inside&&!player.dead&&!player.carried){const p=player.pos;for(let i=0;i<CPS.length;i++){const c=CPS[i];if(Math.hypot(c.kx-p.x,c.kz-p.z)<3.5||(DR.ph==='wait'&&DR.from===i&&Math.hypot(c.x-p.x,c.z-p.z)<9)){drOpen({k:DR.ph==='wait'&&DR.from===i?'drone':'cp',i});return;}}if(VANPOS&&Math.hypot(VANPOS.door.x-p.x,VANPOS.door.z-p.z)<3.2){enterVan();return;}}
   if(e.code==='KeyF'&&!inside&&!player.dead&&!player.search){let b=null,bd=3.5;for(const pl of nearPiles){if(!pl.alive)continue;const d=Math.hypot(pl.x-player.pos.x,pl.z-player.pos.z);if(d<bd){bd=d;b=pl;}}if(b){player.dest=null;player.target=null;startSearch(b);}}
   if(e.code==='KeyV'){setMute(!muted);banner(muted?'소리 끔 (V)':'소리 켬 (V)');}
@@ -2147,7 +2149,7 @@ function radio(cat){const a=ac();if(!a||!AUD.sfx||inside)return;if(!RADIO.ld){RA
   const t=a.currentTime,s=a.createBufferSource(),bp=a.createBiquadFilter(),g=a.createGain();s.buffer=RADIO.buf;bp.type='bandpass';bp.frequency.value=1700;bp.Q.value=.7;g.gain.value=.55;s.connect(bp);bp.connect(g);g.connect(AUD.sfx);
   nz(AUD.sfx,t,.12,.12,'bandpass',1600,1600,.9);s.start(t+.08,c.o,Math.min(c.d,9));nz(AUD.sfx,t+.1+Math.min(c.d,9),.15,.14,'bandpass',2400,2400,.9);}
 /* ---- 매 프레임 ---- */
-function shKeyMove(dt,st,p){let mx=(KEYS.KeyD?1:0)-(KEYS.KeyA?1:0),my=(KEYS.KeyS?1:0)-(KEYS.KeyW?1:0);if(!mx&&!my){SH.run=false;return false;}
+function shKeyMove(dt,st,p){if(player.mount){SH.run=false;return false;}let mx=(KEYS.KeyD?1:0)-(KEYS.KeyA?1:0),my=(KEYS.KeyS?1:0)-(KEYS.KeyW?1:0);if(!mx&&!my){SH.run=false;return false;}
   player.target=null;player.dest=null;player.lootT=null;player.npcT=null;player.vanGo=0;const wx0=(mx+my)/Math.SQRT2,wz0=(-mx+my)/Math.SQRT2,l=Math.hypot(wx0,wz0)||1;
   SH.run=!!(KEYS.ShiftLeft||KEYS.ShiftRight)&&!CROUCH&&!(AIM&&!inside);let sp=st.spd*survSpd()*(SH.run?1:.6)*(myCls()==='guitar'?1.15:1)*(CROUCH?.75:1)*(AIM&&!inside?.85:1)*(player.guardT>0?.75:1);const s=sp*dt;SH.mvx=wx0/l;SH.mvz=wz0/l;const m=moveEnt(p,wx0/l*s,wz0/l*s,.32)>.001;if(inside||!SH.faceAim)player.face=Math.atan2(wx0,wz0);return m;}
 function shTick(dt,moving){const p=player.pos;SH.moving=moving;SH.faceAim=!inside&&!player.dead&&!MOBILE;
@@ -2156,14 +2158,14 @@ function shTick(dt,moving){const p=player.pos;SH.moving=moving;SH.faceAim=!insid
   if(SH.flash>0){SH.flash-=dt;if(SH.flash<=0){FLASH.visible=false;FLIGHT.intensity=0;}}
   if(SH.rl>0){SH.rl-=dt;if(SH.rl<=0)finishReload();}
   const w=curW(),can=!inside&&!player.dead&&!player.carried&&state==='play'&&w&&SH.swap<=0;
-  if(can&&FIRE){if(w.cat==='knife'){if(SH.cool<=0){SH.cool=60/w.r;stabOnce(w);}}
+  if(can&&FIRE&&!player.mount){if(w.cat==='knife'){if(SH.cool<=0){SH.cool=60/w.r;stabOnce(w);}}
     else if(SH.rl<=0){if(S.ld.mag[S.ld.cur]>0){let n=0;const iv=60/(w.r*(SH.belt>0?1.3:1));while(SH.cool<=0&&S.ld.mag[S.ld.cur]>0&&n<4){fireOnce(w);SH.cool+=iv;n++;}}else{if(SH.cool<=0){SH.cool=.3;startReload();}}}}
   if(!FIRE&&SH.cool<0)SH.cool=0;if(GL&&(performance.now()-(SH.firedT||0)>140||!can))gunLoopOff();
   // 레이저
   if(LASER){const on=AIM&&can&&w.cat!=='knife';LASER.visible=on;if(on){const a=aimAng(),r=w.cat==='sniper'?60:24,ps=LASER.geometry.attributes.position;ps.setXYZ(0,p.x+Math.cos(a)*.95,1.4,p.z+Math.sin(a)*.95);ps.setXYZ(1,p.x+Math.cos(a)*r,1.4,p.z+Math.sin(a)*r);ps.needsUpdate=true;}}
   // 자세
-  if(P&&P.mdl){const f=P.g.rotation.y,fx=Math.sin(f),fz=Math.cos(f),mvx=SH.mvx||0,mvz=SH.mvz||0,showG=!inside&&!player.dead&&w;if(GUNM)GUNM.visible=!!showG;
-    MDL.animSoldier(P,{mv:SH.moving?1:0,run:SH.run,cr:CROUCH&&!inside,aim:AIM&&!inside,dirF:mvx*fx+mvz*fz,dirS:mvx*fz-mvz*fx,gun:showG?GUNM:null,rl:SH.rl>0&&SH.rlDur?1-SH.rl/SH.rlDur:-1,
+  if(P&&P.mdl){const f=P.g.rotation.y,fx=Math.sin(f),fz=Math.cos(f),mvx=SH.mvx||0,mvz=SH.mvz||0,showG=!inside&&!player.dead&&w&&!player.mount;if(GUNM)GUNM.visible=!!showG;
+    MDL.animSoldier(P,{mv:SH.moving?1:0,run:SH.run,cr:(CROUCH&&!inside)||!!player.mount,aim:AIM&&!inside,dirF:mvx*fx+mvz*fz,dirS:mvx*fz-mvz*fx,gun:showG?GUNM:null,rl:SH.rl>0&&SH.rlDur?1-SH.rl/SH.rlDur:-1,
       fireT:(performance.now()-(SH.shotT||-1e9))/1000,swing:player.swing>0?(.35-player.swing)/.35:-1,swap:SH.swap>0?1-SH.swap/.35:-1,T:performance.now()/1000,dead:!!player.dead},dt);}
   else if(P){const cr=CROUCH&&!inside;if(cr){const s2=SH.moving?Math.sin(player.phase):0,c2=SH.moving?Math.cos(player.phase):0;P.body.position.y=-.36+Math.abs(c2)*.04;P.body.rotation.x=.28;P.legL.rotation.x=-.95+s2*.5;P.legR.rotation.x=-.95-s2*.5;P.legL.knee.rotation.x=1.75+Math.max(0,-c2)*.35;P.legR.knee.rotation.x=1.75+Math.max(0,c2)*.35;}
     if(!inside&&w&&!player.dead){const kn=w.cat==='knife';if(kn&&player.swing>0){}else{P.armR.rotation.x=kn?-.6:-1.35;P.armL.rotation.x=kn?-.2:-1.25;P.armR.rotation.z=.05;P.armL.rotation.z=kn?-.1:.45;P.armR.elbow.rotation.x=kn?-.4:-.2;P.armL.elbow.rotation.x=kn?-.3:-.5;}}
@@ -2702,6 +2704,21 @@ function addSmoke(m){const g=new THREE.Group();for(let k=0;k<14;k++){const b=new
 function smokeTick(dt){for(let i=SMOKES.length-1;i>=0;i--){const q=SMOKES[i];q.t-=dt;q.g.rotation.y+=dt*.15;q.g.children.forEach((b,k)=>{b.position.y+=Math.sin(performance.now()/900+k)*.003;b.material.opacity=.42*Math.min(1,q.t/2)*Math.min(1,(10-q.t)*3);});q.g.visible=!inside;
   if(MP.role!=='client')for(const z of zombies){if(!z.dead&&Math.hypot(z.pos.x-q.x,z.pos.z-q.z)<q.r){z.agro=0;z.camp=null;}}if(q.t<=0){OUT.remove(q.g);SMOKES.splice(i,1);}}}
 function inSmoke(x,z){return SMOKES.some(q=>Math.hypot(x-q.x,z-q.z)<q.r);}
+/* ---- 합주실 앞 거치 기관총 3정 (탄약 무제한, F로 잡기) ---- */
+const MGN=[];
+function nestInit(){if(MGN.length||!window.MDL||!MDL.ok||!STUDIO.edir)return;N=O;const E=STUDIO.entry,ed=new THREE.Vector3(STUDIO.edir[0],0,STUDIO.edir[1]).normalize(),sd=new THREE.Vector3(-ed.z,0,ed.x);
+  for(const [f,k] of [[8,-6.5],[9.5,0],[8,6.5]]){let x=E.x+ed.x*f+sd.x*k,z=E.z+ed.z*f+sd.z*k;const c=nearestWalk(Math.floor(gx(x)),Math.floor(gz(z)),4);if(c>=0){x=wx(c%O.GW+.5);z=wz(((c/O.GW)|0)+.5);}
+    const g=MDL.veh(['nest','mggun']);const face=Math.atan2(x-E.x,z-E.z);g.position.set(x,0,z);g.rotation.y=face;OUT.add(g);MGN.push({x,z,face,g,gun:g.userData.N.mggun,cd:0,yaw:0});}}
+function mgMount(n){player.mount=n;CROUCH=false;player.dest=null;const bx=n.x-Math.sin(n.face)*.75,bz=n.z-Math.cos(n.face)*.75;player.pos.set(bx,0,bz);floatTxt(player.pos.clone().setY(3.2),'거치 기관총 · 탄약 무제한 · F로 내리기','#ffd27a');sfx.equip&&sfx.equip();}
+function mgUnmount(){if(!player.mount)return;player.mount=null;if(GUNM)GUNM.visible=true;}
+function mgTick(dt){nestInit();for(const n of MGN){n.g.visible=!inside;n.cd-=dt;}const n=player.mount;if(!n)return;if(inside||player.dead||player.carried){mgUnmount();return;}
+  const bx=n.x-Math.sin(n.face)*.75,bz=n.z-Math.cos(n.face)*.75;player.pos.x=bx;player.pos.z=bz;
+  let ya=player.face-n.face;ya=Math.atan2(Math.sin(ya),Math.cos(ya));ya=Math.max(-1.35,Math.min(1.35,ya));n.yaw=ya;n.gun.rotation.y=ya;
+  if(FIRE&&state==='play'){while(n.cd<=0){n.cd+=.11;n.gun.updateWorldMatrix(true,false);const mz=new THREE.Vector3(0,.09,1.2).applyMatrix4(n.gun.matrixWorld),a0=n.face+ya,ang=Math.atan2(Math.cos(a0),Math.sin(a0)),a=ang+(Math.random()-.5)*.05;
+      const D=DIFF[MP.diff]||DIFF[0];addBullet(mz.x,mz.z,a,140,50,{mine:true,dmg:60+G.night*6,pi:3,w:{cat:'mg',d:60}});SH.shotT=performance.now();
+      FLASH.position.copy(mz);FLASH.visible=true;FLASH.scale.setScalar(1.6);SH.flash=.05;FLIGHT.position.set(mz.x,1.6,mz.z);FLIGHT.intensity=3.2;HF.kick.x-=Math.cos(a)*.05;HF.kick.z-=Math.sin(a)*.05;
+      if(Math.random()<.5)gunSfx({cat:'mg'},null,null);makeNoise(mz.x,mz.z,40);const m={t:'sh',x:+mz.x.toFixed(2),z:+mz.z.toFixed(2),a:+a.toFixed(3),c:'mg',s:0};if(MP.role==='client')sendHost(m);else if(MP.role==='host')bcast(m,true);}}
+  else n.cd=Math.max(0,n.cd);}
 const TURS=[];
 function applyDef(m){if(MP.role==='client')return;const E=STUDIO.entry,ed=new THREE.Vector3(STUDIO.edir[0],0,STUDIO.edir[1]).normalize();
   if(m.k==='rep')G.base=Math.min(G.baseMax,G.base+G.baseMax*.3);else if(m.k==='fort'){G.baseMax+=500;G.base+=500;}else if(m.k==='gtr')G.gLv=Math.min(4,(G.gLv||0)+1);
@@ -3540,7 +3557,7 @@ function update(dt){qTick(dt);updBossBar();if(MOBILE){$('mob').classList.toggle(
     if(inside&&!inVan&&player.enterCD<=0){const c=cellAt(p.x,p.z);if(c>=0&&IMAP.g[(c/IMAP.W)|0][c%IMAP.W]==='E')exitInterior();}}
   P.g.position.x=p.x;P.g.position.z=p.z;P.g.visible=!player.carried||true;let dr=player.face-P.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));P.g.rotation.y+=dr*Math.min(1,dt*14);
   meRing.position.set(p.x,.07,p.z);meRing.visible=!player.dead;shieldMesh.visible=player.shield>0;shieldMesh.position.set(p.x,1.1,p.z);
-  updOutdoor(dt,p,st);shTick(dt,SH.mv&&!player.dead);survTick(dt);turTick(dt);bloodTick(dt);smokeTick(dt);document.body.classList.toggle('shoot',!inside&&state==='play');if(inside){for(const n of NPCS){if(n.static)continue;n.t+=dt;n.m.body.rotation.y=Math.sin(n.t*.6)*.15;n.m.armR.rotation.x=Math.sin(n.t*1.3)*.2;joints(n.m);}}
+  updOutdoor(dt,p,st);shTick(dt,SH.mv&&!player.dead);mgTick(dt);survTick(dt);turTick(dt);bloodTick(dt);smokeTick(dt);document.body.classList.toggle('shoot',!inside&&state==='play');if(inside){for(const n of NPCS){if(n.static)continue;n.t+=dt;n.m.body.rotation.y=Math.sin(n.t*.6)*.15;n.m.armR.rotation.x=Math.sin(n.t*1.3)*.2;joints(n.m);}}
   // 투사체
   for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.x+=s.vx*dt;s.z+=s.vz*dt;s.life-=dt;let dead=s.life<=0||!walkable(s.x,s.z);if(s.f){s.f.s.position.set(s.x,1.05,s.z);}
     for(const z of zombies){if(dead)break;if(z.dead||s.hit.has(z))continue;if(Math.hypot(s.x-z.pos.x,s.z-z.pos.z)<.75){hurt(z,s.dmg,{mod:s.mod,crit:s.crit,hitfx:!s.hitfx,basic:s.basic});if(s.hitfx)fx(s.hitfx,z.pos.x,z.pos.z,{size:.6,cap:.5});s.hit.add(z);if(!s.pierce)dead=true;}}
