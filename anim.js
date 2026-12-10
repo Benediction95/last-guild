@@ -29,6 +29,10 @@ MD.soldier=function(cls,look){look=look||{};if(!MD.d.sol[cls])cls='guitar';const
 MD.veh=function(names){const g=new THREE.Group(),N={},V=MD.d.veh,mat=MAT.veh||(MAT.veh=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75,metalness:.15}));
   for(const nm of names){const pt=V[nm];if(!pt)continue;const node=new THREE.Group(),par=pt.par&&N[pt.par]?N[pt.par]:g,pp=pt.par&&V[pt.par]?V[pt.par].pv:[0,0,0];node.position.set(pt.pv[0]-pp[0],pt.pv[1]-pp[1],pt.pv[2]-pp[2]);par.add(node);N[nm]=node;node.add(sh(new THREE.Mesh(geoOf(pt,[0,1,2,3,4,5],'v/'+nm),mat)));}
   g.userData.N=N;return g;};
+MD.boss=function(prefix){const g=new THREE.Group(),N={},V=MD.d.boss||{},mat=MAT.boss||(MAT.boss=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:.12})),gm=MAT.bossG||(MAT.bossG=new THREE.MeshBasicMaterial({vertexColors:true}));
+  for(const nm of Object.keys(V)){if(!nm.startsWith(prefix))continue;const pt=V[nm],node=new THREE.Group(),par=pt.par&&N[pt.par]?N[pt.par]:g,pp=pt.par&&V[pt.par]?V[pt.par].pv:[0,0,0];node.position.set(pt.pv[0]-pp[0],pt.pv[1]-pp[1],pt.pv[2]-pp[2]);par.add(node);N[nm.slice(prefix.length)]=node;
+    const g1=geoOf(pt,[0,1,2,3,4],'b/'+nm);if(g1)node.add(sh(new THREE.Mesh(g1,mat)));const g2=geoOf(pt,[5],'bg/'+nm);if(g2)node.add(new THREE.Mesh(g2,gm));}
+  g.userData.N=N;return g;};
 /* ---------- 무기 ---------- */
 MD.gunKey=function(w){if(!w)return null;const c=w.cat,t=w.ty||'',n=w.n||'';
   if(c==='knife'){const M={n6:'karambit',n8:'kukri',n9:'machete',n10:'hatchet',n11:'fireaxe',n12:'shovel',n13:'crowbar',n14:'bat',n15:'nailbat',n16:'baton',n17:'katana',n18:'chainsaw',n19:'knuckle'};return M[w.id]||'knife';}
