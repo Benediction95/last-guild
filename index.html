@@ -2444,7 +2444,7 @@ function initZI(){const mk=(geo,mat,cap)=>{const m=new THREE.InstancedMesh(geo,m
   ZI.cyl=mk(UG.cyl,STD('#ffffff'),5600);ZI.sph=mk(UG.sph,STD('#ffffff'),2200);ZI.box=mk(UG.box,STD('#ffffff'),3400);ZI.glow=mk(UG.box,new THREE.MeshBasicMaterial({color:'#ffffff'}),1500);}
 const _zm=new THREE.Matrix4(),_zt=new THREE.Matrix4(),_zq=new THREE.Quaternion(),_ze=new THREE.Euler(),_zv=new THREE.Vector3(),_zs=new THREE.Vector3(),ONE3=new THREE.Vector3(1,1,1),IDQ=new THREE.Quaternion(),UPV=new THREE.Vector3(0,1,0);
 const ZM=[...Array(8)].map(()=>new THREE.Matrix4());const ZCOL=[null,new THREE.Color(),new THREE.Color(),new THREE.Color()];
-function drawZM(z){if(!MDL.zParts)MDL.initZ(OUT,520);const [ROOT,BODY,HEAD,A,B,NECK]=ZM,f=z.flash>0,W=ZC.white,k=z.kind,PV=MDL.zParts.pv;ZCOL[1]=f?W:z.cSk;ZCOL[2]=f?W:z.cSh;ZCOL[3]=f?W:z.cPa;
+function drawZM(z){if(!MDL.zParts)MDL.initZ(OUT,520);const [ROOT,BODY,HEAD,A,B,NECK]=ZM,f=z.flash>0,W=ZC.white,k0=z.kind,k=k0==='walker'?'w'+(((+z.id||0)%5+5)%5):k0,PV=MDL.zParts.pv;ZCOL[1]=f?W:z.cSk;ZCOL[2]=f?W:z.cSh;ZCOL[3]=f?W:z.cPa;
   _zq.setFromAxisAngle(UPV,z.rotY);ROOT.compose(_zv.set(z.pos.x,0,z.pos.z),_zq,_zs.set(z.sc[0],z.sc[1],z.sc[2]));
   jnt(BODY,ROOT,0,z.by||0,0,z.bx||0,z.bz||0);MDL.zPut('body',BODY,ZCOL);MDL.zKit(k,'body',BODY,ZCOL);
   jnt(NECK,BODY,0,1.64,0,z.hx||0,z.hz||0);MDL.zPut('head',NECK,ZCOL);MDL.zKit(k,'head',NECK,ZCOL);jnt(HEAD,NECK,0,.22,0,0,0);
