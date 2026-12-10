@@ -6,7 +6,7 @@
 <title>프롬 길드</title>
 <meta name="claude:search" content="아포칼립스가 된 낙성대를 위성지도 그대로 옮긴 쿼터뷰 HD 도트 하메팀 액션 RPG 프로토타입. 좌클릭 이동·평타, 악기마다 붙은 랜덤 스킬 4개(QWER), I 인벤토리 드래그 장착, 골목 파밍과 NPC 제작, 지하 합주실 맵과 채팅이 있다. 다섯 직업(드러머, 베이시스트, 기타리스트, 키보디스트, 보컬). 디아블로풍 핵앤슬래시, 하메팀 서바이벌.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Orbitron:wght@700;900&family=Noto+Sans+KR:wght@400;700;900&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Orbitron:wght@700;900&family=Noto+Sans+KR:wght@400;700;900&family=Nanum+Pen+Script&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 폐허 도시의 야전 무전기 같은 HUD — 거칠고 짧고 실용적
    IDEA: 위성지도를 그대로 옮긴 낙성대를 저해상도로 렌더링 = 촘촘한 HD 도트
@@ -147,7 +147,7 @@ body.mobile .ov{align-items:flex-start;overflow-y:auto;touch-action:pan-y;-webki
 #dlg .opts{display:flex;gap:8px;flex-wrap:wrap}
 #dlg .opts button{background:#1c1912;border:1px solid #6a5a3a;color:var(--ink);padding:8px 14px;cursor:var(--cH);font:14px 'Noto Sans KR',sans-serif;min-height:40px}
 #dlg .opts button:hover{border-color:var(--amber)}
-#chat{left:14px;bottom:14px;width:360px;padding:8px 10px}
+#chat{left:14px;bottom:100px;width:340px;padding:8px 10px}
 #clog{height:132px;overflow-y:auto;font-size:12.5px;line-height:1.55;display:flex;flex-direction:column;gap:1px}
 #clog div{word-break:break-all}#clog .sys{color:#9a917c}#clog .me b{color:var(--amber)}#clog .ot b{color:#7ac8ff}
 #cin{width:100%;margin-top:6px;background:#0c0b09;border:1px solid #4a3f2c;color:#fff;padding:8px;font:14px 'Noto Sans KR',sans-serif;display:none}
@@ -220,6 +220,44 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
 #lcin{width:100%;margin-top:6px;background:#0c0b09;border:1px solid #6a5a3a;color:#fff;padding:9px;font:14px 'Noto Sans KR',sans-serif}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== 아포칼립스 UI (격리구역 야전 단말기) ===== */
+:root{--amber:#d9a441;--red:#c8452e;--ink:#e0e2d2;--olive:#8a9a5a;--panel:rgba(13,15,11,.9);--line:rgba(138,154,90,.35);--hz:repeating-linear-gradient(-45deg,#d9a441 0 10px,#161610 10px 20px)}
+.pn{background:linear-gradient(180deg,rgba(22,25,18,.93),rgba(11,12,9,.93));border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.6);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.pn::before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+.pn::after{content:'';position:absolute;left:0;top:0;width:18px;height:18px;border-left:2px solid var(--amber);border-top:2px solid var(--amber);opacity:.7;pointer-events:none}
+.ui.pn h2,.win h2{font:26px/1.1 'Black Han Sans',sans-serif;color:var(--amber);letter-spacing:.02em;margin:0 0 6px;padding-left:12px;border-left:4px solid var(--amber)}
+.win{border-top:3px solid transparent;border-image:var(--hz) 1}
+.win p.s,.pn p.s{color:#a6aa92}
+#time b,.slot .wa,#ivG .gi .n,#hTxt,#bTxt{font-family:'Share Tech Mono','Orbitron',monospace!important}
+#time b{font-size:38px!important;letter-spacing:.04em;color:#e8c070;text-shadow:0 0 10px rgba(217,164,65,.55)}
+.slot{background:linear-gradient(#1a1d15,#101209);border:1px solid #3e4430;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
+.slot.ws.on{border-color:var(--amber);box-shadow:0 0 10px rgba(217,164,65,.45) inset}
+.bar{background:#0a0b08!important;border:1px solid #2e3324}
+#hBar{background:linear-gradient(90deg,#8a1e14,#c8452e)!important}
+.tabs button{background:#151810;border:1px solid #3e4430;color:#c8ccb4;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%)}
+.tabs button.on{border-color:var(--amber);color:#111;background:var(--amber)}
+.ov{background:radial-gradient(ellipse at center,rgba(8,10,6,.55),rgba(2,3,2,.94) 75%)}
+.ov::after{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);z-index:0}
+.ov .pn{z-index:1;padding:30px 34px 28px;position:relative}
+.ov h1{font:46px/1.05 'Black Han Sans',sans-serif;color:#e8c070;text-shadow:0 2px 0 #3a2a0a,0 0 18px rgba(217,164,65,.35);letter-spacing:.03em}
+.ov p{color:#b4b8a0}
+.ov button{background:var(--amber);color:#14140c;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));transition:filter .15s,transform .1s}
+.ov button:hover:not(:disabled){filter:brightness(1.15);transform:translateY(-1px)}
+.ov button.sec{background:#161910;color:var(--ink);border:1px solid #4e5838}
+.ov .sw button.ins{background:#151810;border:1px solid #3e4430}
+.ov .sw button.on{border-color:var(--amber)!important;outline:2px solid var(--amber)}
+#dlg{border-left:4px solid var(--olive)}#dlg h3{font:20px 'Black Han Sans',sans-serif;color:var(--amber)}
+#dlgO button{background:#161910;border:1px solid #4e5838;color:var(--ink);clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}#dlgO button:hover{border-color:var(--amber);color:var(--amber)}
+.win button:not(.x){background:#1a1d14;border:1px solid #4e5838;color:var(--ink)}.win button:not(.x):hover{border-color:var(--amber);color:var(--amber)}
+#start .pn{max-width:660px;padding-top:44px}
+#start .pn .hz{position:absolute;left:0;right:0;top:0;height:14px;background:var(--hz);opacity:.85}
+#start .tag{display:inline-block;font:700 12px 'Share Tech Mono',monospace;color:#14140c;background:var(--olive);padding:2px 8px;margin-bottom:10px;letter-spacing:.12em}
+#start h1{font-size:64px;margin-bottom:2px}#start .sub{font:16px 'Black Han Sans',sans-serif;color:#a6b07a;letter-spacing:.06em;margin-bottom:16px}
+#start .warn{border:1px solid #6a2a1c;background:rgba(80,20,10,.35);color:#e8b8a0;font-size:13px;padding:8px 12px;margin:10px 0}
+#bgv{filter:saturate(.35) brightness(.55) contrast(1.15) sepia(.25)}
+.gbook{background:linear-gradient(180deg,#1e2218,#12140e)!important;color:#d8dcc8!important;border:1px solid #4e5838!important;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.gbook h4{color:var(--amber)!important}.gbook .gsub{color:#8a9070!important}.gbook *{border-color:#3e4430}.gbook b{color:#e8c070!important}.gbook button{background:#161910!important;color:#c8ccb4!important;border:1px solid #3e4430!important}.gbook button.on{background:var(--amber)!important;color:#14140c!important}
 </style>
 </head>
 <body>
@@ -283,10 +321,12 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
 <div id="tip" class="pn"></div>
 <div id="ghost"></div>
 
-<video id="bgv" src="bg.mp4" autoplay muted loop playsinline preload="auto"></video><div id="start" class="ov"><div class="pn">
-  <h1>프롬 길드</h1>
-  <p>미사일이 떨어진 뒤의 낙성대. 삼거리 앞 건물은 2층부터 통째로 날아가고 1층만 남았다. 그 지하에 마지막 생존자들의 <b style="color:var(--amber)">길드합주실</b>이 있다.</p>
-  <p>골목을 뒤져 재료를 모으고, 버크 훌리에게 악기와 방어구를 맞추고, 밤마다 몰려오는 놈들에게서 합주실을 지켜라.</p>
+<video id="bgv" src="bg.mp4" autoplay muted loop playsinline preload="auto"></video><div id="start" class="ov"><div class="pn"><div class="hz"></div>
+  <span class="tag">관악구 격리구역 · 생존자 통신망 접속</span>
+  <h1>프롬 길드</h1><div class="sub">감염 발생 47일째 · 관악구는 장벽에 갇혔다</div>
+  <p>서울에 하메팀이 퍼졌고, 군은 관악구 둘레에 장벽을 세워 구역째 봉쇄했다. 낙성대 삼거리 건물의 지하, <b style="color:var(--amber)">길드합주실</b>에 마지막 생존자들이 모여 있다.</p>
+  <p>낮에는 골목을 뒤져 식량·물·탄약·고철을 모으고, 서울촌놈의 작전을 수행해 장벽 밖 군 진지와 연락을 이어 가라. 밤이 오면 놈들이 몰려온다. 합주실을 지켜라.</p>
+  <div class="warn">⚠ 경고: 물리면 끝이다. 소리를 내면 놈들이 몰려온다.</div>
   <p id="loginMsg" style="font-size:13px;color:#cfc4ab">지도 불러오는 중…</p>
   <div class="row"><button id="gLogin" disabled>Google로 로그인</button><button id="guest" class="sec" disabled>게스트로 시작</button></div>
   <p style="font-size:12px;color:#8f866f;margin-top:12px">게스트는 이 기기에서만 같은 계정으로 이어져요. 계정 하나에 캐릭터를 3개까지 만들 수 있어요.</p></div></div>
@@ -1228,7 +1268,7 @@ const cds={};
 function newGame(){zombies=[];QST.list=[];G&&(G.wb=null);for(const [,o] of QFX)OUT.remove(o.g);QFX.clear();setTimeout(()=>{if(MP.role!=='client'&&FS)qInit();},0);zshots.forEach(q=>q.f&&killFx(q.f));zshots=[];puddles.forEach(q=>scene.remove(q.mesh));puddles=[];sprites.forEach(killFx);sprites.length=0;amps.forEach(a=>scene.remove(a.mesh));amps=[];shots.forEach(s=>s.f&&killFx(s.f));shots=[];zones.forEach(z=>scene.remove(z.mesh));zones=[];timers=[];floats=[];
   G={phase:'day',pi:0,t:PH[0].dur,day:1,night:0,kills:0,base:2000,baseMax:2000,spawnT:3,fpT:0,pileT:0};
   Object.assign(player,{search:null,dead:0,dest:null,target:null,leap:null,recall:0,shield:0,lootT:null,npcT:null,buffs:{haste:0,dmgup:0,regen:0}});
-  for(const k in cds)delete cds[k];if(inVan)exitVan();else if(inside)exitInterior(true);player.pos.copy(spawnPoint());player.hp=stat().maxHp;resetPiles();banner('아침 6시 — 골목에서 재료를 모아라');}
+  for(const k in cds)delete cds[k];if(inVan)exitVan();else if(inside)exitInterior(true);player.pos.copy(spawnPoint());player.hp=stat().maxHp;resetPiles();banner('아침 6시 — 골목에서 물자를 모아라');}
 function spawnPoint(){N=O;let c=-1;for(let k=0;k<12;k++){c=nearestWalk(Math.floor(gx(STUDIO.entry.x+STUDIO.edir[0]*3))+ri(-2,2),Math.floor(gz(STUDIO.entry.z+STUDIO.edir[1]*3))+ri(-2,2));if(Math.hypot(wx(c%O.GW+.5)-STUDIO.entry.x,wz(((c/O.GW)|0)+.5)-STUDIO.entry.z)>2.8)break;}return new THREE.Vector3(wx(c%O.GW+.5),0,wz(((c/O.GW)|0)+.5));}
 
 /* ================= 사운드 (브라우저에서 직접 합성) ================= */
@@ -2687,7 +2727,7 @@ async function showChars(note){$('start').classList.add('hide');$('create').clas
   try{await loadChars();}catch(e){$('acctLine').textContent='캐릭터를 불러오지 못했어요: '+(e.message||e);}renderSlots();}
 function renderSlots(){const box=$('slotsC');box.innerHTML='';
   for(let sl=1;sl<=3;sl++){const c=ACCT.chars.find(x=>x.slot===sl);const d=document.createElement('div');d.className='cc'+(c&&ACCT.sel&&ACCT.sel.id===c.id?' sel':'');
-    if(c){const w=c.data&&c.data.eq&&c.data.eq.weapon;d.innerHTML=`<canvas width="48" height="64"></canvas><b>${esc(c.name)}</b><span>${w?CLASS_INFO[w.cls].name+' · '+esc(w.name):'맨손'}</span><button class="sec" data-del>삭제</button>`;
+    if(c){const w=c.data&&c.data.eq&&c.data.eq.weapon;d.innerHTML=`<canvas width="48" height="64"></canvas><b>${esc(c.name)}</b><span>${w?CLASS_INFO[w.cls].name+' · '+esc(((g=>g&&GBY[g]?GBY[g].n:'')((c.data.ld&&c.data.ld.w&&c.data.ld.w.find(x=>x))||STARTER[w.cls][0]))):'맨손'}</span><button class="sec" data-del>삭제</button>`;
       {let eq={};try{const dd=JSON.parse(JSON.stringify(c.data||{}));if(dd.eq){migrateSave(dd);eq=dd.eq;}}catch(e){}drawChar3D(d.querySelector('canvas'),c.look,eq);}d.onclick=e=>{if(e.target.closest('[data-del]')){askDelete(c);return;}ACCT.sel=c;renderSlots();};d.ondblclick=e=>{if(!e.target.closest('[data-del]'))startWith(c);};}
     else{d.innerHTML=`<b style="font-size:44px;color:#6a5a3a;line-height:1">+</b><span>빈 슬롯 ${sl}</span><span>새 캐릭터 만들기</span>`;d.onclick=()=>openCreate(sl);}
     box.appendChild(d);}
