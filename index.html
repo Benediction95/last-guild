@@ -518,7 +518,7 @@ function buildWorld(){
   // 바닥
   const PX=4,cw=GW*PX,chh=GH*PX,cv=document.createElement('canvas');cv.width=cw;cv.height=chh;const g=cv.getContext('2d');const id=g.createImageData(cw,chh),D=id.data;
   const top7=new Int16Array(GW).fill(-1),bot7=new Int16Array(GW).fill(-1);for(let i=0;i<GW;i++)for(let j=0;j<GH;j++)if(cls[idx(i,j)]===7){if(top7[i]<0)top7[i]=j;bot7[i]=j;}
-  const BASE={0:[8,9,12],1:[64,65,68],2:[78,78,80],3:[90,84,72],4:[44,52,34],5:[168,150,112],6:[90,88,84],7:[58,59,62]};
+  const BASE={0:[8,9,12],1:[64,65,68],2:[74,75,78],3:[98,98,96],4:[44,52,34],5:[168,150,112],6:[90,88,84],7:[58,59,62]};
   for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const c=idx(i,j),k=cls[c],base=BASE[k],isRoad=k===1||k===2||k===7;
     const nb=(di,dj)=>{const ni=i+di,nj=j+dj;return ni<0||nj<0||ni>=GW||nj>=GH?0:cls[idx(ni,nj)];};
     const eN=isRoad&&nb(0,-1)===6,eS=isRoad&&nb(0,1)===6,eW=isRoad&&nb(-1,0)===6,eE=isRoad&&nb(1,0)===6;
@@ -528,6 +528,10 @@ function buildWorld(){
     if(k===7&&top7[i]>=0){const mid=(top7[i]+bot7[i]+1)/2*PX,band=(bot7[i]-top7[i]+1)*PX;
       const put=(yy,col)=>{for(let x=0;x<PX;x++){const py=Math.round(yy);if(py<j*PX||py>=(j+1)*PX)continue;const o=(py*cw+i*PX+x)*4;D[o]=col[0];D[o+1]=col[1];D[o+2]=col[2];}};
       if(hash(i*3)>.12){put(mid-2,[190,160,60]);put(mid+1,[190,160,60]);}if((i%6)<3){[.25,.75].forEach(f=>put(top7[i]*PX+band*f,[200,198,190]));}}}
+  // 큰길 횡단보도: 옆길이 큰길을 건너는 자리 양쪽 끝에 흰 줄무늬
+  {const isR=(i,j)=>j>=0&&j<GH&&(cls[idx(i,j)]===1||cls[idx(i,j)]===2);const cross=new Uint8Array(GW);for(let i=0;i<GW;i++)if(top7[i]>=0&&isR(i,top7[i]-1)&&isR(i,bot7[i]+1))cross[i]=1;
+    const zebra=i=>{for(let j=top7[i];j<=bot7[i];j++){if(cls[idx(i,j)]!==7)continue;for(let y=0;y<PX;y++)for(let x=0;x<PX;x++){const py=j*PX+y;if((py>>1)%2)continue;const o=(py*cw+i*PX+x)*4;D[o]=212;D[o+1]=210;D[o+2]=202;}}};
+    for(let i=0;i<GW;i++){if(!cross[i]||(i>0&&cross[i-1]))continue;let e=i;while(e+1<GW&&cross[e+1])e++;if(e-i<2)continue;for(let k=-3;k<0;k++)if(i+k>=0&&top7[i+k]>=0)zebra(i+k);for(let k=1;k<=3;k++)if(e+k<GW&&top7[e+k]>=0)zebra(e+k);}}
   g.putImageData(id,0,0);const gt=new THREE.CanvasTexture(cv);gt.magFilter=gt.minFilter=THREE.NearestFilter;gt.generateMipmaps=false;
   const gm=new THREE.MeshStandardMaterial({map:gt,roughness:1});
   gm.onBeforeCompile=sh=>{sh.uniforms.uDetail={value:detailTex};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP2;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWP2=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -536,6 +540,8 @@ function buildWorld(){
   const mm=new THREE.Matrix4(),q=new THREE.Quaternion(),sv=new THREE.Vector3(),pv=new THREE.Vector3(),col=new THREE.Color(),UP=new THREE.Vector3(0,1,0);
   // 나무
   const tp=[];for(let c=0;c<NN;c++)if(cls[c]===4&&hash(c*11)<.32)tp.push(c);
+  // 가로수: 큰길(남부순환로 등) 인도를 따라 일정 간격으로
+  for(let c=0;c<NN;c++){const k=cls[c];if(k!==2&&k!==3)continue;const i=c%GW,j=(c/GW)|0;if(i%6)continue;let adj7=false,adjB=false;for(const [a,b] of [[0,1],[0,-1],[1,0],[-1,0]]){const ni=i+a,nj=j+b;if(ni<0||nj<0||ni>=GW||nj>=GH)continue;const t=cls[idx(ni,nj)];if(t===7)adj7=true;if(t===6)adjB=true;}if(adj7&&Math.hypot(i-SX,j-SY)>6)tp.push(c);}
   const can=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.4,0),STD('#ffffff',{flatShading:true}),tp.length),tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.26,2.4,5),STD('#3a2c22'),tp.length);
   tp.forEach((c,k)=>{const i=c%GW,j=(c/GW)|0,x=wx(i+.2+hash(c)*.6),z=wz(j+.2+hash(c*3)*.6),s=.8+hash(c*5)*.8;q.setFromAxisAngle(UP,hash(c*9)*6);sv.set(s,s*(.9+hash(c*2)*.5),s);pv.set(x,2.4+s*.9,z);mm.compose(pv,q,sv);can.setMatrixAt(k,mm);
     col.set(hash(c*21)<.15?'#6e6450':['#3f5a32','#4a6638','#35502c','#566e3c'][(hash(c*23)*4)|0]);can.setColorAt(k,col);sv.set(1,1,1);pv.set(x,1.2,z);mm.compose(pv,q,sv);tr.setMatrixAt(k,mm);});
@@ -779,7 +785,7 @@ Object.assign(sun.shadow.camera,{left:-46,right:46,top:46,bottom:-46,near:1,far:
 const pLight=new THREE.PointLight('#ffd6a0',0,17,2);scene.add(pLight);
 scene.fog=new THREE.Fog('#a39d8a',115,240);
 const C=h=>new THREE.Color(h);
-const DAYC={bg:C('#9e9883'),sun:C('#ffe2b4'),hs:C('#cfc8b4'),hg:C('#3a3428')},NIGHTC={bg:C('#05070d'),sun:C('#5a74b0'),hs:C('#27324a'),hg:C('#0a0a0c')};
+const DAYC={bg:C('#98988f'),sun:C('#fff0dc'),hs:C('#c8c8c2'),hg:C('#34322e')},NIGHTC={bg:C('#05070d'),sun:C('#5a74b0'),hs:C('#27324a'),hg:C('#0a0a0c')};
 
 /* ================= 캐릭터 ================= */
 const UG={cyl:new THREE.CylinderGeometry(1,.8,1,8),sph:new THREE.SphereGeometry(1,12,9),box:new THREE.BoxGeometry(1,1,1),hair:new THREE.SphereGeometry(1,12,7,0,Math.PI*2,0,Math.PI*.56)};
@@ -2751,7 +2757,7 @@ function updHUD(){const isN=G.phase==='night'||G.phase==='dusk',s=Math.ceil(G.t)
 /* ================= 미니맵 / 월드맵 ================= */
 let mapCv=null,imapCv=null;
 function buildMapCanvas(){mapCv=document.createElement('canvas');mapCv.width=O.GW;mapCv.height=O.GH;const g=mapCv.getContext('2d'),id=g.createImageData(O.GW,O.GH),D=id.data;
-  const col={0:[6,7,10],1:[96,96,100],2:[120,120,122],3:[90,84,72],4:[40,70,38],5:[176,156,116],7:[84,84,90]};
+  const col={0:[6,7,10],1:[96,96,100],2:[120,120,122],3:[118,118,116],4:[40,70,38],5:[176,156,116],7:[84,84,90]};
   for(let c=0;c<O.GW*O.GH;c++){let v=cls[c]===6?(MAP.bidA?MAP.bcol[MAP.bidA[c]]||[90,90,90]:MAP.pal[pal[c]]).map(x=>x*.62):col[cls[c]];if(lotOf[c]===STUDIO_LOT)v=[240,150,60];D[c*4]=v[0];D[c*4+1]=v[1];D[c*4+2]=v[2];D[c*4+3]=255;}g.putImageData(id,0,0);
   imapCv=document.createElement('canvas');imapCv.width=IMAP.W;imapCv.height=IMAP.H;const h=imapCv.getContext('2d');const cc={'#':'#1a1a1c','.':'#9a9b9d','s':'#444','E':'#f0b45a','R':'#a27a52','1':'#a27a52','2':'#9a7450','3':'#a8805a','x':'#5a4636','D':'#c8c8c8','O':'#d8dadc','G':'#bfe6f2','M':'#3a4a6a','L':'#b08a62','C':'#e8e8e6','k':'#7a6a58','W':'#ffb35a'};
   for(let j=0;j<IMAP.H;j++)for(let i=0;i<IMAP.W;i++){h.fillStyle=cc[IMAP.g[j][i]]||'#6a6a6a';h.fillRect(i,j,1,1);}}
