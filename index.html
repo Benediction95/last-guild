@@ -1117,6 +1117,7 @@ let S={bag:Array(30).fill(null),eq:{weapon:null,hat:null,top:null,pants:null,sho
 Object.keys(MATS).forEach(k=>S.mats[k]=0);
 function rollRar(){const r=Math.random();return r<.04?3:r<.15?2:r<.4?1:0;}
 let FORCE_RAR=null;
+function rndCls(){const cs=Object.keys(CLASS_INFO);return cs[ri(0,cs.length-1)];}
 function makeItem(kind,tier,c,name){const rar=FORCE_RAR!=null?FORCE_RAR:rollRar(),m=RAR[rar].m,it={uid:S.uid++,kind,tier,rar,up:0};
   if(kind==='weapon'){it.cls=c;it.atk=Math.round(([16,24,34,46,60][tier]+Math.random()*([4,5,7,9,12][tier]))*m);const pool=SKILL_DB[c].map(s=>s.id);const pick=[];while(pick.length<4){const id=pool[(Math.random()*pool.length)|0];if(!pick.includes(id))pick.push(id);}it.skills=pick;it.name=WNAMES[c][tier];}
   else if(SLOTS.includes(kind)){const w=SLOTW[kind];it.def=Math.max(1,Math.round([3,6,10,15,22][tier]*w*m*rnd(.9,1.1)));it.hp=Math.round([20,40,65,95,130][tier]*w*m*rnd(.9,1.1));it.name=ANAMES[kind][tier];}
@@ -1919,8 +1920,8 @@ function bossLoot(z){if(MP.role==='client')return;const T=ZT[z.kind],tot=z.max||
 function brSummary(m){sysMsg(`🎲 [${m.n}] 보상 추첨 — 기여한 사람 ${m.c}명 (피해를 충분히 넣은 사람만)`);}
 function brApply(r,k){const T=ZT[k],got=[];let best=-1;
   if(r.m){const d=T.wb?{scrap:12,elec:5,amp:3,[T.rare||'amp']:2}:{scrap:6+r.n*2,wood:4,elec:2+r.n,amp:r.n>=3?1:0};addMats(d);got.push('재료 꾸러미');}
-  if(r.g!=null){const ks=['weapon','hat','top','pants','shoes'],kk=ks[ri(0,4)];const tr=T.wb?4:Math.min(4,2+Math.floor((r.n||1)/2));FORCE_RAR=r.g;let it;try{it=kk==='weapon'?makeItem('weapon',tr,S.cls||'guitar'):makeItem(kk,tr);}finally{FORCE_RAR=null;}if(addItem(it)){got.push(`[${RAR[it.rar].n}] ${it.name}`);best=Math.max(best,it.rar);}}
-  if(r.l){const ks=['weapon',...SLOTS],kk=ks[ri(0,4)];const L=makeLegend(kk,S.cls||'guitar');if(addItem(L)){got.push(`★[레전더리] ${L.name}`);best=4;banner(`★ 레전더리 획득! ${L.name}`);camShake=.3;sfx.horn&&sfx.horn();}}
+  if(r.g!=null){const ks=['weapon','hat','top','pants','shoes'],kk=ks[ri(0,4)];const tr=T.wb?4:Math.min(4,2+Math.floor((r.n||1)/2));FORCE_RAR=r.g;let it;try{it=kk==='weapon'?makeItem('weapon',tr,rndCls()):makeItem(kk,tr);}finally{FORCE_RAR=null;}if(addItem(it)){got.push(`[${RAR[it.rar].n}] ${it.name}`);best=Math.max(best,it.rar);}}
+  if(r.l){const ks=['weapon',...SLOTS],kk=ks[ri(0,4)];const L=makeLegend(kk,rndCls());if(addItem(L)){got.push(`★[레전더리] ${L.name}`);best=4;banner(`★ 레전더리 획득! ${L.name}`);camShake=.3;sfx.horn&&sfx.horn();}}
   save();
   if(!got.length){sysMsg(`🎲 [${T.n}] 보상 추첨… 이번엔 꽝! 다음 기회에`);floatTxt(player.pos.clone().setY(3.4),'꽝…','#aaa');return;}
   const m={t:'brn',who:MYNAME,b:T.n,txt:got.join(', '),rar:best,top:r.top};
@@ -2018,7 +2019,7 @@ function killZombie(z,noBoom,by){if(z.dead)return;z.dead=true;z.deadT=0;if((ZT[z
 
 function zReward(kind){G.kills++;legKill();const z={kind};
   {const rr=ZRARE[z.kind];if(rr&&Math.random()<rr[1])addMats({[rr[0]]:1});}
-  if(z.kind==='conductor'){if(Math.random()<.08){const ks=['weapon',...SLOTS],k=ks[ri(0,4)],cs=Object.keys(CLASS_INFO);const L=makeLegend(k,S.cls||cs[ri(0,4)]);if(addItem(L)){banner(`★ 레전더리 획득! ${L.name}`);sysMsg(`★ 레전더리 [${L.name}] 획득!`);camShake=.3;sfx.horn&&sfx.horn();}}const it=lootItem(4);addItem(it);addMats({amp:ri(1,3),elec:ri(2,4),string:ri(2,3),baton:1,speaker:ri(0,1)});addSup({can:1,ion:1});sysMsg(`지휘자 처치! [${RAR[it.rar].n}] ${it.name} 획득`);banner('지휘자를 쓰러뜨렸다');return;}
+  if(z.kind==='conductor'){if(Math.random()<.08){const ks=['weapon',...SLOTS],k=ks[ri(0,4)],cs=Object.keys(CLASS_INFO);const L=makeLegend(k,rndCls());if(addItem(L)){banner(`★ 레전더리 획득! ${L.name}`);sysMsg(`★ 레전더리 [${L.name}] 획득!`);camShake=.3;sfx.horn&&sfx.horn();}}const it=lootItem(4);addItem(it);addMats({amp:ri(1,3),elec:ri(2,4),string:ri(2,3),baton:1,speaker:ri(0,1)});addSup({can:1,ion:1});sysMsg(`지휘자 처치! [${RAR[it.rar].n}] ${it.name} 획득`);banner('지휘자를 쓰러뜨렸다');return;}
   if(ZDROP[z.kind]&&Math.random()<.3){const d=ZDROP[z.kind]();for(const k in d)d[k]=Math.ceil(d[k]*.6);addMats(d);return;}
   if(Math.random()<.12){const r=Math.random();addMats(r<.5?{scrap:ri(1,2)}:r<.75?{cloth:1,wire:ri(0,1)}:r<.95?{elec:1}:{amp:1});}}
 function damagePlayer(d){if(player.dead||player.carried)return;if(player.search){player.search=null;floatTxt(player.pos.clone().setY(3.4),'수색 중단!','#ff9a7a');}const st=stat();d=Math.round(d*(1-st.def/(st.def+30))*(player.guardT>0?.3:1));ENV.hurt=Math.min(1,ENV.hurt+d/st.maxHp*5);if(player.shield>0){const a=Math.min(player.shield,d);player.shield-=a;d-=a;}
@@ -2704,7 +2705,7 @@ function onWB(m){const T=ZT[m.k];if(!T)return;
   if(m.ev==='gone'){sysMsg(`월드보스 [${T.n}]가 어둠 속으로 사라졌다…`);banner(`${T.n}가 사라졌다`);G.wb=null;}
   if(m.ev==='kill'){G.wb=null;banner(`★ 월드보스 ${T.n} 처치! ★`);sysMsg(`★ ${m.n}님이 월드보스 [${T.n}]를 쓰러뜨렸다! 기여한 사람들에게 보상 추첨!`);camShake=.35;}}
 function wbReward(k){const T=ZT[k];addMats({scrap:20,elec:8,amp:4,[T.rare||'amp']:T.rare==='baton'?2:3});const it=lootItem(4);addItem(it);sysMsg(`보상: [${RAR[it.rar].n}] ${it.name}`);
-  if(Math.random()<.2){const ks=['weapon',...SLOTS],kk=ks[ri(0,4)];const L=makeLegend(kk,S.cls||'guitar');if(addItem(L)){banner(`★ 레전더리 획득! ${L.name}`);sysMsg(`★ 월드보스 보상으로 레전더리 [${L.name}] 획득!`);}}save();}
+  if(Math.random()<.2){const ks=['weapon',...SLOTS],kk=ks[ri(0,4)];const L=makeLegend(kk,rndCls());if(addItem(L)){banner(`★ 레전더리 획득! ${L.name}`);sysMsg(`★ 월드보스 보상으로 레전더리 [${L.name}] 획득!`);}}save();}
 function wbLeft(){return G.phase==='day'?G.t+PH[1].dur:G.phase==='dusk'?G.t:0;}
 function wbTick(dt){if(G.wbPh!==G.phase){G.wbPh=G.phase;if(G.phase==='day'){G.wbT=rnd(40,160);G.wbDone=false;}}
   if(G.phase==='day'&&!G.wbDone&&!G.wb){G.wbT-=dt;if(G.wbT<=0){G.wbDone=true;spawnWB();}}
@@ -2752,7 +2753,7 @@ function qHandle(from,nm,op,id,x,z){const q=QST.list.find(q=>q.id===id);if(!q)re
   else if(op==='del'&&q.st==='carry'&&q.carrier===from){const done={id:q.id,item:q.item,ic:q.ic,rew:q.rew,n:nm};QST.list=QST.list.filter(o=>o!==q);const nq=genQuest(q.band);if(nq)QST.list.push(nq);if(MP.role==='host')bcast({t:'qd',q:done});qDone(done);}
   else return;qPush();}
 function qDone(d){banner(`📜 합동 의뢰 완료! ${d.ic} ${d.item}`);sysMsg(`📜 ${d.n}님이 [${d.item}]를 서울촌놈에게 전달! 모두에게 보상: ${qRewText(d.rew)}`);addMats(d.rew.mats);
-  if(d.rew.gear){const k=['weapon','hat','top','pants','shoes','acc'][ri(0,5)];const it=k==='weapon'?makeItem('weapon',d.rew.gear,S.cls||'guitar'):makeItem(k,d.rew.gear);addItem(it);sysMsg(`보상 장비: [${RAR[it.rar].n}] ${it.name}`);}sfx.coin&&sfx.coin();save();}
+  if(d.rew.gear){const k=['weapon','hat','top','pants','shoes','acc'][ri(0,5)];const it=k==='weapon'?makeItem('weapon',d.rew.gear,rndCls()):makeItem(k,d.rew.gear);addItem(it);sysMsg(`보상 장비: [${RAR[it.rar].n}] ${it.name}`);}sfx.coin&&sfx.coin();save();}
 function myCarry(){return QST.list.find(q=>q.st==='carry'&&q.carrier===myId());}
 // 세상에 놓인 의뢰 물건 (빛 기둥 + 상자)
 const QFX=new Map();
