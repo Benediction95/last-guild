@@ -2273,7 +2273,7 @@ const GUIDE=[
  ['보스',`<h5>💀 월드보스 6마리</h5><ul><li>낮에 맵 어딘가에 갑자기 나타나요. 알림이 뜨고 <b>지도에 ☠로 표시</b>돼요.</li><li>밤이 오면 사라져요. 그 전에 잡아야 해요!</li><li>아주 단단해서 <b>3명 이상</b>이 같이 붙어야 잡을 수 있어요.</li><li>쓰러뜨리면 보상 추첨과 🧬 유전자 데이터.</li></ul>`],
  ['지역',`<h5>🗺 위험 구역</h5><p>합주실에서 멀어질수록 놈들이 세지고 물자가 많이 나와요.</p><ul><li><b style="color:#3a8a2a">안전권</b> → <b style="color:#b08a10">주택가 골목</b> → <b style="color:#c0600a">낙성대 외곽</b> → <b style="color:#c02a1a">사지(死地)</b></li><li>맵 끝에는 군 진지 3곳(관악 경계 진지 · 남부 봉쇄선 진지 · 관악산 검문소)이 있어요.</li></ul>`],
  ['같이',`<h5>🤝 함께 하기</h5><ul><li>작전 본부에서 <b>작전 만들기</b>로 작전을 열어요 (최대 30명, 암호 가능).</li><li>다른 대원 옆에서 <b>F</b>를 누르면 거래할 수 있어요. 가방 물건과 <b>총</b>도 주고받아요.</li><li>쓰러지면 10초 뒤 합주실 앞에서 일어나요. 그동안 놈들이 몰려와 먹어요…</li></ul>`],
- ['팁',`<h5>💡 작은 팁</h5><ul><li>총소리는 놈들을 끌어모아요. 소음기가 있으면 훨씬 조용해요.</li><li>앉아서 천천히 움직이면 잘 안 들켜요. 화면 아래 눈 아이콘이 들킴 정도예요.</li><li>밤이 오기 전에 고철로 입구를 보강하고 포탑을 세워 두세요.</li><li>합주실 앞 <b>기관총 3대</b>는 F로 올라타 쏴요. 탄약 무제한!</li><li>길드 밴 <b>외관 꾸미기</b>에서 지붕 자동 포탑 10종을 달 수 있어요. 차 근처 놈들을 알아서 쏴요.</li><li>PC는 크롬에서 F11 전체화면을 권장해요.</li></ul>`]];
+ ['팁',`<h5>💡 작은 팁</h5><ul><li>총소리는 놈들을 끌어모아요. 소음기가 있으면 훨씬 조용해요.</li><li>앉아서 천천히 움직이면 잘 안 들켜요. 화면 아래 눈 아이콘이 들킴 정도예요.</li><li>밤이 오기 전에 고철로 입구를 보강하고 포탑을 세워 두세요.</li><li>합주실 앞과 양옆 <b>기관총 5대</b>는 F로 올라타 쏴요. 탄약 무제한!</li><li>길드 밴 <b>외관 꾸미기</b>에서 지붕 자동 포탑 10종을 달 수 있어요. 차 근처 놈들을 알아서 쏴요.</li><li>PC는 크롬에서 F11 전체화면을 권장해요.</li></ul>`]];
 function initGuide(){document.querySelectorAll('[data-g]').forEach(el=>{let pg=0;
   el.innerHTML='<h4>📘 생존 가이드북</h4><div class="gsub">관악구 격리구역 · 생존자 필독</div><div class="gpc">💻 PC는 <b>크롬</b>으로 접속해서 <b>F11</b>을 눌러 <b>전체화면</b>으로 하는 걸 권장해요!</div><div class="gtabs"></div><div class="gpage"></div><div class="gnav"><span class="gb" data-d="-1">◀ 이전</span><span class="gn"></span><span class="gb" data-d="1">다음 ▶</span></div>';
   const tb=el.querySelector('.gtabs'),pgEl=el.querySelector('.gpage'),num=el.querySelector('.gnav .gn');
@@ -2769,8 +2769,8 @@ function inSmoke(x,z){return SMOKES.some(q=>Math.hypot(x-q.x,z-q.z)<q.r);}
 /* ---- 합주실 앞 거치 기관총 3정 (탄약 무제한, F로 잡기) ---- */
 const MGN=[];
 function nestInit(){if(MGN.length||!window.MDL||!MDL.ok||!STUDIO.edir)return;N=O;const E=STUDIO.entry,ed=new THREE.Vector3(STUDIO.edir[0],0,STUDIO.edir[1]).normalize(),sd=new THREE.Vector3(-ed.z,0,ed.x);
-  for(const [f,k] of [[8,-6.5],[9.5,0],[8,6.5]]){let x=E.x+ed.x*f+sd.x*k,z=E.z+ed.z*f+sd.z*k;const c=nearestWalk(Math.floor(gx(x)),Math.floor(gz(z)),4);if(c>=0){x=wx(c%O.GW+.5);z=wz(((c/O.GW)|0)+.5);}
-    const g=MDL.veh(['nest','mggun']);const face=Math.atan2(x-E.x,z-E.z);g.position.set(x,0,z);g.rotation.y=face;OUT.add(g);MGN.push({x,z,face,g,gun:g.userData.N.mggun,cd:0,yaw:0});}}
+  for(const [f,k,sdir] of [[8,-6.5,0],[9.5,0,0],[8,6.5,0],[4,-12,-1],[4,12,1]]){let x=E.x+ed.x*f+sd.x*k,z=E.z+ed.z*f+sd.z*k;const c=nearestWalk(Math.floor(gx(x)),Math.floor(gz(z)),4);if(c>=0){x=wx(c%O.GW+.5);z=wz(((c/O.GW)|0)+.5);}
+    const g=MDL.veh(['nest','mggun']);const face=sdir?Math.atan2(sd.x*sdir+ed.x*.35,sd.z*sdir+ed.z*.35):Math.atan2(x-E.x,z-E.z);g.position.set(x,0,z);g.rotation.y=face;OUT.add(g);MGN.push({x,z,face,g,gun:g.userData.N.mggun,cd:0,yaw:0});}}
 function mgMount(n){player.mount=n;CROUCH=false;player.dest=null;const bx=n.x-Math.sin(n.face)*.75,bz=n.z-Math.cos(n.face)*.75;player.pos.set(bx,0,bz);floatTxt(player.pos.clone().setY(3.2),'거치 기관총 · 탄약 무제한 · F로 내리기','#ffd27a');sfx.equip&&sfx.equip();}
 function mgUnmount(){if(!player.mount)return;player.mount=null;if(GUNM)GUNM.visible=true;}
 function mgTick(dt){nestInit();for(const n of MGN){n.g.visible=!inside;n.cd-=dt;}const n=player.mount;if(!n)return;if(inside||player.dead||player.carried){mgUnmount();return;}
