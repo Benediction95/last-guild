@@ -1481,8 +1481,7 @@ function goTo(p,mark){const i=Math.floor(gx(p.x)),j=Math.floor(gz(p.z));if(i<0||
   player.dest=exact?new THREE.Vector3(p.x,0,p.z):new THREE.Vector3(wx(c%N.GW+.5),0,wz(((c/N.GW)|0)+.5));bfs(curFD(),[c],2500);player.recall=0;if(mark)clickMark(player.dest);}
 addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
 glc.addEventListener('mousedown',e=>{if(state==='play'&&!inside&&e.button===2){AIM=true;return;}if(e.button!==0||state!=='play')return;ac();if(!inside){FIRE=true;mDown=false;closeDlg();return;}mDown=false;closeDlg();player.vanGo=0;if(inVan&&DEC.on&&(DEC.sel||DEC.rm)){decClick();return;}if(!inside&&!player.carried){const dh=drPick();if(dh){drOpen(dh);return;}}if(!inside&&!player.carried&&VANPOS){const [vx,vy]=project(tmp.set(VANPOS.x,1.2,VANPOS.z));if(Math.hypot(mouse.x-vx,mouse.y-vy)<55){player.vanGo=1;player.target=null;goTo(new THREE.Vector3(VANPOS.door.x,0,VANPOS.door.z),true);floatTxt(player.pos.clone().setY(3.4),'차량으로 이동','#ffd27a');return;}}
-  $('pmenu').classList.add('hide');{const z0=pickZombie(),o=z0?null:pickOther();if(o){openPMenu(o);return;}}
-  const n=pickNPC();if(n){if(Math.hypot(n.pos.x-player.pos.x,n.pos.z-player.pos.z)<(n.kind==='master'?3.8:3.2)){player.face=Math.atan2(n.pos.x-player.pos.x,n.pos.z-player.pos.z);openDlg(n);}else floatTxt(player.pos.clone().setY(3.2),'가까이 가서 F를 누르거나 클릭하세요','#a99f88');return;}});
+  $('pmenu').classList.add('hide');});
 addEventListener('mouseup',e=>{mDown=false;if(e.button===0)FIRE=false;if(e.button===2)AIM=false;});addEventListener('blur',()=>{FIRE=false;AIM=false;for(const k in KEYS)KEYS[k]=false;});
 glc.addEventListener('contextmenu',e=>e.preventDefault());
 glc.addEventListener('wheel',e=>{e.preventDefault();VIEW=clamp(VIEW+Math.sign(e.deltaY)*2,10,52);updateCam();},{passive:false});
@@ -1505,6 +1504,8 @@ addEventListener('keydown',e=>{if(state!=='play')return;if(!$('pause').classList
 
   
   if(e.code==='KeyF'&&!inside&&player.mount){mgUnmount();return;}
+  if(e.code==='KeyF'&&!inside&&!player.dead&&!player.carried&&!myCarry()){const q=QST.list.find(q=>q.st==='go'&&q.type!=='rescue'&&Math.hypot(q.x-player.pos.x,q.z-player.pos.z)<2.6);if(q){qAct('pick',q.id);return;}}
+  if(e.code==='KeyF'&&state==='play'&&!player.dead){let ob=null,od=2.2;for(const [id,o] of NET.others){if(!o.m.g.visible)continue;const d=Math.hypot(o.m.g.position.x-player.pos.x,o.m.g.position.z-player.pos.z);if(d<od){od=d;ob=Object.assign({id},o);}}if(ob&&!(inside&&NPCS.some(n=>Math.hypot(n.pos.x-player.pos.x,n.pos.z-player.pos.z)<od))){openPMenu(ob);return;}}
   if(e.code==='KeyF'&&!inside&&!player.dead&&!player.carried&&!player.mount){let nb=null,nd=2.4;for(const n of MGN){const d=Math.hypot(n.x-player.pos.x,n.z-player.pos.z);if(d<nd){nd=d;nb=n;}}if(nb){mgMount(nb);return;}}
   if(e.code==='KeyF'&&!inside&&!player.dead&&!player.carried){const p=player.pos;for(let i=0;i<CPS.length;i++){const c=CPS[i];if(Math.hypot(c.kx-p.x,c.kz-p.z)<3.5||(DR.ph==='wait'&&DR.from===i&&Math.hypot(c.x-p.x,c.z-p.z)<9)){drOpen({k:DR.ph==='wait'&&DR.from===i?'drone':'cp',i});return;}}if(VANPOS&&Math.hypot(VANPOS.door.x-p.x,VANPOS.door.z-p.z)<3.2){enterVan();return;}}
   if(e.code==='KeyF'&&!inside&&!player.dead&&!player.search){let b=null,bd=3.5;for(const pl of nearPiles){if(!pl.alive)continue;const d=Math.hypot(pl.x-player.pos.x,pl.z-player.pos.z);if(d<bd){bd=d;b=pl;}}if(b){player.dest=null;player.target=null;startSearch(b);}}
@@ -3239,7 +3240,7 @@ function qTick(dt){const t=performance.now()/1000;for(const [,o] of QFX){if(o.bo
   const mc=myCarry();
   if(!inside&&!player.dead&&!mc){for(const q of QST.list){if(q.st!=='go'||Math.hypot(q.x-player.pos.x,q.z-player.pos.z)>=2.4)continue;
       if(q.type==='rescue'){if(KEYS.KeyF){RHOLD=RHOLD&&RHOLD.id===q.id?RHOLD:{id:q.id,t:0};RHOLD.t+=dt;if(Math.random()<.1)floatTxt(player.pos.clone().setY(3.2),`설득 중… ${Math.round(RHOLD.t/1.6*100)}%`,'#7ae0ff');if(RHOLD.t>=1.6){RHOLD=null;qAct('pick',q.id);}}else if(!q.hint||t-q.hint>4){q.hint=t;floatTxt(player.pos.clone().setY(3.2),'F를 꾹 눌러서 따라오게 하기','#7ae0ff');}break;}
-      if(!q.pT||t-q.pT>1.5){q.pT=t;qAct('pick',q.id);break;}}}
+      if(!q.hint||t-q.hint>4){q.hint=t;floatTxt(player.pos.clone().setY(3.2),`F로 ${q.item} 챙기기`,'#ffd27a');}break;}}
   if(mc&&!inside&&!player.dead){if(mc.type==='data'){const o=OPS[mc.dest];if(o&&Math.hypot(o.x-player.pos.x,o.z-player.pos.z)<5){qAct('del',mc.id);}}
     else if(mc.type==='rescue'&&Math.hypot(STUDIO.entry.x-player.pos.x,STUDIO.entry.z-player.pos.z)<7){qAct('del',mc.id);}}
   opTick(dt);evacTick(dt);G.qtT=(G.qtT||0)-dt;if(G.qtT<=0){G.qtT=.5;updQTrack();}}
