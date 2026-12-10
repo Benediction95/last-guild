@@ -150,6 +150,7 @@ body.mobile .ov{align-items:flex-start;overflow-y:auto;touch-action:pan-y;-webki
 #wmc{display:block;width:100%;height:auto;cursor:crosshair;background:#07080b}
 #srch{position:fixed;left:50%;top:58%;transform:translateX(-50%);z-index:4;padding:8px 16px;display:none;font-weight:700;font-size:13px;min-width:200px;text-align:center}#srch .bar{height:5px;margin-top:5px}#srch .bar i{background:var(--amber)}
 #recall{position:fixed;left:50%;top:62%;transform:translateX(-50%);z-index:4;padding:8px 18px;display:none;font-weight:700}
+#bgv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;z-index:11;background:#0a0d14;pointer-events:none}#bgv.off{display:none}#start,#chars,#create,#lobby,#mkroom,#pwbox{background:rgba(3,4,7,.42)}
 .ov{position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;background:rgba(3,4,7,.86)}
 .ov .pn{max-width:620px;margin:16px;padding:30px 32px}
 #pause{z-index:30;background:rgba(3,4,7,.6)}#pause .pbtns button{background:#1c1912!important;color:var(--ink)!important;border:1px solid #6a5a3a!important}#pause .pbtns button:hover{border-color:var(--amber)!important;color:var(--amber)!important}#pause #pGo{background:var(--amber)!important;color:#111!important}#pause #pOut{color:#ff9a7a!important}.pbtns{display:flex;flex-direction:column;gap:10px}.pbtns button{background:#1c1912;border:1px solid #6a5a3a;color:var(--ink);padding:12px 18px;font:17px 'Black Han Sans',sans-serif;cursor:var(--cH);min-height:48px}
@@ -257,7 +258,7 @@ body.mobile .ov{align-items:flex-start;overflow-y:auto;touch-action:pan-y;-webki
 <div id="tip" class="pn"></div>
 <div id="ghost"></div>
 
-<div id="start" class="ov"><div class="pn">
+<video id="bgv" src="bg.mp4" autoplay muted loop playsinline preload="auto"></video><div id="start" class="ov"><div class="pn">
   <h1>낙성대 라스트 길드</h1>
   <p>미사일이 떨어진 뒤의 낙성대. 삼거리 앞 건물은 2층부터 통째로 날아가고 1층만 남았다. 그 지하에 마지막 생존자들의 <b style="color:var(--amber)">길드합주실</b>이 있다.</p>
   <p>골목을 뒤져 재료를 모으고, 버크 훌리에게 악기와 방어구를 맞추고, 밤마다 몰려오는 놈들에게서 합주실을 지켜라.</p>
@@ -2605,7 +2606,7 @@ function drawOverlay(){oc.clearRect(0,0,W,H);oc.textAlign='center';
 function render(){renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(postScene,postCam);drawOverlay();}
 
 let last=performance.now(),mmT=0;
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+function loop(now){{const v=$('bgv'),off=state==='play'||state==='over';if(v.classList.contains('off')!==off){v.classList.toggle('off',off);if(off)v.pause();else v.play().catch(()=>{});}}const dt=Math.min(.05,(now-last)/1000);last=now;
   updAuras(dt);updGearAnim();if(state==='play'){if(!PAUSED)update(dt);const hz=pickZombie(),hn=pickNPC(),hp=pickPile();glc.style.cursor=hz?'var(--cA)':(hn||hp)?'var(--cH)':'var(--cN)';
     hovRing.visible=!!(hz||hp)&&hz!==player.target;if(hz)hovRing.position.set(hz.pos.x,.09,hz.pos.z);else if(hp)hovRing.position.set(hp.x,.09,hp.z);
     tgtRing.visible=!!player.target;if(player.target)tgtRing.position.set(player.target.pos.x,.09,player.target.pos.z);
