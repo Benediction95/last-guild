@@ -2574,6 +2574,8 @@ function applySnap(buf){const v=new DataView(buf);if(v.getUint8(0)!==1)return;co
 function onMsg(from,m){if(m instanceof ArrayBuffer){if(MP.role==='client'&&from===MP.hostId)applySnap(m);return;}if(!m||!m.t)return;if(typeof m.t==='string'&&m.t.startsWith('tr_')){onTrade(from,m);return;}
   if(m.t==='tbarr'){tempBarr(m.x,m.z,new THREE.Vector3(m.ex,0,m.ez),m.l,true);if(MP.role==='host')bcast(m,false,from);return;}
   if(m.t==='qa'){if(MP.role==='host')qHandle(from,m.n||nameOf(from),m.op,m.id,m.x,m.z);return;}if(m.t==='qs'){if(MP.role==='client'){QST.list=m.L;qSync();}return;}if(m.t==='qd'){if(MP.role==='client')qDone(m.q);return;}if(m.t==='qm'){if(MP.role==='client')sysMsg(m.txt);return;}if(m.t==='wb'){if(MP.role==='client')onWB(m);return;}
+  if(MP.role==='host'&&m.t==='drq'){drHandle(from,m.n||nameOf(from),m.op,m.a,m.b);return;}
+  if(MP.role==='host'&&m.t==='brn'){m.who=m.who||nameOf(from);bcast(m);brNotice(m);return;}
   if(MP.role==='host'){const o=NET.others.get(from),p=peerOf(from);
     switch(m.t){case 'hello':if(MP.members.length>=(MP.room.max_players||30)+1){psend(p,{t:'full'});return;}sendState(from);updStatus();break;
       case 'me':onPos(Object.assign(m,{id:from}));p.pos={x:m.x,z:m.z};break;
@@ -2589,8 +2591,7 @@ function onMsg(from,m){if(m instanceof ArrayBuffer){if(MP.role==='client'&&from=
     case 'dr':onDr(m.s);break;
     case 'brw':brApply(m.r,m.k);break;
     case 'brs':brSummary(m);break;
-    case 'brn':if(MP.role==='host'){bcast(m);brNotice(m);}else brNotice(m);break;
-    case 'drq':if(MP.role==='host')drHandle(from,m.n,m.op,m.a,m.b);break;
+    case 'brn':brNotice(m);break;
     case 'state':if(m.van)onHostVan(m.van,m.vn);if(m.dr)onDr(m.dr);if(m.qs){QST.list=m.qs;qSync();}MP.ready=true;MP.diff=m.diff||0;resetPiles();for(const i of m.dead){const pl=piles[i];if(pl){pl.alive=false;setPile(pl,false);}}applyG(m,true);banner(`게임에 참가했다 · 난이도 ${DIFF[MP.diff].n}`);updStatus();break;
     case 'g':applyG(m);break;
     case 'ps':for(const q of m.l)onPos(q);break;
