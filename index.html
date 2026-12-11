@@ -1451,7 +1451,19 @@ const MOODS={
   inside:{bpm:96,prog:[[50,'m7'],[43,'d7'],[48,'M7'],[45,'d7']],rhodes:'..x.......x..x..',walk:true,brush:'....x.......x...',ride:'x..xx..xx..xx..x',vol:.9}};
 const MUS={mood:null,bus:null,step:0,t:0,timer:null};
 function musMood(){if(state==='menu'||state==='load')return 'lobby';if(inside)return 'inside';return G?G.phase:'day';}
-function musTick(){const a=AC;if(!a||!AUD.mus)return;const want=musMood();let fk=BGM_OF[want];bgmLoad('town');if(state==='play'&&!inside&&performance.now()<(MUS.hordeT||0)){bgmLoad('horde');if(BGMF.horde.buf)fk='horde';}if(want==='inside'&&!(typeof inVan!=='undefined'&&inVan)){if(MUS.inI==null)MUS.inI=(Math.random()*INSIDE_BGM.length)|0;const ik=INSIDE_BGM[MUS.inI%INSIDE_BGM.length];bgmLoad(ik);if(BGMF[ik].buf)fk=ik;}if(state==='play'&&typeof inVan!=='undefined'&&inVan){bgmLoad('van');if(BGMF.van.buf)fk='van';}if(performance.now()>(MUS.t0||(MUS.t0=performance.now()))+15000||fk==='war')bgmLoad('war');
+// 밖에서 평소에는 음악 없이 고요한 바람 소리만 (밤 습격·떼 습격·보스 등장 때만 음악)
+function windOn(on){const a=AC;if(!a||!AUD.mus)return;const W=MUS.wind;
+  if(!on){if(W&&!W.off){W.off=1;W.g.gain.setTargetAtTime(0,a.currentTime,1.2);setTimeout(()=>{try{W.src.stop();W.l1.stop();W.l2.stop();}catch(e){}},6000);MUS.wind=null;}return;}
+  if(W)return;const n=a.sampleRate*4,buf=a.createBuffer(2,n,a.sampleRate);for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);let last=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2;}}
+  const src=a.createBufferSource();src.buffer=buf;src.loop=true;const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=420;bp.Q.value=.6;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;
+  const g=a.createGain();g.gain.value=0;const mg=a.createGain();mg.gain.value=1;
+  const l1=a.createOscillator();l1.frequency.value=.06;const l1g=a.createGain();l1g.gain.value=220;l1.connect(l1g);l1g.connect(bp.frequency);
+  const l2=a.createOscillator();l2.frequency.value=.11;const l2g=a.createGain();l2g.gain.value=.35;l2.connect(l2g);l2g.connect(mg.gain);
+  src.connect(bp);bp.connect(lp);lp.connect(mg);mg.connect(g);g.connect(AUD.mus);src.start();l1.start();l2.start();g.gain.setTargetAtTime(.55,a.currentTime,2.5);
+  MUS.wind={src,g,bp,l1,l2,gustT:0};}
+function windGust(){const W=MUS.wind,a=AC;if(!W||!a)return;const t=performance.now();if(t<W.gustT)return;W.gustT=t+rnd(7000,16000);const v=rnd(.75,1.05),f=rnd(500,800);W.g.gain.setTargetAtTime(v,a.currentTime,1.6);W.bp.frequency.setTargetAtTime(f,a.currentTime,2);setTimeout(()=>{if(MUS.wind===W){W.g.gain.setTargetAtTime(.5,AC.currentTime,2.5);W.bp.frequency.setTargetAtTime(420,AC.currentTime,3);}},rnd(2500,4500));}
+function musCalm(){return state==='play'&&!inside&&!(typeof inVan!=='undefined'&&inVan)&&performance.now()>=(MUS.hordeT||0)&&!(G&&G.phase==='night');}
+function musTick(){const a=AC;if(!a||!AUD.mus)return;const want=musMood();if(musCalm()){if(MUS.file)bgmStop();if(MUS.bus){MUS.bus.gain.setTargetAtTime(0,a.currentTime,.8);const old=MUS.bus;setTimeout(()=>{try{old.disconnect();}catch(e){}},4000);MUS.bus=null;}MUS.mood='calm';windOn(true);windGust();return;}windOn(false);let fk=BGM_OF[want];bgmLoad('town');if(state==='play'&&!inside&&performance.now()<(MUS.hordeT||0)){bgmLoad('horde');if(BGMF.horde.buf)fk='horde';}if(want==='inside'&&!(typeof inVan!=='undefined'&&inVan)){if(MUS.inI==null)MUS.inI=(Math.random()*INSIDE_BGM.length)|0;const ik=INSIDE_BGM[MUS.inI%INSIDE_BGM.length];bgmLoad(ik);if(BGMF[ik].buf)fk=ik;}if(state==='play'&&typeof inVan!=='undefined'&&inVan){bgmLoad('van');if(BGMF.van.buf)fk='van';}if(performance.now()>(MUS.t0||(MUS.t0=performance.now()))+15000||fk==='war')bgmLoad('war');
   if(fk&&BGMF[fk].buf){if(MUS.bus){MUS.bus.gain.setTargetAtTime(0,a.currentTime,.5);MUS.bus=null;}MUS.mood=want;bgmPlay(fk,want==='inside'&&fk!=='van'&&!INSIDE_BGM.includes(fk));return;}
   if(MUS.file&&!(fk&&BGMF[fk].buf))bgmStop();
   if(want!==MUS.mood||!MUS.bus){const old=MUS.bus;if(old){old.gain.setTargetAtTime(0,a.currentTime,.6);setTimeout(()=>{try{old.disconnect();}catch(e){}},4000);}
