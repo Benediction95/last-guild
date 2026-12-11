@@ -4178,8 +4178,12 @@ function ambSpawnSquad(n){const TG=simTargets();if(!TG.length)return 0;const n0=
   for(let t=0;t<60&&!base;t++){const ex=Math.random()<.5,x=ex?(Math.random()<.5?6:O.GW-7):ri(6,O.GW-7),y=ex?ri(6,O.GH-7):(Math.random()<.5?6:O.GH-7),c=y*O.GW+x;if(c<0||!O.walk[c]||rbOf(wx(x+.5),wz(y+.5)))continue;const px=wx(x+.5),pz=wz(y+.5);if(TG.some(T=>Math.hypot(T.x-px,T.z-pz)<120))continue;base={x:px,z:pz};}
   if(base)for(let i=0;i<n;i++){const z=spawnAt(base.x+rnd(-2,2),base.z+rnd(-2,2),'ambu','p',2);if(!z)continue;made++;}
   N=n0;return made;}
-function ambDirector(dt){if(MP.role==='client'||state!=='play')return;const live=zombies.filter(z=>z.ambu&&!z.dead).length;if(live)return;const outs=simTargets().length;if(!outs)return;
-  G.ambT=(G.ambT??rnd(420,720))-dt;if(G.ambT>0)return;G.ambT=rnd(720,1080);const n=Math.max(1,Math.min(3,ri(1,1+Math.ceil(outs/2))));const m=ambSpawnSquad(n);
+function ambRoll(){const r=Math.random(),n=r<.5?0:r<.88?1:2;G.ambQ=[];for(let k=0;k<n;k++)G.ambQ.push(rnd(20,2900));G.ambQ.sort((a,b)=>a-b);}
+function ambDirector(dt){if(MP.role==='client'||state!=='play')return;
+  if(G.phase==='night'){const L=zombies.filter(z=>z.ambu&&!z.dead);if(L.length){for(const z of L)ambGone(z,1);const txt='🌙 밤이 되자 암부들이 어둠 속으로 사라졌다';sysMsg(txt);if(MP.role==='host')bcast({t:'qm',txt});}G.ambRolled=0;return;}
+  if(!G.ambRolled||(G.phase==='dawn'&&G.ambRolled!==G.day+'d')){G.ambRolled=G.phase==='dawn'?G.day+'d':G.day+'s';ambRoll();}
+  if(!G.ambQ||!G.ambQ.length)return;G.ambQ[0]-=dt;if(G.ambQ[0]>0)return;
+  const outs=simTargets().length;if(!outs||zombies.some(z=>z.ambu&&!z.dead))return;G.ambQ.shift();const n=Math.max(1,Math.min(3,ri(1,1+Math.ceil(outs/2))));const m=ambSpawnSquad(n);
   if(m){const txt=`⚠ 암부 침투! ${m}명의 사냥꾼이 관악구에 들어왔다 — 위치는 알 수 없다`;banner(txt);sysMsg(txt);sfx.siren&&sfx.siren();if(MP.role==='host'){bcast({t:'bn',txt});bcast({t:'qm',txt});}}}
 function ambInit(z){const c=ambCls(z),D=AMBD[c],k=1+Math.min(12,(G.day||1)-1)*.08;z.ambu=1;z.cls=c;z.hp=z.max=Math.round(D.hp*k*1.6);z.speed=D.sp;z.st='hunt';z.cd=rnd(.5,1.5);z.sk=rnd(6,10);z.mag=0;z.loot=[];z.born=performance.now();z.home={x:z.pos.x,z:z.pos.z};z.gun=ambGun(c);z.dmgK=k;z.armor=0;z.armorMax=0;}
 // 호스트: 한 명씩 생각하기 (simWorld 안에서)
@@ -4214,7 +4218,7 @@ function ambAI(z,dt,TG,now){const D=AMBD[z.cls]||AMBD.guitar,p=z.pos,e=STUDIO.en
 function ambMove(z,tx,tz,step,F){const p=z.pos,n0=N;N=O;let gx=tx,gz=tz;if(F&&!los(p.x,p.z,tx,tz)){const s=stepDir(F,p.x,p.z);if(s){gx=s[0];gz=s[1];}}else if(!F&&!los(p.x,p.z,tx,tz)){if(!z.F2||z.f2k!==Math.round(tx/4)+':'+Math.round(tz/4)){z.F2=z.F2||makeField(O);z.f2k=Math.round(tx/4)+':'+Math.round(tz/4);const c=cellAt(tx,tz);if(c>=0&&O.walk[c])bfs(z.F2,[c],600);}const s=stepDir(z.F2,p.x,p.z);if(s){gx=s[0];gz=s[1];}}
   const dx=gx-p.x,dz=gz-p.z,l=Math.hypot(dx,dz)||1,sp=Math.min(l,step);moveEnt(p,dx/l*sp,dz/l*sp,.38);N=n0;z.face=Math.atan2(dx,dz);}
 function ambLeave(z,why){if(z.st==='leave')return;z.st='leave';if(!z.loot.length&&why){const txt=`${ambName(z)}이(가) 물러간다`;sysMsg(txt);if(MP.role==='host')bcast({t:'qm',txt});}}
-function ambGone(z){z.dead=true;z.deadT=99;z.gone=1;MP.zmap.delete(z.id);const i=zombies.indexOf(z);if(i>=0)zombies.splice(i,1);if(MP.role==='host')bcast({t:'abg',id:z.id});const txt=z.loot.length?`😈 ${ambName(z)}이(가) 전리품을 들고 관악구를 빠져나갔다`:`${ambName(z)}이(가) 관악구를 빠져나갔다`;sysMsg(txt);if(MP.role==='host')bcast({t:'qm',txt});}
+function ambGone(z,quiet){z.dead=true;z.deadT=99;z.gone=1;MP.zmap.delete(z.id);const i=zombies.indexOf(z);if(i>=0)zombies.splice(i,1);if(MP.role==='host')bcast({t:'abg',id:z.id});if(quiet)return;const txt=z.loot.length?`😈 ${ambName(z)}이(가) 전리품을 들고 관악구를 빠져나갔다`:`${ambName(z)}이(가) 관악구를 빠져나갔다`;sysMsg(txt);if(MP.role==='host')bcast({t:'qm',txt});}
 function hitTargetAb(T,d,abId){if(T.mown){hitTarget(T,d);return;}if(T.id==='me'){player.lastAb={id:abId,t:performance.now()};damagePlayer(d);ambNear(true);}else sendTo(T.id,{t:'hit',d,ab:abId});}
 // 호스트: 암부가 죽으면 전부 떨어뜨림
 function hostDrop(k,n,x,z){const d={t:'gd',id:'h:'+(GDSEQ++)+':'+((Math.random()*1e6)|0),k,n,x:+(x+rnd(-1.2,1.2)).toFixed(2),z:+(z+rnd(-1.2,1.2)).toFixed(2)};gdAdd(d);if(MP.role==='host')bcast(d);}
