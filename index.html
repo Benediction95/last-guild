@@ -283,7 +283,7 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
   <div id="ammoBig" class="pn"></div>
   <div id="hpw" class="pn"><div class="t"><span id="clsName">맨손</span><span id="hTxt">300 / 300</span></div><div class="bar"><i id="hBar" style="width:100%"></i></div><div class="bar sh" style="height:4px;margin-top:2px"><i id="sBar" style="width:0%"></i></div><div class="sv"><span>🍖</span><div class="bar hg"><i id="hgB" style="width:100%"></i></div><span>💧</span><div class="bar th"><i id="thB" style="width:100%"></i></div></div></div>
   <div id="slots" class="pn"></div>
-  <div id="kbtn">WASD 걷기 · Shift 달리기 · 좌클릭 사격 · R 재장전 · C 앉기 · 1~4 무기 · Q E 기술 · F 줍기·사용</div>
+  <div id="kbtn">WASD 걷기 · Shift 달리기 · 좌클릭 사격 · R 재장전 · C 앉기 · 1~4 무기 · Q E 기술 · F 줍기·사용 · G 핀</div>
 </div>
 <div id="chat" class="ui pn"><button class="chclr" type="button" title="채팅 지우기" style="position:absolute;right:6px;top:4px;z-index:2;padding:1px 8px;font-size:11px;min-height:0;background:#151810;border:1px solid #3e4430;color:#c8ccb4">지우기</button><div id="clog"></div><input id="cin" maxlength="120" placeholder="메시지 입력 후 Enter · Esc 취소" autocomplete="off"><small id="cmode">무전기 · 연습 모드 (서버 연결 전에는 내 메시지만 보여요)</small></div>
 
@@ -319,7 +319,7 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
 <div id="pmenu" class="pn hide"><b id="pmN"></b><button id="pmTrade">거래 신청</button><button id="pmClose">닫기</button></div>
 <div id="treq" class="pn hide"><div id="treqT"></div><div style="display:flex;gap:8px;margin-top:10px"><button id="treqY">수락</button><button id="treqN">거절</button></div></div>
 <div id="craft" class="ui pn win"><button class="x" data-close="craft" aria-label="닫기">×</button><h2>버크 훌리의 제작소</h2><p class="s">"재료만 가져와. 악기든 방어구든 내가 두들겨 만들어 줄게." 결과물의 등급, 수치, 악기 스킬은 매번 무작위예요.</p><div class="tabs" id="cTabs"></div><div id="clist"></div></div>
-<div id="wm" class="ui pn win"><button class="x" data-close="wm" aria-label="닫기">×</button><h2>월드맵 · 낙성대</h2><p class="s">게임 화면과 같은 방향으로 돌려서 보여줘요. 임무 장소, 군 진지, 체크포인트, 다른 대원 위치가 표시돼요.</p><canvas id="wmc" width="1400" height="900"></canvas></div>
+<div id="wm" class="ui pn win"><button class="x" data-close="wm" aria-label="닫기">×</button><h2>월드맵 · 낙성대</h2><p class="s">지도를 누르면 📍 핀이 찍혀요 (같은 방 대원에게도 보여요). 내 핀까지 초록 선으로 길을 안내해요. 게임 중엔 G 키로 마우스 위치에 핀. 같은 자리를 다시 누르면 지워요.</p><canvas id="wmc" width="1400" height="900"></canvas></div>
 <div id="shop" class="ui pn win"><button class="x" data-close="shop" aria-label="닫기">×</button><h2 id="shT">고철 상점</h2><p class="s" id="shS"></p><div class="tabs" id="shTabs"></div><div id="shSub"></div><div id="shList"></div></div>
 <div id="dlg" class="ui pn"><h3 id="dlgN"></h3><p id="dlgT"></p><div class="opts" id="dlgO"></div></div>
 <div id="tip" class="pn"></div>
@@ -1517,6 +1517,7 @@ addEventListener('keydown',e=>{if(state!=='play')return;if(!$('pause').classList
 
   
   if(e.code==='KeyF'&&!inside&&player.mount){mgUnmount();return;}
+  if(e.code==='KeyG'&&!e.repeat&&state==='play'&&!inside&&!inVan&&document.activeElement.tagName!=='INPUT'){const m=groundAt(mouse.x,mouse.y);pinPlace(m.x,m.z);return;}
   if(e.code==='KeyF'&&!e.repeat){const nr=rbNear();if(nr){rbTp(nr.b,nr.k==='out');return;}}
   if(e.code==='KeyF'&&!inside&&!inVan&&!player.dead&&!player.carried&&gdNear()){gdPick();return;}
   if(e.code==='KeyF'&&!inside&&!player.dead&&!player.carried&&!myCarry()){const q=QST.list.find(q=>q.st==='go'&&q.type!=='rescue'&&!(q.type==='op'&&q.kd!=='beacon')&&Math.hypot(q.x-player.pos.x,q.z-player.pos.z)<2.6);if(q){if(q.type==='fetch'||q.kd==='beacon'){if(q.ptT&&performance.now()-q.ptT<800)return;q.ptT=performance.now();qAct('prog',q.id);}else qAct('pick',q.id);return;}}
@@ -3074,7 +3075,7 @@ function updStatus(){if(!MP.room)return;const n=MP.members.length||1;if(MP.role=
 // ---------- 상태 보내기 ----------
 function gMsg(){return {t:'g',pi:G.pi,tt:+G.t.toFixed(1),n:G.night,dy:G.day,b:Math.round(G.base),bm:G.baseMax,wb:G.wb?[G.wb.k,+G.wb.x.toFixed(1),+G.wb.z.toFixed(1),Math.round(G.wb.left)]:0,gp:GUARDS.map(g=>[+g.pos.x.toFixed(1),+g.pos.z.toFixed(1)]),gl:G.gLv||0};}
 function sendG(){bcast(gMsg());}
-function sendState(id){const dead=[];for(const pl of piles)if(!pl.alive)dead.push(pl.idx);sendTo(id,Object.assign(gMsg(),{t:'state',dead,diff:MP.diff,qs:QST.list,gd:[...GD.values()].map(gdData),van:VAN,vn:MYNAME,dr:{ph:DR.ph,el:DR.el,from:DR.from,to:DR.to,riders:DR.riders,cd:DR.cd,by:DR.by}}));}
+function sendState(id){const dead=[];for(const pl of piles)if(!pl.alive)dead.push(pl.idx);sendTo(id,Object.assign(gMsg(),{t:'state',dead,diff:MP.diff,qs:QST.list,gd:[...GD.values()].map(gdData),pins:[...PINS].map(([id,o])=>({id,x:o.x,z:o.z,n:o.n})),van:VAN,vn:MYNAME,dr:{ph:DR.ph,el:DR.el,from:DR.from,to:DR.to,riders:DR.riders,cd:DR.cd,by:DR.by}}));}
 function myPos(){return {id:NET.uid,n:MYNAME,c:stat().cls,g:gearKey(S.eq),x:+player.pos.x.toFixed(2),z:+player.pos.z.toFixed(2),f:+P.g.rotation.y.toFixed(2),i:inVan?2:inside?1:0,d:player.dead?1:0,k:player.carried?1:0,dt:Math.round(detR()),h:Math.round(100*Math.max(0,player.hp)/Math.max(1,stat().maxHp)),l:CUR&&CUR.look,w:GUNM&&GUNM.userData.key||'',s:(CROUCH?1:0)|(AIM?2:0)|(SH.run?4:0)|(SH.rl>0?8:0)};}
 function snapFor(pos){const R2=75,list=[];for(const z of zombies){if(z.dead&&z.deadT>.6)continue;if(pos&&(Math.abs(z.pos.x-pos.x)>R2||Math.abs(z.pos.z-pos.z)>R2))continue;list.push(z);if(list.length>=400)break;}
   const buf=new ArrayBuffer(3+list.length*16),v=new DataView(buf);v.setUint8(0,1);v.setUint16(1,list.length);let o=3;const KI=SNAPK;
@@ -3090,6 +3091,7 @@ function applySnap(buf){const v=new DataView(buf);if(v.getUint8(0)!==1)return;co
 // ---------- 받기 ----------
 function onMsg(from,m){if(m instanceof ArrayBuffer){if(MP.role==='client'&&from===MP.hostId)applySnap(m);return;}if(!m||!m.t)return;if(typeof m.t==='string'&&m.t.startsWith('tr_')){onTrade(from,m);return;}
   if(m.t==='rs'){if(MP.role==='client')say(m.w,m.txt);return;}
+  if(m.t==='pin'){if(MP.role==='host')bcast(m,false,from);pinSet(m.id,m.x,m.z,m.n);return;}
   if(m.t==='gd'){if(MP.role==='host')bcast(m,false,from);gdAdd(m);return;}if(m.t==='gr'){gdDel(m.id);return;}if(m.t==='gg'){if(MP.role==='client')gdGive(m.k,m.n);return;}if(m.t==='gpk'){if(MP.role==='host')gdTake(m.id,from);return;}
   if(m.t==='smk'){if(MP.role==='host')bcast(m,false,from);addSmoke(m);return;}
   if(m.t==='def'){if(MP.role==='host')applyDef(m);return;}if(m.t==='tur'){if(MP.role==='client')spawnTur(m);return;}
@@ -3117,7 +3119,7 @@ function onMsg(from,m){if(m instanceof ArrayBuffer){if(MP.role==='client'&&from=
     case 'brw':brApply(m.r,m.k);break;
     case 'brs':brSummary(m);break;
     case 'brn':brNotice(m);break;
-    case 'state':gdClear();(m.gd||[]).forEach(gdAdd);if(m.van)onHostVan(m.van,m.vn);if(m.dr)onDr(m.dr);if(m.qs){QST.list=m.qs;qSync();}MP.ready=true;MP.diff=m.diff||0;resetPiles();for(const i of m.dead){const pl=piles[i];if(pl){pl.alive=false;setPile(pl,false);}}applyG(m,true);banner(`게임에 참가했다 · 난이도 ${DIFF[MP.diff].n}`);updStatus();break;
+    case 'state':gdClear();(m.gd||[]).forEach(gdAdd);for(const id of [...PINS.keys()])pinSet(id,null);(m.pins||[]).forEach(p=>pinSet(p.id,p.x,p.z,p.n));if(m.van)onHostVan(m.van,m.vn);if(m.dr)onDr(m.dr);if(m.qs){QST.list=m.qs;qSync();}MP.ready=true;MP.diff=m.diff||0;resetPiles();for(const i of m.dead){const pl=piles[i];if(pl){pl.alive=false;setPile(pl,false);}}applyG(m,true);banner(`게임에 참가했다 · 난이도 ${DIFF[MP.diff].n}`);updStatus();break;
     case 'g':applyG(m);break;
     case 'ps':for(const q of m.l)onPos(q);break;
     case 'kill':{const z=MP.zmap.get(m.id);if(z&&!z.dead){z.dead=true;z.deadT=0;if(z.kind!=='boomer')zSound(z.kind,'die',z.pos.x,z.pos.z);ofx('poof',z.pos.x,z.pos.z,{size:.5,cap:.6});if(player.target===z)player.target=null;}break;}
@@ -3221,6 +3223,37 @@ document.addEventListener('pointerup',e=>{const D=XDRAG;XDRAG=null;if(!D||!D.g)r
   D.el.dataset.dragged='1';setTimeout(()=>{delete D.el.dataset.dragged;},80);if(!dz)return;const dst=dz.dataset.drop;
   if(D.src.startsWith('tr:')||D.src.startsWith('trg:')){if(dst==='trmine'&&TR){if(D.src.startsWith('tr:')){const uid=+D.src.slice(3);if(!TR.mine.has(uid))TR.mine.add(uid);}else TR.guns.add(D.src.slice(4));sfx.pick&&sfx.pick();trChanged();}return;}
   if(eqDrop(D.src,dst))sfx.equip&&sfx.equip();});
+
+/* ===== 지도 핀: M 지도 클릭 또는 G 키(마우스 위치) · 같은 방 대원과 공유 · 내 핀까지 길 안내 ===== */
+const PINS=new Map();const PINC=['#5aff8a','#5ad4ff','#ffd25a','#ff7ad8','#ff9a4a','#b08aff'];let NAV=null;
+function pinCol(id){let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))|0;return PINC[Math.abs(h)%PINC.length];}
+function pinSet(id,x,z,n){const o=PINS.get(id);if(o&&o.m){OUT.remove(o.m);}if(x==null){PINS.delete(id);if(id===myId())NAV=null;return;}
+  const col=id===myId()?'#5aff8a':pinCol(id),g=new THREE.Group();g.position.set(x,0,z);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,26,8,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));beam.position.y=13;g.add(beam);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.7,1.05,24),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.8,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
+  const head=new THREE.Mesh(new THREE.ConeGeometry(.45,.9,4),new THREE.MeshBasicMaterial({color:col}));head.rotation.x=Math.PI;head.position.y=3.2;g.add(head);
+  OUT.add(g);PINS.set(id,{x,z,n:n||'',col,m:g,ring,head});if(id===myId())navStart(x,z);}
+function pinPlace(x,z){if(inside||inVan)return;const me=myId(),o=PINS.get(me);
+  if(o&&Math.hypot(o.x-x,o.z-z)<6){pinSend(null,null);sysMsg('📍 핀을 지웠어요');return;}
+  if(rbOf&&rbOf(x,z))return;pinSend(+x.toFixed(1),+z.toFixed(1));sfx.ui&&sfx.ui();sysMsg('📍 핀을 찍었어요 — 초록 화살표를 따라가세요 (같은 자리 다시 누르면 지움)');}
+function pinSend(x,z){const m={t:'pin',id:myId(),x,z,n:MYNAME||''};pinSet(m.id,x,z,m.n);if(MP.role==='client')sendHost(m);else if(MP.role==='host')bcast(m);}
+// 길 안내: 핀에서 거꾸로 퍼지는 거리 지도를 한 번 만들고, 내 위치에서 거리가 줄어드는 쪽으로 따라감
+function navStart(x,z){const n0=N;N=O;try{const F=NAV&&NAV.F||makeField(O);const c=cellAt(x,z);bfs(F,[c>=0&&O.walk[c]?c:nearestWalkCell(x,z)],65000);NAV={x,z,F,path:[],t:0};}finally{N=n0;}navPath();}
+function nearestWalkCell(x,z){const n0=N;N=O;try{const i0=gx(x)|0,j0=gz(z)|0;for(let r=0;r<20;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){const c=idx(i0+di,j0+dj);if(c>=0&&O.walk[c])return c;}return -1;}finally{N=n0;}}
+function navPath(){if(!NAV||inside||inVan)return;const n0=N;N=O;try{let pp=rbMap(player.pos.x,player.pos.z);let c=cellAt(pp.x,pp.z);if(c<0||fd(NAV.F,c)>=65535)c=nearestWalkCell(pp.x,pp.z);const P=[];let guard=0;
+  while(c>=0&&guard++<4000){const i=c%O.GW,j=(c/O.GW)|0;if(guard%3===1)P.push([wx(i+.5),wz(j+.5)]);const d=fd(NAV.F,c);if(d===0)break;let best=-1,bd=d;for(const [a,b] of N8){const k=idx(i+a,j+b);if(k<0||!O.walk[k])continue;const dk=fd(NAV.F,k);if(dk<bd){bd=dk;best=k;}}if(best<0)break;c=best;}
+  P.push([NAV.x,NAV.z]);NAV.path=P;}finally{N=n0;}}
+let NAVA=null;
+function navTick(dt){for(const [,o] of PINS){const t=performance.now()/1000;o.ring.material.opacity=.5+Math.sin(t*4)*.3;o.head.position.y=3.2+Math.sin(t*3)*.25;o.m.visible=!inside&&!inVan;}
+  if(!NAVA){NAVA=new THREE.Group();const sh=new THREE.Shape();sh.moveTo(0,.9);sh.lineTo(.55,.1);sh.lineTo(.2,.1);sh.lineTo(.2,-.6);sh.lineTo(-.2,-.6);sh.lineTo(-.2,.1);sh.lineTo(-.55,.1);sh.closePath();
+    const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:'#5aff8a',transparent:true,opacity:.95,depthWrite:false,depthTest:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;NAVA.add(m);NAVA.renderOrder=5;scene.add(NAVA);}
+  if(!NAV||inside||inVan||player.dead){NAVA.visible=false;return;}
+  NAV.t-=dt;if(NAV.t<=0){NAV.t=.6;navPath();}const p=player.pos,dist=Math.hypot(NAV.x-p.x,NAV.z-p.z);
+  if(dist<4&&!rbOf(p.x,p.z)){sysMsg('📍 핀 위치에 도착했어요');pinSend(null,null);NAVA.visible=false;return;}
+  if(rbOf(p.x,p.z)){NAVA.visible=false;return;}
+  let tx=NAV.x,tz=NAV.z;for(const [x,z] of NAV.path){if(Math.hypot(x-p.x,z-p.z)>4.5){tx=x;tz=z;break;}}
+  const a=Math.atan2(tx-p.x,tz-p.z),t=performance.now()/1000;NAVA.visible=true;NAVA.position.set(p.x+Math.sin(a)*2.9,.14,p.z+Math.cos(a)*2.9);NAVA.rotation.y=a+Math.PI;NAVA.scale.setScalar(1.7+Math.sin(t*5)*.12);}
+function navDraw(ctx,toXY,w){if(!NAV||!NAV.path.length)return;ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();const pp=rbMap(player.pos.x,player.pos.z);let [a,b]=toXY(pp.x,pp.z);ctx.moveTo(a,b);for(const [x,z] of NAV.path){[a,b]=toXY(x,z);ctx.lineTo(a,b);}ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineWidth=w*2.2;ctx.stroke();ctx.strokeStyle='#5aff8a';ctx.lineWidth=w;ctx.stroke();ctx.restore();}
 
 /* ===== 바닥에 버린 물건 (누구나 F로 주움) ===== */
 const GD=new Map();let GDSEQ=1;
@@ -3890,11 +3923,13 @@ function drawMinimap(){const S2=444,sc=inside?9:2.4;mg.setTransform(1,0,0,1,0,0)
     for(const z of zombies){if(z.dead||z.kind==='stalker'||(RB.minX!=null&&z.pos.x>RB.minX))continue;mg.fillStyle=ZT[z.kind].elite?'#ffd23a':'#ff4a3a';const r=ZT[z.kind].elite?1.6:.9;mg.fillRect(gx(z.pos.x)-r,gz(z.pos.z)-r,r*2,r*2);}
     const ei=gx(STUDIO.entry.x),ej=gz(STUDIO.entry.z);mg.strokeStyle='#ffb35a';mg.lineWidth=.8;mg.beginPath();mg.arc(ei,ej,3.2,0,7);mg.stroke();}
   else if(!inVan){mg.fillStyle='#8fe0c0';NPCS.forEach(n=>{mg.beginPath();mg.arc(n.pos.x,n.pos.z,.5,0,7);mg.fill();});}
+  if(!inside&&!inVan)navDraw(mg,(x,z)=>[gx(x),gz(z)],1.3);
   if(player.dest){mg.fillStyle='#9fe07a';mg.fillRect(gx(player.dest.x)-.8,gz(player.dest.z)-.8,1.6,1.6);}mg.restore();
   mg.save();mg.translate(S2/2,S2/2);mg.rotate(-P.g.rotation.y+Math.PI*1.25);mg.fillStyle='#fff';mg.beginPath();mg.moveTo(0,-11);mg.lineTo(8,9);mg.lineTo(0,4);mg.lineTo(-8,9);mg.closePath();mg.fill();mg.restore();
   if(!inside){const mk=(x,z,col,gl)=>{const dx=(gx(x)-pi)*sc,dy=(gz(z)-pj)*sc,c=Math.SQRT1_2;let X=dx*c-dy*c,Y=dx*c+dy*c;const r=S2/2-20,m=Math.max(Math.abs(X),Math.abs(Y));const out=m>r;if(out){X*=r/m;Y*=r/m;}
       const t=performance.now()/1000;mg.save();mg.translate(S2/2+X,S2/2+Y);mg.fillStyle='rgba(0,0,0,.6)';mg.beginPath();mg.arc(0,0,15+(out?0:Math.sin(t*5)*2),0,7);mg.fill();mg.strokeStyle=col;mg.lineWidth=3;mg.stroke();
       mg.font="22px 'Noto Sans KR',sans-serif";mg.textAlign='center';mg.textBaseline='middle';mg.fillStyle=col;mg.fillText(gl,0,1);mg.restore();};
+    for(const [id,o] of PINS)mk(o.x,o.z,o.col,'📍');
     for(const q of QST.list){if(q.st==='go')mk(q.dx??q.x,q.dz??q.z,'#ffd27a',q.ic);else if(q.st==='carry'&&q.carrier!==myId()){const o=NET.others.get(q.carrier);if(o){const op=rbMap(o.tx,o.tz);mk(op.x,op.z,'#7ad46a',q.ic);}}}
     CPS.forEach((c,k)=>{if(k&&Math.hypot(c.x-player.pos.x,c.z-player.pos.z)<260)mk(c.x,c.z,cpOk(k)?'#3affd8':'#aaaaaa',cpOk(k)?'🚁':'🔒');});{const mc=myCarry();if(mc){const D=qDest(mc);if(D)mk(D.x,D.z,'#7ad46a',mc.type==='data'?'🪖':'⌂');}if(QST.list.some(q=>q.type==='data'&&q.st!=='open'))OPS.forEach(o=>mk(o.x,o.z,'#9ab060','🪖'));}if(G.wb)mk(G.wb.x,G.wb.z,'#ff4a3a','☠');}
   {const myI=inVan?2:inside?1:0;if(myI!==2)for(const [id,o] of NET.others){if((o.inside||0)!==myI||o.tx==null)continue;const dx=(gx(o.tx)-pi)*sc,dy=(gz(o.tz)-pj)*sc,c=Math.SQRT1_2;let X=dx*c-dy*c,Y=dx*c+dy*c;const r=S2/2-24,m=Math.max(Math.abs(X),Math.abs(Y));if(m>r){X*=r/m;Y*=r/m;}
@@ -3917,12 +3952,14 @@ function drawWM(){if(!MAP)return;const {Wd,Ht,ang,s}=wmX(),GW=O.GW,GH=O.GH;wg.se
 }
   for(const [id,o] of NET.others){if(o.inside||o.tx==null)continue;const op=rbMap(o.tx,o.tz),i=op.x/O.CELL+O.SX,j=op.z/O.CELL+O.SY,hp=Math.max(0,Math.min(100,o.hp==null?100:o.hp));wg.fillStyle='#000';wg.beginPath();wg.arc(i,j,4.6,0,7);wg.fill();wg.fillStyle=o.dead?'#888':'#5ad4ff';wg.beginPath();wg.arc(i,j,3.4,0,7);wg.fill();L(`${o.n||'길드원'} · ${o.dead?'쓰러짐':'HP '+hp+'%'}`,i,j-7,o.dead?'#aaa':hp>50?'#9ff0a0':hp>25?'#ffd27a':'#ff7a6a',"800 15px 'Noto Sans KR',sans-serif");}
   CPS.forEach((c,k)=>{const i=c.x/O.CELL+O.SX,j=c.z/O.CELL+O.SY,ok=cpOk(k);wg.fillStyle=!ok?'#777':k?'#3affd8':'#ffb35a';wg.beginPath();wg.arc(i,j,4,0,7);wg.fill();if(k)L(ok?`🚁 ${c.n}`:`🔒 ${c.n}`,i,j-7,ok?'#7affe8':'#aaa',"800 14px 'Noto Sans KR',sans-serif");});if(G.wb){const i=G.wb.x/O.CELL+O.SX,j=G.wb.z/O.CELL+O.SY;wg.fillStyle='#ff3a2a';wg.beginPath();wg.arc(i,j,5,0,7);wg.fill();L(`☠ ${ZT[G.wb.k].n}`,i,j-8,'#ff6a4a',"900 18px 'Noto Sans KR',sans-serif");}
+  navDraw(wg,(x,z)=>[x/O.CELL+O.SX,z/O.CELL+O.SY],2.2);
+  for(const [id,o] of PINS){const i=o.x/O.CELL+O.SX,j=o.z/O.CELL+O.SY;wg.fillStyle=o.col;wg.beginPath();wg.moveTo(i,j);wg.lineTo(i-3,j-7);wg.lineTo(i+3,j-7);wg.closePath();wg.fill();wg.beginPath();wg.arc(i,j-8,3,0,7);wg.fill();L(`📍 ${id===myId()?'내 핀':o.n||'대원'}`,i,j-13,o.col,"900 14px 'Noto Sans KR',sans-serif");}
   const pp=inside?STUDIO.entry:rbMap(player.pos.x,player.pos.z),pi=pp.x/O.CELL+O.SX,pj=pp.z/O.CELL+O.SY;wg.fillStyle='#fff';wg.beginPath();wg.arc(pi,pj,3,0,7);wg.fill();wg.strokeStyle='#000';wg.lineWidth=.8;wg.stroke();L('나',pi,pj-5,'#fff',"900 15px 'Noto Sans KR',sans-serif");
   if(player.dest&&!inside){wg.fillStyle='#9fe07a';wg.beginPath();wg.arc(player.dest.x/O.CELL+O.SX,player.dest.z/O.CELL+O.SY,2.5,0,7);wg.fill();}wg.restore();}
 setInterval(()=>{const w=$('wm');if(w&&w.classList.contains('on'))drawWM();},500);
-wmc.addEventListener('click',e=>{return;if(inside)return;const r=wmc.getBoundingClientRect();const x=(e.clientX-r.left)*wmc.width/r.width,y=(e.clientY-r.top)*wmc.height/r.height;
+wmc.addEventListener('click',e=>{if(inside||inVan)return;const r=wmc.getBoundingClientRect();const x=(e.clientX-r.left)*wmc.width/r.width,y=(e.clientY-r.top)*wmc.height/r.height;
   const {Wd,Ht,ang,s}=wmX();let u=(x-Wd/2)/(s*MAP.S),v=(y-Ht/2)/(s*MAP.S);const c=Math.cos(-ang),sn=Math.sin(-ang);const i=u*c-v*sn+O.GW/2,j=u*sn+v*c+O.GH/2;
-  player.target=null;player.lootT=null;goTo(new THREE.Vector3(wx(i),0,wz(j)),true);banner('목적지로 이동합니다');drawWM();});
+  const n0=N;N=O;const X=wx(i),Z=wz(j);N=n0;if(i<0||j<0||i>=(MAP.w0||O.GW)||j>=O.GH)return;pinPlace(X,Z);drawWM();});
 
 /* ================= 업데이트 ================= */
 const tmp=new THREE.Vector3();
@@ -3971,7 +4008,7 @@ function update(dt){qTick(dt);updBossBar();if(MOBILE){$('mob').classList.toggle(
     if(inside&&!inVan&&player.enterCD<=0){const c=cellAt(p.x,p.z);if(c>=0&&IMAP.g[(c/IMAP.W)|0][c%IMAP.W]==='E')exitInterior();}}
   P.g.position.x=p.x;P.g.position.z=p.z;P.g.visible=!player.carried||true;let dr=player.face-P.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));P.g.rotation.y+=dr*Math.min(1,dt*14);
   meRing.position.set(p.x,.07,p.z);meRing.visible=!player.dead;shieldMesh.visible=player.shield>0;shieldMesh.position.set(p.x,1.1,p.z);
-  updOutdoor(dt,p,st);shTick(dt,SH.mv&&!player.dead);mgTick(dt);survTick(dt);turTick(dt);vtTick(dt);ttTick(dt);bloodTick(dt);smokeTick(dt);document.body.classList.toggle('shoot',!inside&&state==='play');if(inside){for(const n of NPCS){if(n.static)continue;n.t+=dt;n.m.body.rotation.y=Math.sin(n.t*.6)*.15;n.m.armR.rotation.x=Math.sin(n.t*1.3)*.2;joints(n.m);}}
+  updOutdoor(dt,p,st);shTick(dt,SH.mv&&!player.dead);mgTick(dt);survTick(dt);turTick(dt);vtTick(dt);ttTick(dt);navTick(dt);bloodTick(dt);smokeTick(dt);document.body.classList.toggle('shoot',!inside&&state==='play');if(inside){for(const n of NPCS){if(n.static)continue;n.t+=dt;n.m.body.rotation.y=Math.sin(n.t*.6)*.15;n.m.armR.rotation.x=Math.sin(n.t*1.3)*.2;joints(n.m);}}
   // 투사체
   for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.x+=s.vx*dt;s.z+=s.vz*dt;s.life-=dt;let dead=s.life<=0||!walkable(s.x,s.z);if(s.f){s.f.s.position.set(s.x,1.05,s.z);}
     for(const z of zombies){if(dead)break;if(z.dead||s.hit.has(z))continue;if(Math.hypot(s.x-z.pos.x,s.z-z.pos.z)<.75){hurt(z,s.dmg,{mod:s.mod,crit:s.crit,hitfx:!s.hitfx,basic:s.basic});if(s.hitfx)fx(s.hitfx,z.pos.x,z.pos.z,{size:.6,cap:.5});s.hit.add(z);if(!s.pierce)dead=true;}}
