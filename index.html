@@ -1285,8 +1285,8 @@ function updFx(dt){for(let i=sprites.length-1;i>=0;i--){const f=sprites[i];if(f.
   if((!f.loop&&f.time>=f.dur)||(f.life&&f.time>=f.life)){killFx(f);sprites.splice(i,1);}}}
 
 /* ================= 상태 ================= */
-// 하루 30분: 낮 10분 · 저녁 5분 · 밤 10분 · 새벽 5분 (게임 시각 06→17→20→04→06시)
-const PH=[{k:'day',n:'낮',dur:600,h0:6,h1:17},{k:'dusk',n:'저녁',dur:300,h0:17,h1:20},{k:'night',n:'밤',dur:360,h0:20,h1:28},{k:'dawn',n:'새벽',dur:300,h0:28,h1:30}];
+// 하루 60분: 낮 35분 · 저녁 5분 · 밤 10분 · 새벽 10분 (게임 시각 06→17→20→04→06시)
+const PH=[{k:'day',n:'낮',dur:2100,h0:6,h1:17},{k:'dusk',n:'저녁',dur:300,h0:17,h1:20},{k:'night',n:'밤',dur:600,h0:20,h1:28},{k:'dawn',n:'새벽',dur:600,h0:28,h1:30}];
 const CYC=PH.reduce((a,p)=>a+p.dur,0);
 function phK(){return PH[G.pi].k;}function phProg(){return 1-G.t/PH[G.pi].dur;}
 // 하메팀 속도 배율: 저녁에 점점 빨라지고, 밤엔 최고, 새벽엔 점점 느려짐
