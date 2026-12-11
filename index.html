@@ -4178,7 +4178,7 @@ function ambSpawnSquad(n){const TG=simTargets();if(!TG.length)return 0;const n0=
   for(let t=0;t<60&&!base;t++){const ex=Math.random()<.5,x=ex?(Math.random()<.5?6:O.GW-7):ri(6,O.GW-7),y=ex?ri(6,O.GH-7):(Math.random()<.5?6:O.GH-7),c=y*O.GW+x;if(c<0||!O.walk[c]||rbOf(wx(x+.5),wz(y+.5)))continue;const px=wx(x+.5),pz=wz(y+.5);if(TG.some(T=>Math.hypot(T.x-px,T.z-pz)<120))continue;base={x:px,z:pz};}
   if(base)for(let i=0;i<n;i++){const z=spawnAt(base.x+rnd(-2,2),base.z+rnd(-2,2),'ambu','p',2);if(!z)continue;made++;}
   N=n0;return made;}
-function ambRoll(){const r=Math.random(),n=r<.5?0:r<.88?1:2;G.ambQ=[];for(let k=0;k<n;k++)G.ambQ.push(rnd(20,2900));G.ambQ.sort((a,b)=>a-b);}
+function ambRoll(){G.ambQ=Math.random()<.3?[rnd(20,2900)]:[];}
 function ambDirector(dt){if(MP.role==='client'||state!=='play')return;
   if(G.phase==='night'){const L=zombies.filter(z=>z.ambu&&!z.dead);if(L.length){for(const z of L)ambGone(z,1);const txt='🌙 밤이 되자 암부들이 어둠 속으로 사라졌다';sysMsg(txt);if(MP.role==='host')bcast({t:'qm',txt});}G.ambRolled=0;return;}
   if(!G.ambRolled||(G.phase==='dawn'&&G.ambRolled!==G.day+'d')){G.ambRolled=G.phase==='dawn'?G.day+'d':G.day+'s';ambRoll();}
