@@ -2111,7 +2111,7 @@ function wOff(w){if(!w||w.cat==='knife')return false;if(w.cat==='pistol')return 
 function detR(){if(inside||player.dead)return 0;const mv=SH.moving;let r=20;if(CROUCH)r*=mv?.5:.3;else if(!mv)r*=.8;else if(SH.run)r*=1.4;if(myCls()==='drum')r*=.5;if(SH.stealth>0)r*=.05;if(inSmoke(player.pos.x,player.pos.z))r*=.15;
   if(G&&G.phase==='night')r*=.85;if(typeof ENV!=='undefined'&&ENV.wx==='rain')r*=.85;return r;}
 function makeNoise(x,z,r){if(MP.role==='client'){if(performance.now()-SH.noiseT<250)return;SH.noiseT=performance.now();sendHost({t:'nz',x:+x.toFixed(1),z:+z.toFixed(1),r});return;}applyNoise(x,z,r);}
-function applyNoise(x,z,r){for(const q of zombies){if(q.dead)continue;const d=Math.hypot(q.pos.x-x,q.pos.z-z);if(d<r)q.agro=Math.max(q.agro||0,6+(1-d/r)*4);}}
+function applyNoise(x,z,r){for(const q of zombies){if(q.dead)continue;const d=Math.hypot(q.pos.x-x,q.pos.z-z);if(q.ambu){if(d>3&&d<r*1.4&&!(q.sawT))q.know={x,z,t:performance.now(),heard:1};continue;}if(d<r)q.agro=Math.max(q.agro||0,6+(1-d/r)*4);}}
 /* ---- 총 모델 ---- */
 let GUNM=null;
 function makeGun(w){if(w&&window.MDL&&MDL.ok)return MDL.gun(w);const g=new THREE.Group();if(!w)return g;const M=(a,b,c,x,y,z,col,o)=>{const m=shadowy(new THREE.Mesh(new THREE.BoxGeometry(a,b,c),STD(col||'#1c1d1f',Object.assign({metalness:.5,roughness:.45},o||{}))));m.position.set(x,y,z);g.add(m);return m;};
@@ -2387,7 +2387,7 @@ function hurt(z,d,o={}){if(z.dead)return;if(!inside){const sc=z.sc?z.sc[1]:1,big
   if(MP.role==='client'){const shown=z.kind==='ampman'&&!o.basic?Math.round(d*.5):d;dmgTxt(z.pos,shown,crit,o.col);z.flash=.12;if(o.hitfx!==false)fx(crit?'crit':'hit',z.pos.x,z.pos.z,{size:crit?.7:.55,y:.6,cap:.4});
     zSound(z.kind,'hit',z.pos.x,z.pos.z);sendHost({t:'dmg',id:z.id,d,m:o.mod||'',b:o.basic?1:0,ax:+player.pos.x.toFixed(1),az:+player.pos.z.toFixed(1),bd:Math.round(st.atk*.25)});return;}
   applyDmg(z,d,Object.assign({},o,{crit,show:true}));}
-function applyDmg(z,d,o){if(z.dead)return;const crit=o.crit;if(z.siege&&o.mod&&o.mod!=='burn')o=Object.assign({},o,{mod:''});
+function applyDmg(z,d,o){if(z.dead)return;if(z.ambu&&o.ax!=null)z.know={x:o.ax,z:o.az,t:performance.now()};const crit=o.crit;if(z.siege&&o.mod&&o.mod!=='burn')o=Object.assign({},o,{mod:''});
   if(z.kind==='ampman'&&!o.basic)d=Math.round(d*.5);if(z.armor>0){const a=Math.min(z.armor,d*.7);z.armor-=a;d=Math.round(d-a);if(z.armor<=0){zs('riot','armor',z.pos.x,z.pos.z);if(o.show)floatTxt(z.pos,'갑옷 파괴!','#cfd8e0');}}
   if(!(z.agro>0)){for(const o of zombies)if(!o.dead&&Math.abs(o.pos.x-z.pos.x)<8&&Math.abs(o.pos.z-z.pos.z)<8)o.agro=Math.max(o.agro||0,4);}z.agro=6;
   if(d>0&&!z.siege&&!ZT[z.kind].wb&&o.mod!=='knock'){const ax=o.ax!=null?o.ax:player.pos.x,az=o.az!=null?o.az:player.pos.z;let kx=z.pos.x-ax,kz=z.pos.z-az;const kl=Math.hypot(kx,kz)||1,kb=(o.basic?.28:.45)*(ZT[z.kind].elite?.3:1)*(z.kind==='brute'||z.kind==='riot'?.45:1);const n0=N;N=O;moveEnt(z.pos,kx/kl*kb,kz/kl*kb,.38);N=n0;z.hitT=.2;}
@@ -4196,14 +4196,19 @@ function ambAI(z,dt,TG,now){const D=AMBD[z.cls]||AMBD.guitar,p=z.pos,e=STUDIO.en
       else{ambMove(z,tgD.x,tgD.z,D.sp*dt,null);mv=1;}}
     else if(z.st==='loot')z.st='hunt';}
   // 표적 고르기 (대원·용병, 합주실 근처는 피함)
-  let T=null,dT=1e9;if(z.st==='hunt'||z.st==='retreat'){for(const q of TG){if(q.npc)continue;const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<dT){dT=d;T=q;}}}
+  // 눈으로 본 대원만 표적 (앉거나 숨으면 덜 보임). 못 봤으면 소리·흔적을 따라가거나 순찰하며 찾음
+  let T=null,dT=1e9;if(z.st==='hunt'||z.st==='retreat'){for(const q of TG){if(q.npc)continue;const d=Math.hypot(q.x-p.x,q.z-p.z),sr=(q.mown?20:30)*Math.max(.35,Math.min(1.3,(q.det==null?20:q.det)/20));if(d>sr||d>=dT)continue;const n0=N;N=O;const v=d<4||los(p.x,p.z,q.x,q.z);N=n0;if(v){dT=d;T=q;}}}
+  if(T){if(!z.sawT){z.reactT=rnd(.5,.9);}z.sawT=1;z.know={x:T.x,z:T.z,t:now};}else z.sawT=0;z.reactT=(z.reactT||0)-dt;
   const nearBase=T&&Math.hypot(T.x-e.x,T.z-e.z)<48;
   if(z.st==='hunt'&&T){const n0=N;N=O;const seen=dT<D.rng*1.15&&los(p.x,p.z,T.x,T.z);N=n0;
     if(z.hp<z.max*.32&&z.cls!=='bass'){z.st='retreat';z.rT=8;}
-    if(seen&&!nearBase){aim=T;if(dT<D.rng*.55&&z.cls!=='drum'){ambMove(z,p.x*2-T.x,p.z*2-T.z,D.sp*.55*dt,null);mv=1;}else{z.strT=(z.strT||0)-dt;if(z.strT<=0){z.strT=rnd(.8,2);z.strD=Math.random()<.5?-1:1;}const a=Math.atan2(T.z-p.z,T.x-p.x)+z.strD*Math.PI/2;const pos={x:p.x,z:p.z};const n1=N;N=O;moveEnt(pos,Math.cos(a)*D.sp*.4*dt,Math.sin(a)*D.sp*.4*dt,.38);N=n1;p.x=pos.x;p.z=pos.z;mv=1;}}
+    if(seen&&!nearBase&&z.reactT<=0){aim=T;if(dT<D.rng*.55&&z.cls!=='drum'){ambMove(z,p.x*2-T.x,p.z*2-T.z,D.sp*.55*dt,null);mv=1;}else{z.strT=(z.strT||0)-dt;if(z.strT<=0){z.strT=rnd(.8,2);z.strD=Math.random()<.5?-1:1;}const a=Math.atan2(T.z-p.z,T.x-p.x)+z.strD*Math.PI/2;const pos={x:p.x,z:p.z};const n1=N;N=O;moveEnt(pos,Math.cos(a)*D.sp*.4*dt,Math.sin(a)*D.sp*.4*dt,.38);N=n1;p.x=pos.x;p.z=pos.z;mv=1;}}
     else if(nearBase&&Math.hypot(p.x-e.x,p.z-e.z)<62){ambMove(z,p.x*2-e.x,p.z*2-e.z,D.sp*.6*dt,null);mv=1;}
     else if(!nearBase){ambMove(z,T.x,T.z,D.sp*dt,T.F);mv=1;}}
-  else if(z.st==='hunt'&&!T){z.idle=(z.idle||0)+dt;if(z.idle>150)ambLeave(z);else{z.wpT=(z.wpT||0)-dt;if(z.wpT<=0||!z.wp){z.wpT=rnd(6,12);z.wp={x:p.x+rnd(-25,25),z:p.z+rnd(-25,25)};}ambMove(z,z.wp.x,z.wp.z,D.sp*.6*dt,null);mv=1;}}
+  else if(z.st==='hunt'&&!T&&z.know&&now-z.know.t<40000){const k=z.know,dk=Math.hypot(k.x-p.x,k.z-p.z);
+    if(dk>3&&!z.srch){ambMove(z,k.x,k.z,D.sp*(k.heard?.85:1)*dt,null);mv=1;}
+    else{z.srch=(z.srch||0)+dt;z.wpT=(z.wpT||0)-dt;if(z.wpT<=0||!z.wp){z.wpT=rnd(2.5,4.5);z.wp={x:k.x+rnd(-11,11),z:k.z+rnd(-11,11)};}ambMove(z,z.wp.x,z.wp.z,D.sp*.55*dt,null);mv=1;if(z.srch>14){z.know=null;z.srch=0;}}}
+  else if(z.st==='hunt'&&!T){z.srch=0;z.ptT=(z.ptT||0)-dt;if(!z.pt||z.ptT<=0||Math.hypot(z.pt.x-p.x,z.pt.z-p.z)<4){z.ptT=rnd(30,55);z.pt=ambPatrolPt(z);}if(z.pt){ambMove(z,z.pt.x,z.pt.z,D.sp*.7*dt,null);mv=1;}}
   if(z.st==='retreat'){z.rT-=dt;if(T){ambMove(z,p.x*2-T.x,p.z*2-T.z,D.sp*dt,null);mv=1;}z.hp=Math.min(z.max,z.hp+z.max*(z.cls==='keys'?.06:.025)*dt);if(z.rT<=0&&z.hp>z.max*.6)z.st='hunt';}
   if(z.st==='leave'){const h=z.home;if(Math.hypot(h.x-p.x,h.z-p.z)<3){ambGone(z);return;}ambMove(z,h.x,h.z,D.sp*1.1*dt,null);mv=1;}
   if(T&&z.st!=='leave'&&z.st!=='loot'&&dT<D.rng*1.15&&!nearBase){const n0=N;N=O;const ok=los(p.x,p.z,T.x,T.z);N=n0;if(ok&&!aim&&z.st==='retreat')aim=T;}
@@ -4215,7 +4220,8 @@ function ambAI(z,dt,TG,now){const D=AMBD[z.cls]||AMBD.guitar,p=z.pos,e=STUDIO.en
     if(z.cls==='vocal'&&z.sk<=0){z.sk=rnd(10,14);const tx=aim.x,tz=aim.z;later(.8,()=>{ofx('firering',tx,tz,{size:1.2,cap:.8});if(MP.role==='host')bcast({t:'aoe',k:'firering',x:tx,z:tz,r:3.5});for(const q of simTargets())if(Math.hypot(q.x-tx,q.z-tz)<3.5)hitTargetAb(q,Math.round(22*(z.dmgK||1)),z.id);});}}
   z.mv=mv;z.aimF=aim?1:0;z.tc-=0;let r=z.face-z.rotY;r=Math.atan2(Math.sin(r),Math.cos(r));z.rotY+=r*Math.min(1,dt*9);
   z.sendT=(z.sendT||0)-dt;if(z.sendT<=0&&z.shots){z.sendT=.25;const n=z.shots;z.shots=0;ambFx(z.id,n,z.lastAim);if(MP.role==='host')bcast({t:'af',id:z.id,n,x:+z.lastAim.x.toFixed(1),z:+z.lastAim.z.toFixed(1)});}}
-function ambMove(z,tx,tz,step,F){const p=z.pos,n0=N;N=O;let gx=tx,gz=tz;if(F&&!los(p.x,p.z,tx,tz)){const s=stepDir(F,p.x,p.z);if(s){gx=s[0];gz=s[1];}}else if(!F&&!los(p.x,p.z,tx,tz)){if(!z.F2||z.f2k!==Math.round(tx/4)+':'+Math.round(tz/4)){z.F2=z.F2||makeField(O);z.f2k=Math.round(tx/4)+':'+Math.round(tz/4);const c=cellAt(tx,tz);if(c>=0&&O.walk[c])bfs(z.F2,[c],600);}const s=stepDir(z.F2,p.x,p.z);if(s){gx=s[0];gz=s[1];}}
+function ambPatrolPt(z){const e=STUDIO.entry,n0=N;N=O;try{for(let t=0;t<40;t++){const a=rnd(0,6.283),r=rnd(40,130),x=z.pos.x+Math.cos(a)*r,y=z.pos.z+Math.sin(a)*r;const c=cellAt(x,y);if(c<0||!O.walk[c]||rbOf(x,y))continue;if(Math.hypot(x-e.x,y-e.z)<70)continue;if(fd(FS,c)>=65535)continue;return {x,z:y};}return null;}finally{N=n0;}}
+function ambMove(z,tx,tz,step,F){const p=z.pos,n0=N;N=O;let gx=tx,gz=tz;const near=Math.hypot(tx-p.x,tz-p.z)<6&&los(p.x,p.z,tx,tz);if(F&&!near){const s=stepDir(F,p.x,p.z);if(s){gx=s[0];gz=s[1];}}else if(!F&&!near){if(!z.F2||z.f2k!==Math.round(tx/4)+':'+Math.round(tz/4)){z.F2=z.F2||makeField(O);z.f2k=Math.round(tx/4)+':'+Math.round(tz/4);let c=cellAt(tx,tz);if(c<0||!O.walk[c]){const q=clearSpot(tx,tz);c=cellAt(q[0],q[1]);}if(c>=0&&O.walk[c])bfs(z.F2,[c],900);}const s=stepDir(z.F2,p.x,p.z);if(s){gx=s[0];gz=s[1];}}
   const dx=gx-p.x,dz=gz-p.z,l=Math.hypot(dx,dz)||1,sp=Math.min(l,step);moveEnt(p,dx/l*sp,dz/l*sp,.38);N=n0;z.face=Math.atan2(dx,dz);}
 function ambLeave(z,why){if(z.st==='leave')return;z.st='leave';if(!z.loot.length&&why){const txt=`${ambName(z)}이(가) 물러간다`;sysMsg(txt);if(MP.role==='host')bcast({t:'qm',txt});}}
 function ambGone(z,quiet){z.dead=true;z.deadT=99;z.gone=1;MP.zmap.delete(z.id);const i=zombies.indexOf(z);if(i>=0)zombies.splice(i,1);if(MP.role==='host')bcast({t:'abg',id:z.id});if(quiet)return;const txt=z.loot.length?`😈 ${ambName(z)}이(가) 전리품을 들고 관악구를 빠져나갔다`:`${ambName(z)}이(가) 관악구를 빠져나갔다`;sysMsg(txt);if(MP.role==='host')bcast({t:'qm',txt});}
