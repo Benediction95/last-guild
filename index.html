@@ -1528,7 +1528,7 @@ addEventListener('keydown',e=>{if(state!=='play')return;if(!$('pause').classList
   if(e.code==='KeyQ'&&!e.repeat){castClass(0);return;}
   if(e.code==='KeyE'&&!e.repeat){castClass(1);return;}
   if(e.code==='KeyI')toggleWin('inv');if(e.code==='KeyK')toggleWin('skw');if(e.code==='KeyM'&&!inside)toggleWin('wm');
-  if(e.key==='Escape'){const open=['inv','skw','wm','craft','stash','qw','book','vbuf','vext','drw'].some(w=>$(w).classList.contains('on'))||$('dlg').classList.contains('on')||!$('pmenu').classList.contains('hide');if(open){['inv','skw','wm','craft','stash','qw','book','vbuf','vext','drw'].forEach(w=>toggleWin(w,false));closeDlg();$('pmenu').classList.add('hide');}else if(TR){}else openPause(true);return;}
+  if(e.key==='Escape'){const W=[...document.querySelectorAll('.win.on')];const open=W.length||$('dlg').classList.contains('on')||!$('pmenu').classList.contains('hide');if(open){if(TR&&$('trade').classList.contains('on'))trClose('거래를 취소했어요');W.forEach(w=>toggleWin(w.id,false));closeDlg();$('pmenu').classList.add('hide');}else if(TR){}else openPause(true);return;}
 
   
   if(e.code==='KeyF'&&!inside&&player.mount){mgUnmount();return;}
