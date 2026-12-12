@@ -323,20 +323,60 @@ body.mobile #time #swap,body.mobile #kbtn{display:none!important}
 body.mobile #hpw{position:fixed;z-index:3;left:6px;top:calc(var(--tH,120px) + 10px);width:330px;transform:scale(.6);transform-origin:left top}
 body.mobile #bottom{bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%) scale(.6)!important;display:block}
 body.mobile #bottom #ammoBig{min-width:260px}
-body.mobile #mbtT{top:calc(4px + env(safe-area-inset-top));gap:4px}
-body.mobile #mbtT button{display:flex;flex-direction:column;align-items:center;padding:3px 0 2px;width:44px;font:700 10px 'Noto Sans KR';line-height:1.1;margin:0}
-body.mobile #mbtT button i{font-style:normal;font-size:17px;line-height:1.1}
-#mob .mf{position:fixed;right:calc(206px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:66px;height:44px;border-radius:22px;border:2px solid #8fe0c0;background:rgba(14,30,24,.82);color:#c8ffe8;font:700 15px 'Noto Sans KR';z-index:20;padding:0;margin:0;touch-action:none}
-#mob .mf:active{background:#8fe0c0;color:#111}
-#mob .mf.talk{border-color:#ffd27a;color:#ffd27a;background:rgba(40,30,10,.85)}
-body.mobile #mbtR .mb.sm{right:212px;bottom:72px}
-#mzoom{position:fixed;left:calc(182px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:row;gap:4px;z-index:20}
-#mzoom button{width:34px;height:34px;min-height:0;margin:0;padding:0;border-radius:50%;border:1px solid #6a5a3a;background:rgba(20,16,10,.7);color:#ffd27a;font:700 18px sans-serif;touch-action:none}
 body.mobile #chat{top:auto!important;bottom:calc(64px + env(safe-area-inset-bottom))!important;left:50%!important;width:330px!important;transform:translateX(-50%) scale(.7)!important;transform-origin:center bottom!important;opacity:.85;pointer-events:none}
 body.mobile #chat.typing{pointer-events:auto;opacity:1;bottom:auto!important;top:60px!important;transform:translateX(-50%) scale(.85)!important}
 body.mobile #chat .chclr{display:none}body.mobile #chat:not(.typing) #clog{max-height:58px}body.mobile #chat:not(.typing){opacity:.72}
 body.mobile #qtrack{top:58px!important}
 body.mobile #right{transform:scale(.5)!important}
+
+/* ===== 모바일 전용 화면 (새 디자인) ===== */
+body.mobile #time,body.mobile #hpw,body.mobile #bottom{display:none!important}
+body.mobile #chat:not(.typing){display:none!important}
+#mob{--g:#e8c070;--gl:rgba(232,192,112,.55);--bg:rgba(14,17,11,.74)}
+#mob .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#mob button{font-family:'Noto Sans KR',sans-serif;-webkit-tap-highlight-color:transparent;touch-action:none}
+#mhud{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top));width:196px;padding:6px 9px 7px;background:var(--bg);border:1px solid rgba(232,192,112,.28);border-radius:10px;z-index:19;pointer-events:none;color:#e8dcc0;backdrop-filter:blur(3px)}
+#mhud .r1{display:flex;align-items:center;gap:6px;font-size:12px}
+#mhud #mDay{color:#ffb35a;font:15px 'Black Han Sans',sans-serif}
+#mhud #mTime{margin-left:auto;font:700 17px 'Share Tech Mono','Orbitron',monospace;color:var(--g);letter-spacing:.04em}
+#mZone{font:700 10.5px 'Noto Sans KR';color:#9fd89a;margin:1px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mhud .hb{position:relative;height:13px;background:#1a0c0a;border:1px solid #4a2a20;border-radius:4px;overflow:hidden}
+#mhud .hb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#e2604a,#b8362a)}
+#mhud .hb i.sh{background:rgba(122,200,255,.75);height:3px;top:auto}
+#mhud .hb span{position:absolute;right:5px;top:-1px;font:700 10.5px 'Share Tech Mono',monospace;color:#fff;text-shadow:0 1px 2px #000}
+#mhud .sv{display:flex;align-items:center;gap:3px;margin-top:4px}#mhud .sv em{font-style:normal;font-size:10px}
+#mhud .bb{flex:1;height:5px;background:#111;border-radius:3px;overflow:hidden}#mhud .bb i{display:block;height:100%}
+#mhud .hg i{background:#d8a040}#mhud .th i{background:#4aa8e8}
+#mmenu{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(88px + env(safe-area-inset-top));display:flex;gap:5px;z-index:20}
+#mmenu button{position:relative;width:36px;height:38px;margin:0;padding:3px 0 0;min-height:0;display:flex;flex-direction:column;align-items:center;gap:0;background:var(--bg);border:1px solid var(--gl);border-radius:9px;color:var(--g);font:700 9px 'Noto Sans KR'}
+#mmenu button .ic{width:19px;height:19px}#mmenu button span{line-height:1.1;margin-top:1px}
+#mmenu button:active{background:var(--g);color:#14140c}
+#mUnread{position:absolute;right:-4px;top:-5px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#e04a3a;color:#fff;font:700 10px/15px sans-serif;font-style:normal;display:none}
+#mUnread.on{display:block}
+#mtoast{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);max-width:46%;padding:4px 10px;background:rgba(10,12,8,.6);border-radius:8px;color:#e8dcc0;font:12px 'Noto Sans KR';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:18;pointer-events:none;opacity:0;transition:opacity .35s}
+#mtoast.on{opacity:1}
+#mzoom{position:fixed;left:calc(178px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));display:flex;gap:6px;z-index:20}
+#mzoom button{width:34px;height:34px;min-height:0;margin:0;padding:0;border-radius:50%;border:1px solid var(--gl);background:var(--bg);color:var(--g);font:700 20px/1 sans-serif}
+#mzoom button:active{background:var(--g);color:#111}
+#mWpn{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:7px;height:34px;margin:0;padding:0 10px;min-height:0;background:var(--bg);border:1px solid var(--gl);border-radius:17px;color:#e8dcc0;z-index:20;max-width:200px}
+#mWpn b{font:700 11.5px 'Noto Sans KR';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100px}
+#mWpn span{font:700 13px 'Share Tech Mono',monospace;color:#fff}#mWpn span.lo{color:#ff7a5a}
+#mWpn .ic{width:17px;height:17px;color:var(--g)}
+#mbtR{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:260px;height:200px;z-index:20;pointer-events:none}
+#mbtR .mb{position:absolute;pointer-events:auto;width:52px;height:52px;margin:0;padding:0;min-height:0;border-radius:50%;border:1.5px solid var(--gl);background:var(--bg);color:var(--g);display:flex;flex-direction:column;align-items:center;justify-content:center;font:16px 'Black Han Sans',sans-serif;backdrop-filter:blur(3px)}
+#mbtR .mb:active{background:var(--g);color:#14140c}
+#mbtR .mb .c{border-radius:50%}
+#mbtR .atk{right:0;bottom:0;width:88px;height:88px;border:2px solid rgba(255,122,74,.9);background:radial-gradient(circle,rgba(150,48,24,.85),rgba(80,22,10,.85));color:#ffd2b8}
+#mbtR .atk .ic{width:44px;height:44px;stroke-width:1.6}
+#mbtR .atk:active{background:#ff7a4a;color:#1a0800}
+#mRl{position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(#ffd27a var(--p,0%),transparent 0);-webkit-mask:radial-gradient(circle,transparent 46px,#000 47px);mask:radial-gradient(circle,transparent 46px,#000 47px);pointer-events:none}
+#mbtR .mq{right:100px;bottom:18px}#mbtR .me{right:86px;bottom:86px}#mbtR .mr{right:18px;bottom:100px}
+#mbtR .mq b,#mbtR .me b{font-size:17px;line-height:1}#mbtR .mq small,#mbtR .me small{font:700 8px/1.1 'Noto Sans KR';color:#cfc4a8;max-width:46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mbtR .mf{right:162px;bottom:8px;width:56px;height:56px;font:22px 'Black Han Sans',sans-serif;border-color:rgba(143,224,192,.7);color:#bff0dc;background:rgba(14,30,24,.78)}
+#mbtR .mf.talk{border-color:#ffd27a;color:#ffd27a;background:rgba(48,36,10,.85);box-shadow:0 0 10px rgba(255,210,122,.45)}
+#mbtR .mc{right:176px;bottom:74px;width:44px;height:44px}#mbtR .mc.on{background:var(--g);color:#14140c}
+#mbtR .mc .ic{width:20px;height:20px}
+body.mobile #chat.typing{display:block!important}
 </style>
 </head>
 <body>
@@ -384,10 +424,26 @@ body.mobile #right{transform:scale(.5)!important}
 <div id="qtrack" class="pn hide"></div>
 <div id="book" class="ui pn win"><button class="x" data-close="book" aria-label="닫기">×</button><h2>📖 생존자 도감</h2><div id="bkTabs" class="tabs"></div><div id="bkBody"></div></div>
 <div id="qw" class="ui pn win"><button class="x" data-close="qw" aria-label="닫기">×</button><h2 id="qwT">서울촌놈의 작전 지시</h2><div class="tabs" id="qwTabs"><button data-qw="list" class="on">수시 의뢰</button><button data-qw="op">특수 작전 50</button></div><p class="s">임무는 20초마다 새로 들어오고, 서울촌놈은 20개까지 쌓여요. 맡은 임무만 지도에 표시돼요. 누가 맡든, 누가 끝내든 <b>작전에 있는 모두가 똑같이 보상</b>을 받아요. 멀고 위험할수록 보상이 커요.</p><div id="qlist"></div></div>
-<div id="mob" class="hide">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M8.5 7V5.5a3.5 3.5 0 0 1 7 0V7"/><rect x="4.5" y="7" width="15" height="14" rx="3"/><path d="M8 13.5h8M12 13.5v3"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6.5l6-3 6 3 6-3v14l-6 3-6-3-6 3z"/><path d="M9 3.5v14M15 6.5v14"/></symbol>
+<symbol id="i-skill" viewBox="0 0 24 24"><path d="M13.5 2.5L5 13.5h6.5l-1 8 8.5-11h-6.5z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></symbol>
+<symbol id="i-aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></symbol>
+<symbol id="i-reload" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4.5H15"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8.5h14l-3.5-3.5M20 15.5H6l3.5 3.5"/></symbol>
+<symbol id="i-crouch" viewBox="0 0 24 24"><circle cx="13" cy="4.8" r="2.2"/><path d="M12.5 8.5l-3.5 5h5.5l1.5 6.5M9 13.5l-3.5 3.5h-1.5M12.5 8.5l4 2.5"/></symbol>
+</defs></svg><div id="mob" class="hide">
   <div id="joy"><div id="joyK"></div></div>
-  <div id="mbtR"><button data-mk="C" class="mb sm">앉</button><button data-mk="X" class="mb" style="right:14px;bottom:126px">⇄</button><button data-mk="R" class="mb" style="right:70px;bottom:111px">⟳</button><button data-mk="E" class="mb" style="right:111px;bottom:70px">E</button><button data-mk="Q" class="mb" style="right:126px;bottom:14px">Q</button><button id="mAtk" class="mb atk">🔫</button></div>
-  <div id="mbtT"><button data-mk2="KeyI"><i>🎒</i>가방</button><button data-mk2="KeyM"><i>🗺️</i>지도</button><button data-mk2="KeyK"><i>✨</i>스킬</button><button id="mChat"><i>💬</i>채팅</button><button data-mk2="Escape"><i>☰</i>메뉴</button></div><button data-mk2="KeyF" id="mF" class="mf">줍기</button><div id="mzoom"><button id="mzI">＋</button><button id="mzO">－</button></div>
+  <div id="mhud"><div class="r1"><span id="mDayI">☀️</span><b id="mDay">1일차</b><b id="mTime">06:00</b></div><div id="mZone"></div>
+    <div class="hb"><i id="mHp"></i><i id="mSh" class="sh"></i><span id="mHpT"></span></div>
+    <div class="sv"><em>🍖</em><div class="bb hg"><i id="mHg"></i></div><em>💧</em><div class="bb th"><i id="mTh"></i></div></div></div>
+  <div id="mmenu"><button data-mk2="KeyI"><svg class="ic"><use href="#i-bag"/></svg><span>가방</span></button><button data-mk2="KeyM"><svg class="ic"><use href="#i-map"/></svg><span>지도</span></button><button data-mk2="KeyK"><svg class="ic"><use href="#i-skill"/></svg><span>스킬</span></button><button id="mChat"><svg class="ic"><use href="#i-chat"/></svg><span>채팅</span><em id="mUnread"></em></button><button data-mk2="Escape"><svg class="ic"><use href="#i-menu"/></svg><span>메뉴</span></button></div>
+  <div id="mtoast"></div>
+  <div id="mzoom"><button id="mzI">+</button><button id="mzO">−</button></div>
+  <button id="mWpn" data-mk2="KeyX"><b id="mWn"></b><span id="mAm"></span><svg class="ic"><use href="#i-swap"/></svg></button>
+  <div id="mbtR"><button data-mk="C" class="mb mc"><svg class="ic"><use href="#i-crouch"/></svg></button><button data-mk2="KeyF" id="mF" class="mb mf">F</button><button data-mk="Q" class="mb mq"><b>Q</b><small id="mQn"></small></button><button data-mk="E" class="mb me"><b>E</b><small id="mEn"></small></button><button data-mk="R" class="mb mr"><svg class="ic"><use href="#i-reload"/></svg></button><button id="mAtk" class="mb atk"><svg class="ic"><use href="#i-aim"/></svg><i id="mRl"></i></button></div>
 </div>
 <div id="imenu" class="pn hide"><div id="imT"></div><div id="imB"></div></div>
 <div id="pmenu" class="pn hide"><b id="pmN"></b><button id="pmTrade">거래 신청</button><button id="pmClose">닫기</button></div>
@@ -1597,6 +1653,18 @@ if(MOBILE){document.body.appendChild($('hpw'));
   glc.addEventListener('pointermove',e=>{if(!PT.has(e.pointerId))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pin&&PT.size>=2){const [a,b]=[...PT.values()];const d=Math.hypot(a.x-b.x,a.y-b.y)||1;VIEW=clamp(pin.v*pin.d/d,10,52);updateCam();FIRE=false;}});
   const pe=e=>{PT.delete(e.pointerId);if(PT.size<2)pin=null;};['pointerup','pointercancel'].forEach(v=>glc.addEventListener(v,pe));
   glc.style.touchAction='none';}
+let MHT=0;function mobHud(){const now=performance.now();const L=S&&S.ld,w=curW();
+  const rp=SH.rl>0&&SH.rlDur?(1-SH.rl/SH.rlDur)*100:0;$('mRl').style.setProperty('--p',rp+'%');
+  if(now-MHT<120)return;MHT=now;const g=id=>$(id);
+  g('mDayI').textContent=g('tIco').textContent;g('mDay').textContent=g('tDay').textContent;g('mTime').textContent=g('tPhase').textContent;g('mTime').style.color=getComputedStyle(g('tPhase')).color;g('mZone').textContent=g('zone').textContent;
+  g('mHp').style.width=g('hBar').style.width;g('mSh').style.width=g('sBar').style.width;g('mHpT').textContent=g('hTxt').textContent;g('mHg').style.width=g('hgB').style.width;g('mTh').style.width=g('thB').style.width;
+  if(w&&L){g('mWn').textContent=w.n;const am=g('mAm');if(w.cat==='knife'){am.textContent='근접';am.classList.remove('lo');}else{const m=L.mag[L.cur]||0;am.textContent=SH.rl>0?'장전 중':`${m} / ${S.ammo[w.am]||0}`;am.classList.toggle('lo',m<=Math.ceil(w.m*.2));}}
+  const c=myCls(),K=CSK[c];if(K){g('mQn').textContent=K[0][0];g('mEn').textContent=K[1][0];}
+  document.querySelector('#mbtR .mc').classList.toggle('on',!!CROUCH);
+  let talk=false;if(inside&&!inVan){for(const n of NPCS){if(Math.hypot(n.pos.x-player.pos.x,n.pos.z-player.pos.z)<3.8){talk=true;break;}}}if(!talk&&typeof mercNear==='function'&&mercNear())talk=true;g('mF').classList.toggle('talk',talk);}
+if(MOBILE){let unread=0,tt=0;const lg=$('clog'),ts=$('mtoast'),ub=$('mUnread');
+  new MutationObserver(ms=>{if($('chat').classList.contains('typing'))return;const last=lg.lastElementChild;if(!last)return;unread++;ub.textContent=unread>9?'9+':unread;ub.classList.add('on');ts.textContent=last.textContent;ts.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>ts.classList.remove('on'),4200);}).observe(lg,{childList:true});
+  $('mChat').addEventListener('pointerdown',()=>{unread=0;ub.classList.remove('on');ts.classList.remove('on');lg.scrollTop=1e9;});}
 function fitOv(){if(!MOBILE)return;const aw=LWW()-6,ah=LHH()-6;document.querySelectorAll('.ov:not(.hide)').forEach(o=>{const p=[...o.children].filter(e=>e.classList.contains('pn')).pop();if(!p)return;p.style.zoom=1;const w=p.offsetWidth,h=p.offsetHeight;if(!w||!h)return;const z=Math.max(.5,Math.min(1,aw/w,ah/h));p.style.zoom=z.toFixed(3);});}
 if(MOBILE){setInterval(()=>{if(state!=='play'||document.querySelector('.ov:not(.hide) .pn'))fitOv();},400);addEventListener('resize',()=>setTimeout(fitOv,60));}
 if(MOBILE){document.body.classList.add('mobile');
@@ -2238,7 +2306,7 @@ function stabOnce(w){const p=player.pos,a0=shAng(),rg=(w.rg||1.1)+.6;player.swin
     const back=!(z.agro>0);hurt(z,w.d*(SH.assn>0?4:1)*(back?2:1)*(myCls()==='drum'&&back?1.5:1),{basic:true,hitfx:true,ax:p.x,az:p.z,mod:/진압봉|너클/.test(w.n)?'stun':''});n++;if(w.cat==='knife'&&!/마체테|일본도|도끼|체인톱/.test(w.n))break;}
   if(n&&SH.assn>0){SH.assn=0;floatTxt(p.clone().setY(3.4),'암살!','#ff6a4a');}
   sfx.cast&&sfx.cast('guitar');if(/체인톱/.test(w.n))makeNoise(p.x,p.z,30);}
-function startReload(){const w=curW();if(!w||w.cat==='knife'||SH.rl>0)return;const L=S.ld;if(L.mag[L.cur]>=w.m)return;if((S.ammo[w.am]||0)<=0){floatTxt(player.pos.clone().setY(3.4),`${AMN[w.am]} 없음`,'#ff7a6a');return;}
+function startReload(){const w=curW();if(!w||w.cat==='knife'||SH.rl>0)return;const L=S.ld;if(L.mag[L.cur]>=w.m){floatTxt(player.pos.clone().setY(3.4),'탄창이 가득 찼어요','#cfc4a8');return;}if((S.ammo[w.am]||0)<=0){floatTxt(player.pos.clone().setY(3.4),`${AMN[w.am]} 없음`,'#ff7a6a');return;}
   SH.rl=w.rl*(player.buffs.haste>0?.7:1);SH.rlDur=SH.rl;SH.rlFor=L.cur;rlSfx(0);}
 function finishReload(){const L=S.ld,w=gw(L.w[SH.rlFor]);SH.rl=0;if(!w||SH.rlFor!==L.cur){SH.rlFor=-1;return;}const need=w.m-L.mag[L.cur],got=Math.min(need,S.ammo[w.am]||0);S.ammo[w.am]-=got;L.mag[L.cur]+=got;SH.rlFor=-1;rlSfx(1);}
 function swapTo(i){const L=S.ld;if(!L||i===L.cur||!L.w[i]){if(L&&!L.w[i])floatTxt(player.pos.clone().setY(3.4),'빈 칸','#aaa');return;}L.cur=i;SH.rl=0;SH.rlFor=-1;SH.swap=.35;SH.cool=Math.max(SH.cool,.35);setGunModel();sfx.equip&&sfx.equip();shHUD(true);}
@@ -4856,7 +4924,7 @@ function render(){renderer.setRenderTarget(rt);renderer.render(scene,cam);render
 
 let last=performance.now(),mmT=0;
 function loop(now){{const v=$('bgv'),off=state==='play'||state==='over';if(v.classList.contains('off')!==off){v.classList.toggle('off',off);if(off)v.pause();else v.play().catch(()=>{});}}const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(MOBILE&&state==='play'){const mf=$('mF');if(mf){let t='줍기';if(inside&&!inVan){for(const n of NPCS){if(Math.hypot(n.pos.x-player.pos.x,n.pos.z-player.pos.z)<3.8){t='대화';break;}}}if(mf.textContent!==t){mf.textContent=t;mf.classList.toggle('talk',t==='대화');}}}updAuras(dt);updGearAnim();if(state==='play'){if(!PAUSED)update(dt);const hz=pickZombie(),hn=pickNPC(),hp=pickPile();glc.style.cursor=hz?'var(--cA)':(hn||hp)?'var(--cH)':'var(--cN)';
+  if(MOBILE&&state==='play')mobHud();updAuras(dt);updGearAnim();if(state==='play'){if(!PAUSED)update(dt);const hz=pickZombie(),hn=pickNPC(),hp=pickPile();glc.style.cursor=hz?'var(--cA)':(hn||hp)?'var(--cH)':'var(--cN)';
     hovRing.visible=!!(hz||hp)&&hz!==player.target;if(hz)hovRing.position.set(hz.pos.x,.09,hz.pos.z);else if(hp)hovRing.position.set(hp.x,.09,hp.z);
     tgtRing.visible=!!player.target;if(player.target)tgtRing.position.set(player.target.pos.x,.09,player.target.pos.z);
     netTick(dt);updHUD();mmT-=dt;if(mmT<=0){mmT=.1;drawMinimap();if($('wm').classList.contains('on'))drawWM();}}
