@@ -275,6 +275,50 @@ body.mobile #vdec{zoom:.7;top:40px;bottom:40px}body.mobile #vanbar{top:auto;bott
 .trgun{display:flex;flex-wrap:wrap;gap:6px}.trgun span{padding:6px 10px;border:1px solid #3e4430;background:#151810;cursor:var(--cH);font-size:13px}.trgun span.on{background:var(--amber);color:#111;border-color:var(--amber)}
 #holdbar{position:fixed;left:50%;bottom:210px;transform:translateX(-50%);width:300px;display:none;z-index:40;text-align:center;font:700 13px 'Noto Sans KR',sans-serif;color:#7ae0ff;text-shadow:0 1px 2px #000}#holdbar.on{display:block}#holdbar i{display:block;height:12px;margin-top:5px;background:#0b0d0a;border:1px solid #7ae0ff}#holdbar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#3aa0c0,#9af0ff)}
 </style>
+<style id="mobfit">
+body.mobile .ov{align-items:center;overflow:hidden;padding:0}
+body.mobile .ov>.pn{margin:0 auto!important;padding:16px 20px 14px!important}
+body.mobile .ov h1{font-size:30px!important;margin-bottom:2px}
+body.mobile #start .pn>p:not(#loginMsg){display:none}
+body.mobile #start .pn{max-width:560px}
+body.mobile #start .sub{margin-bottom:6px}body.mobile #start .warn{margin:6px 0}
+body.mobile #chars .pn{display:grid;grid-template-columns:minmax(0,1fr) 250px;column-gap:18px;align-content:start;max-width:900px}
+body.mobile #chars .pn>*{grid-column:1}
+body.mobile #chars #lb{grid-column:2;grid-row:1/span 5;margin:0;border:0;padding:0;max-height:330px;overflow:auto}
+body.mobile #chars .pn>p:last-of-type{display:none}
+body.mobile .cgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+body.mobile .cc{min-height:200px;padding:8px}body.mobile .cc canvas{width:96px;height:131px}
+body.mobile .cr{grid-template-columns:180px minmax(0,1fr)!important;gap:16px}
+body.mobile #create .pn{max-width:900px}
+body.mobile #create #pv{width:120px!important;height:160px!important;display:block;margin:0 auto}
+body.mobile #create .cr>div:first-child>p{display:none}
+body.mobile #cDesc{margin-top:6px;padding:6px 8px;font-size:12px}
+body.mobile #create .cr>div:last-child{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:4px;align-items:center}
+body.mobile #create .cr>div:last-child>label{margin:0;white-space:normal;font-size:11.5px;line-height:1.2}
+body.mobile #create #cErr,body.mobile #create .cr .row{grid-column:1/-1}body.mobile #create #cErr{min-height:0!important;margin:0!important}
+body.mobile .sw{gap:4px}body.mobile .sw button{width:28px;height:28px;min-height:28px}
+body.mobile .sw button.ins{height:28px;padding:0 8px;font-size:12px}
+body.mobile #cDesc{max-height:150px;overflow:auto}
+body.mobile #cname{padding:5px 8px;font-size:14px}
+body.mobile #lobby .pn{max-width:900px}
+body.mobile #mtabs{display:flex;gap:6px;margin:4px 0 8px}body.mobile #mtabs button{flex:1;padding:7px 4px;min-height:0;font:700 13px 'Noto Sans KR',sans-serif;margin:0}
+#mtabs{display:none}
+body.mobile #lobby .lob{display:block}
+body.mobile #lobby #rooms{height:170px}body.mobile #lobby #lchat{height:140px}
+body.mobile #lobby #board{max-height:170px;overflow:auto}
+body.mobile #lobby .bdh{margin:0 0 6px}
+body.mobile #lobby>.gbook{display:none}
+body.mobile #lobby .pn .gbook{zoom:1;width:auto;flex:none;height:232px;max-height:none;overflow:hidden;transform:none;margin:0;padding:10px 12px}
+body.mobile #lobby[data-mt="op"] :is(.lcol:nth-child(2),.bdh,#board,.pn .gbook){display:none!important}
+body.mobile #lobby[data-mt="chat"] :is(.lcol:nth-child(1),.bdh,#board,.pn .gbook){display:none!important}
+body.mobile #lobby[data-mt="board"] :is(.lob,.pn .gbook){display:none!important}
+body.mobile #lobby[data-mt="guide"] :is(.lob,.bdh,#board){display:none!important}
+body.mobile #lobby #lobLine{font-size:12px;margin:0!important}
+body.mobile #lobby .pn .gbook :is(.gsub,.gpc,h4){display:none}
+body.mobile #create .cr{grid-template-columns:150px minmax(0,1fr)!important}
+body.mobile #create .cr>div:last-child{grid-template-columns:62px minmax(0,1fr) 62px minmax(0,1fr)!important}
+body.mobile #create :is(#cname,#cCls){grid-column:2/-1}
+</style>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -1521,6 +1565,11 @@ function itemMenu(f){const it=f.it;tip.style.display='none';$('imT').innerHTML=t
 /* ===== 휴대폰·태블릿: 조이스틱과 화면 버튼 ===== */
 const MOBILE=/[?&]mobile=1/.test(location.search)||((('ontouchstart' in window)||navigator.maxTouchPoints>0)&&matchMedia('(pointer:coarse)').matches);
 const JOY={on:false,x:0,y:0,m:0,id:null};
+if(MOBILE){const L=$('lobby'),pn=L.querySelector('.pn'),gb=L.querySelector('.gbook'),tb=document.createElement('div');tb.id='mtabs';tb.innerHTML='<button data-t="op">작전 목록</button><button data-t="chat">채팅</button><button data-t="board">게시판</button><button data-t="guide">가이드북</button>';
+  const lob=pn.querySelector('.lob');pn.insertBefore(tb,lob);const setT=t=>{L.dataset.mt=t;tb.querySelectorAll('button').forEach(b=>b.classList.toggle('sec',b.dataset.t!==t));setTimeout(fitOv,30);};
+  tb.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setT(b.dataset.t)));const last=pn.querySelector(':scope>.row:last-child');pn.insertBefore(gb,last);setT('op');}
+function fitOv(){if(!MOBILE)return;const aw=LWW()-6,ah=LHH()-6;document.querySelectorAll('.ov:not(.hide)').forEach(o=>{const p=[...o.children].filter(e=>e.classList.contains('pn')).pop();if(!p)return;p.style.zoom=1;const w=p.offsetWidth,h=p.offsetHeight;if(!w||!h)return;const z=Math.max(.5,Math.min(1,aw/w,ah/h));p.style.zoom=z.toFixed(3);});}
+if(MOBILE){setInterval(()=>{if(state!=='play'||document.querySelector('.ov:not(.hide) .pn'))fitOv();},400);addEventListener('resize',()=>setTimeout(fitOv,60));}
 if(MOBILE){document.body.classList.add('mobile');
   const jz=$('joy'),jk=$('joyK'),R0=58;const upd=e=>{const r=jz.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;if(ROT){const t=dx;dx=dy;dy=-t;}const l=Math.hypot(dx,dy);if(l>R0){dx*=R0/l;dy*=R0/l;}JOY.x=dx/R0;JOY.y=dy/R0;JOY.m=Math.min(1,l/R0);jk.style.transform=`translate(${dx}px,${dy}px)`;};
   jz.addEventListener('pointerdown',e=>{e.preventDefault();ac();JOY.on=true;JOY.id=e.pointerId;jz.setPointerCapture(e.pointerId);upd(e);});
