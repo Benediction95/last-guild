@@ -318,6 +318,25 @@ body.mobile #lobby .pn .gbook :is(.gsub,.gpc,h4){display:none}
 body.mobile #create .cr{grid-template-columns:150px minmax(0,1fr)!important}
 body.mobile #create .cr>div:last-child{grid-template-columns:62px minmax(0,1fr) 62px minmax(0,1fr)!important}
 body.mobile #create :is(#cname,#cCls){grid-column:2/-1}
+body.mobile #time{transform:scale(.6)!important;left:6px;top:6px}
+body.mobile #time #swap,body.mobile #kbtn{display:none!important}
+body.mobile #hpw{position:fixed;z-index:3;left:6px;top:calc(var(--tH,120px) + 10px);width:330px;transform:scale(.6);transform-origin:left top}
+body.mobile #bottom{bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%) scale(.6)!important;display:block}
+body.mobile #bottom #ammoBig{min-width:260px}
+body.mobile #mbtT{top:calc(4px + env(safe-area-inset-top));gap:4px}
+body.mobile #mbtT button{display:flex;flex-direction:column;align-items:center;padding:3px 0 2px;width:44px;font:700 10px 'Noto Sans KR';line-height:1.1;margin:0}
+body.mobile #mbtT button i{font-style:normal;font-size:17px;line-height:1.1}
+#mob .mf{position:fixed;right:calc(206px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:66px;height:44px;border-radius:22px;border:2px solid #8fe0c0;background:rgba(14,30,24,.82);color:#c8ffe8;font:700 15px 'Noto Sans KR';z-index:20;padding:0;margin:0;touch-action:none}
+#mob .mf:active{background:#8fe0c0;color:#111}
+#mob .mf.talk{border-color:#ffd27a;color:#ffd27a;background:rgba(40,30,10,.85)}
+body.mobile #mbtR .mb.sm{right:212px;bottom:72px}
+#mzoom{position:fixed;left:calc(182px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:row;gap:4px;z-index:20}
+#mzoom button{width:34px;height:34px;min-height:0;margin:0;padding:0;border-radius:50%;border:1px solid #6a5a3a;background:rgba(20,16,10,.7);color:#ffd27a;font:700 18px sans-serif;touch-action:none}
+body.mobile #chat{top:auto!important;bottom:calc(64px + env(safe-area-inset-bottom))!important;left:50%!important;width:330px!important;transform:translateX(-50%) scale(.7)!important;transform-origin:center bottom!important;opacity:.85;pointer-events:none}
+body.mobile #chat.typing{pointer-events:auto;opacity:1;bottom:auto!important;top:60px!important;transform:translateX(-50%) scale(.85)!important}
+body.mobile #chat .chclr{display:none}body.mobile #chat:not(.typing) #clog{max-height:58px}body.mobile #chat:not(.typing){opacity:.72}
+body.mobile #qtrack{top:58px!important}
+body.mobile #right{transform:scale(.5)!important}
 </style>
 </head>
 <body>
@@ -368,7 +387,7 @@ body.mobile #create :is(#cname,#cCls){grid-column:2/-1}
 <div id="mob" class="hide">
   <div id="joy"><div id="joyK"></div></div>
   <div id="mbtR"><button data-mk="C" class="mb sm">앉</button><button data-mk="X" class="mb" style="right:14px;bottom:126px">⇄</button><button data-mk="R" class="mb" style="right:70px;bottom:111px">⟳</button><button data-mk="E" class="mb" style="right:111px;bottom:70px">E</button><button data-mk="Q" class="mb" style="right:126px;bottom:14px">Q</button><button id="mAtk" class="mb atk">🔫</button></div>
-  <div id="mbtT"><button data-mk2="KeyI">가방</button><button data-mk2="KeyM">지도</button><button data-mk2="KeyK">스킬</button><button data-mk2="KeyF" id="mF">줍기</button><button id="mChat">채팅</button><button data-mk2="Escape">메뉴</button></div>
+  <div id="mbtT"><button data-mk2="KeyI"><i>🎒</i>가방</button><button data-mk2="KeyM"><i>🗺️</i>지도</button><button data-mk2="KeyK"><i>✨</i>스킬</button><button id="mChat"><i>💬</i>채팅</button><button data-mk2="Escape"><i>☰</i>메뉴</button></div><button data-mk2="KeyF" id="mF" class="mf">줍기</button><div id="mzoom"><button id="mzI">＋</button><button id="mzO">－</button></div>
 </div>
 <div id="imenu" class="pn hide"><div id="imT"></div><div id="imB"></div></div>
 <div id="pmenu" class="pn hide"><b id="pmN"></b><button id="pmTrade">거래 신청</button><button id="pmClose">닫기</button></div>
@@ -1568,6 +1587,16 @@ const JOY={on:false,x:0,y:0,m:0,id:null};
 if(MOBILE){const L=$('lobby'),pn=L.querySelector('.pn'),gb=L.querySelector('.gbook'),tb=document.createElement('div');tb.id='mtabs';tb.innerHTML='<button data-t="op">작전 목록</button><button data-t="chat">채팅</button><button data-t="board">게시판</button><button data-t="guide">가이드북</button>';
   const lob=pn.querySelector('.lob');pn.insertBefore(tb,lob);const setT=t=>{L.dataset.mt=t;tb.querySelectorAll('button').forEach(b=>b.classList.toggle('sec',b.dataset.t!==t));setTimeout(fitOv,30);};
   tb.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setT(b.dataset.t)));const last=pn.querySelector(':scope>.row:last-child');pn.insertBefore(gb,last);setT('op');}
+if(MOBILE){document.body.appendChild($('hpw'));
+  const setTH=()=>{const t=$('time');document.documentElement.style.setProperty('--tH',(t.offsetHeight*.6)+'px');};setInterval(setTH,700);setTH();
+  const zoomBy=f=>{VIEW=clamp(VIEW*f,10,52);updateCam();};
+  const zb=(id,f)=>{let tm=0;const st=e=>{e.preventDefault();ac();zoomBy(f);clearInterval(tm);tm=setInterval(()=>zoomBy(Math.pow(f,.35)),60);},en=()=>clearInterval(tm);$(id).addEventListener('pointerdown',st);['pointerup','pointercancel','pointerleave'].forEach(v=>$(id).addEventListener(v,en));};
+  zb('mzI',1/1.12);zb('mzO',1.12);
+  const PT=new Map();let pin=null;
+  glc.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PT.size===2){const [a,b]=[...PT.values()];pin={d:Math.hypot(a.x-b.x,a.y-b.y)||1,v:VIEW};FIRE=false;mDown=false;}},true);
+  glc.addEventListener('pointermove',e=>{if(!PT.has(e.pointerId))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pin&&PT.size>=2){const [a,b]=[...PT.values()];const d=Math.hypot(a.x-b.x,a.y-b.y)||1;VIEW=clamp(pin.v*pin.d/d,10,52);updateCam();FIRE=false;}});
+  const pe=e=>{PT.delete(e.pointerId);if(PT.size<2)pin=null;};['pointerup','pointercancel'].forEach(v=>glc.addEventListener(v,pe));
+  glc.style.touchAction='none';}
 function fitOv(){if(!MOBILE)return;const aw=LWW()-6,ah=LHH()-6;document.querySelectorAll('.ov:not(.hide)').forEach(o=>{const p=[...o.children].filter(e=>e.classList.contains('pn')).pop();if(!p)return;p.style.zoom=1;const w=p.offsetWidth,h=p.offsetHeight;if(!w||!h)return;const z=Math.max(.5,Math.min(1,aw/w,ah/h));p.style.zoom=z.toFixed(3);});}
 if(MOBILE){setInterval(()=>{if(state!=='play'||document.querySelector('.ov:not(.hide) .pn'))fitOv();},400);addEventListener('resize',()=>setTimeout(fitOv,60));}
 if(MOBILE){document.body.classList.add('mobile');
@@ -4827,7 +4856,7 @@ function render(){renderer.setRenderTarget(rt);renderer.render(scene,cam);render
 
 let last=performance.now(),mmT=0;
 function loop(now){{const v=$('bgv'),off=state==='play'||state==='over';if(v.classList.contains('off')!==off){v.classList.toggle('off',off);if(off)v.pause();else v.play().catch(()=>{});}}const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(MOBILE&&state==='play'){const mf=$('mF');if(mf){let t='줍기';if(inside&&!inVan){for(const n of NPCS){if(Math.hypot(n.pos.x-player.pos.x,n.pos.z-player.pos.z)<3.8){t='대화';break;}}}if(mf.textContent!==t)mf.textContent=t;}}updAuras(dt);updGearAnim();if(state==='play'){if(!PAUSED)update(dt);const hz=pickZombie(),hn=pickNPC(),hp=pickPile();glc.style.cursor=hz?'var(--cA)':(hn||hp)?'var(--cH)':'var(--cN)';
+  if(MOBILE&&state==='play'){const mf=$('mF');if(mf){let t='줍기';if(inside&&!inVan){for(const n of NPCS){if(Math.hypot(n.pos.x-player.pos.x,n.pos.z-player.pos.z)<3.8){t='대화';break;}}}if(mf.textContent!==t){mf.textContent=t;mf.classList.toggle('talk',t==='대화');}}}updAuras(dt);updGearAnim();if(state==='play'){if(!PAUSED)update(dt);const hz=pickZombie(),hn=pickNPC(),hp=pickPile();glc.style.cursor=hz?'var(--cA)':(hn||hp)?'var(--cH)':'var(--cN)';
     hovRing.visible=!!(hz||hp)&&hz!==player.target;if(hz)hovRing.position.set(hz.pos.x,.09,hz.pos.z);else if(hp)hovRing.position.set(hp.x,.09,hp.z);
     tgtRing.visible=!!player.target;if(player.target)tgtRing.position.set(player.target.pos.x,.09,player.target.pos.z);
     netTick(dt);updHUD();mmT-=dt;if(mmT<=0){mmT=.1;drawMinimap();if($('wm').classList.contains('on'))drawWM();}}
