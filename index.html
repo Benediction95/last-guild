@@ -382,7 +382,7 @@ body.mobile #chat.typing{display:block!important}
 #mback,#mwX{display:none}
 body.mobile.mwin #mback{display:block;position:fixed;inset:0;z-index:21;background:rgba(0,0,0,.35)}
 body.mobile.mwin #mwX{display:block;position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top));z-index:45;width:40px;height:40px;min-height:0;margin:0;padding:0;border-radius:50%;border:1.5px solid rgba(232,192,112,.7);background:rgba(14,17,11,.9);color:#e8c070;font:700 18px/1 sans-serif}
-body.mobile.mwin #mob,body.mobile.mwin #right,body.mobile.mwin #qtrack,body.mobile.mwin #mtoast{display:none!important}
+body.mobile.mwin #mob,body.mobile.mwin #right,body.mobile.mwin #qtrack{display:none!important}
 body.mobile .win{z-index:22!important;zoom:.8!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;max-width:calc((100*var(--vw,1vw) - 64px)/.8)!important;max-height:calc((100*var(--vh,1vh) - 12px)/.8)!important;overflow:auto!important;box-sizing:border-box}
 body.mobile .win>.x{display:none}
 body.mobile #dlg{z-index:22;zoom:.85;bottom:6px!important;width:calc((100*var(--vw,1vw) - 70px)/.85)!important;max-height:calc((100*var(--vh,1vh) - 12px)/.85);overflow:auto;box-sizing:border-box}
@@ -393,7 +393,22 @@ body.mobile #chat.typing #cmode{display:none}
 html.rot body.mobile #chat.typing{left:0!important;top:0!important;width:calc(100*var(--vh,1vh))!important;transform-origin:0 0;transform:translateY(calc(100*var(--vh,1vh))) rotate(-90deg)!important}
 html.rot body.mobile #chat.typing::before{content:'📱 폰을 세로로 들고 입력하세요';display:block;font:700 11px 'Noto Sans KR';color:#e8c070;margin-bottom:4px}
 body.mobile.mchat #mback{display:block;position:fixed;inset:0;z-index:43;background:rgba(0,0,0,.35)}
-body.mobile.mchat #mob,body.mobile.mchat #mtoast{display:none!important}
+body.mobile.mchat #mob{display:none!important}
+
+#mlog{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translateX(-50%);width:min(330px,calc(100*var(--vw,1vw) - 430px));min-width:220px;padding:4px 8px 5px;background:rgba(10,12,8,.55);border:1px solid rgba(232,192,112,.18);border-radius:8px;z-index:18;font:11.5px/1.35 'Noto Sans KR';color:#e8dcc0;max-height:62px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+#mlog:empty{display:none}
+#mlog div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+#mlog div.new{animation:mlogIn .4s}@keyframes mlogIn{from{opacity:0;transform:translateY(4px)}}
+body.mobile #qtrack{top:calc(74px + env(safe-area-inset-top))!important}
+
+body.mobile #qtrack{left:auto!important;right:calc(146px + env(safe-area-inset-right))!important;top:calc(12px + env(safe-area-inset-top))!important;bottom:auto!important;transform:none!important;zoom:1!important;width:170px!important;max-height:120px;overflow:hidden;padding:5px 7px!important;font:10px/1.3 'Noto Sans KR'!important;background:rgba(10,12,8,.6)!important;border-radius:8px;z-index:17}
+body.mobile #qtrack h5{font-size:11.5px!important;margin:0 0 2px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.mobile #qtrack div{margin:1px 0!important;line-height:1.3!important;font-size:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.mobile #qtrack :is(button,.btn){font-size:10px!important;padding:2px 6px!important;min-height:0!important}
+#mlog{top:auto!important;bottom:calc(56px + env(safe-area-inset-bottom))!important;width:250px!important;min-width:0!important;max-height:52px!important;font-size:11px!important;background:rgba(10,12,8,.45)!important}
+
+#mAimDot{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:rgba(255,210,184,.9);box-shadow:0 0 8px #ff7a4a;opacity:0;pointer-events:none;transition:opacity .15s}
+#mbtR .atk.drag #mAimDot{opacity:1}
 </style>
 </head>
 <body>
@@ -450,6 +465,7 @@ body.mobile.mchat #mob,body.mobile.mchat #mtoast{display:none!important}
 <symbol id="i-aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></symbol>
 <symbol id="i-reload" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4.5H15"/></symbol>
 <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8.5h14l-3.5-3.5M20 15.5H6l3.5 3.5"/></symbol>
+<symbol id="i-run" viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="2.2"/><path d="M13.5 8L10 12.5l3.5 2.5-1.5 6M10 12.5L6.5 11 4 13M13.5 8l3 3.5 3.5.5M11.5 16.5L7 20H4"/></symbol>
 <symbol id="i-crouch" viewBox="0 0 24 24"><circle cx="13" cy="4.8" r="2.2"/><path d="M12.5 8.5l-3.5 5h5.5l1.5 6.5M9 13.5l-3.5 3.5h-1.5M12.5 8.5l4 2.5"/></symbol>
 </defs></svg><div id="mback"></div><button id="mwX" aria-label="닫기">✕</button><div id="mob" class="hide">
   <div id="joy"><div id="joyK"></div></div>
@@ -457,10 +473,10 @@ body.mobile.mchat #mob,body.mobile.mchat #mtoast{display:none!important}
     <div class="hb"><i id="mHp"></i><i id="mSh" class="sh"></i><span id="mHpT"></span></div>
     <div class="sv"><em>🍖</em><div class="bb hg"><i id="mHg"></i></div><em>💧</em><div class="bb th"><i id="mTh"></i></div></div></div>
   <div id="mmenu"><button data-mk2="KeyI"><svg class="ic"><use href="#i-bag"/></svg><span>가방</span></button><button data-mk2="KeyM"><svg class="ic"><use href="#i-map"/></svg><span>지도</span></button><button data-mk2="KeyK"><svg class="ic"><use href="#i-skill"/></svg><span>스킬</span></button><button id="mChat"><svg class="ic"><use href="#i-chat"/></svg><span>채팅</span><em id="mUnread"></em></button><button data-mk2="Escape"><svg class="ic"><use href="#i-menu"/></svg><span>메뉴</span></button></div>
-  <div id="mtoast"></div>
+  <div id="mlog"></div>
   <div id="mzoom"><button id="mzI">+</button><button id="mzO">−</button></div>
   <button id="mWpn" data-mk2="KeyX"><b id="mWn"></b><span id="mAm"></span><svg class="ic"><use href="#i-swap"/></svg></button>
-  <div id="mbtR"><button data-mk="C" class="mb mc"><svg class="ic"><use href="#i-crouch"/></svg></button><button data-mk2="KeyF" id="mF" class="mb mf">F</button><button data-mk="Q" class="mb mq"><b>Q</b><small id="mQn"></small></button><button data-mk="E" class="mb me"><b>E</b><small id="mEn"></small></button><button data-mk="R" class="mb mr"><svg class="ic"><use href="#i-reload"/></svg></button><button id="mAtk" class="mb atk"><svg class="ic"><use href="#i-aim"/></svg><i id="mRl"></i></button></div>
+  <div id="mbtR"><button data-mk="C" class="mb mc"><svg class="ic"><use href="#i-crouch"/></svg></button><button data-mk2="KeyF" id="mF" class="mb mf">F</button><button data-mk="Q" class="mb mq"><b>Q</b><small id="mQn"></small></button><button data-mk="E" class="mb me"><b>E</b><small id="mEn"></small></button><button data-mk="R" class="mb mr"><svg class="ic"><use href="#i-reload"/></svg></button><button id="mAtk" class="mb atk"><i id="mAimDot"></i><svg class="ic"><use href="#i-aim"/></svg><i id="mRl"></i></button></div>
 </div>
 <div id="imenu" class="pn hide"><div id="imT"></div><div id="imB"></div></div>
 <div id="pmenu" class="pn hide"><b id="pmN"></b><button id="pmTrade">거래 신청</button><button id="pmClose">닫기</button></div>
@@ -1679,9 +1695,12 @@ let MHT=0;function mobHud(){const now=performance.now();const L=S&&S.ld,w=curW()
   const c=myCls(),K=CSK[c];if(K){g('mQn').textContent=K[0][0];g('mEn').textContent=K[1][0];}
   document.querySelector('#mbtR .mc').classList.toggle('on',!!CROUCH);
   let talk=false;if(inside&&!inVan){for(const n of NPCS){if(Math.hypot(n.pos.x-player.pos.x,n.pos.z-player.pos.z)<3.8){talk=true;break;}}}if(!talk&&typeof mercNear==='function'&&mercNear())talk=true;g('mF').classList.toggle('talk',talk);}
-if(MOBILE){let unread=0,tt=0;const lg=$('clog'),ts=$('mtoast'),ub=$('mUnread');
-  new MutationObserver(ms=>{if($('chat').classList.contains('typing'))return;const last=lg.lastElementChild;if(!last)return;unread++;ub.textContent=unread>9?'9+':unread;ub.classList.add('on');ts.textContent=last.textContent;ts.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>ts.classList.remove('on'),4200);}).observe(lg,{childList:true});
-  $('mChat').addEventListener('pointerdown',()=>{unread=0;ub.classList.remove('on');ts.classList.remove('on');lg.scrollTop=1e9;});}
+if(MOBILE){let unread=0;const lg=$('clog'),ml=$('mlog'),ub=$('mUnread');
+  const sync=add=>{const L=[...lg.children].slice(-3);ml.innerHTML='';L.forEach((c,k)=>{const d=document.createElement('div');d.textContent=c.textContent;d.style.color=getComputedStyle(c).color;if(add&&k===L.length-1)d.className='new';ml.appendChild(d);});};
+  new MutationObserver(()=>{sync(true);if($('chat').classList.contains('typing'))return;unread++;ub.textContent=unread>9?'9+':unread;ub.classList.add('on');}).observe(lg,{childList:true});
+  ml.addEventListener('pointerdown',e=>{e.preventDefault();$('mChat').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));});
+  $('mChat').addEventListener('pointerdown',()=>{unread=0;ub.classList.remove('on');lg.scrollTop=1e9;});
+  sync(false);}
 function mWinOpen(){return !!document.querySelector('.win.on')||$('dlg').classList.contains('on')||!$('imenu').classList.contains('hide');}
 function mWinSync(){if(!MOBILE)return;document.body.classList.toggle('mwin',state==='play'&&mWinOpen());document.body.classList.toggle('mchat',$('chat').classList.contains('typing'));}
 function mCloseAll(){const ci=$('cin');if(document.activeElement===ci){ci.blur();}$('chat').classList.remove('typing');if(mWinOpen())dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape'}));setTimeout(mWinSync,30);}
@@ -1703,7 +1722,10 @@ if(MOBILE){document.body.classList.add('mobile');
   document.querySelectorAll('[data-mk]').forEach(b=>{b.innerHTML+='<i class="c"></i>';b.addEventListener('pointerdown',e=>{e.preventDefault();ac();mAim();key('Key'+b.dataset.mk,b.dataset.mk.toLowerCase());});});
   document.querySelectorAll('[data-mk2]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();ac();const c=b.dataset.mk2;key(c,c==='Escape'?'Escape':undefined);}));
   $('mChat').addEventListener('pointerdown',e=>{e.preventDefault();$('chat').classList.add('typing');setTimeout(()=>$('cin').focus(),30);});$('cin').addEventListener('blur',()=>$('chat').classList.remove('typing'));
-  $('mAtk').addEventListener('pointerdown',e=>{e.preventDefault();ac();FIRE=true;});['pointerup','pointercancel','pointerleave'].forEach(ev=>$('mAtk').addEventListener(ev,()=>{FIRE=false;}));}
+  {const ab=$('mAtk'),dot=$('mAimDot');let st=null,pid=null;
+  ab.addEventListener('pointerdown',e=>{e.preventDefault();ac();FIRE=true;pid=e.pointerId;st=lpt(e);MAIMD=null;try{ab.setPointerCapture(pid);}catch(_){}dot.style.transform='';ab.classList.add('drag');});
+  ab.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!st)return;const q=lpt(e);let dx=q.x-st.x,dy=q.y-st.y;const l=Math.hypot(dx,dy);if(l>14){const wx=(dx+dy)/Math.SQRT2,wz=(-dx+dy)/Math.SQRT2;MAIMD=Math.atan2(wz,wx);}const k=l>34?34/l:1;dot.style.transform=`translate(${dx*k}px,${dy*k}px)`;});
+  const end=e=>{if(e.pointerId!==pid)return;FIRE=false;st=null;pid=null;MAIMD=null;dot.style.transform='';ab.classList.remove('drag');};['pointerup','pointercancel'].forEach(ev=>ab.addEventListener(ev,end));}}
 function mAim(){let b=null,bd=15;for(const z of zombies){if(z.dead)continue;const d=Math.hypot(z.pos.x-player.pos.x,z.pos.z-player.pos.z);if(d<bd){bd=d;b=z;}}
   const t=b?b.pos:new THREE.Vector3(player.pos.x+Math.sin(player.face||0)*6,0,player.pos.z+Math.cos(player.face||0)*6);const [x,y]=project(new THREE.Vector3(t.x,0,t.z));mouse.x=x;mouse.y=y;}
 function mobSlots(){if(!MOBILE)return;document.querySelectorAll('[data-mk]').forEach(b=>{const k=b.dataset.mk;if(k!=='Q'&&k!=='E')return;const id=k==='Q'?'cq':'ce',D=CSK[myCls()][k==='Q'?0:1],c=cds[id]||0;const i=b.querySelector('.c');if(i)i.style.setProperty('--p',(c>0?Math.min(1,c/D[1])*100:0)+'%');});}
@@ -2315,7 +2337,7 @@ function addBullet(x,z,a,spd,range,o){if(BUL.length>=BMAX)BUL.shift();BUL.push(O
 const aimPlane=new THREE.Plane(new THREE.Vector3(0,1,0),-1.35); // 총알이 나는 높이로 조준
 function aimAng(){ndc.set(mouse.x/W*2-1,-(mouse.y/H)*2+1);ray.setFromCamera(ndc,cam);const m=new THREE.Vector3();if(!ray.ray.intersectPlane(aimPlane,m))m.copy(groundAt(mouse.x,mouse.y));const p=player.pos;return Math.atan2(m.z-p.z,m.x-p.x);}
 function nearestZ(r){let b=null,bd=r;for(const z of zombies){if(z.dead)continue;const d=Math.hypot(z.pos.x-player.pos.x,z.pos.z-player.pos.z);if(d<bd&&los(player.pos.x,player.pos.z,z.pos.x,z.pos.z)){bd=d;b=z;}}return b;}
-function shAng(){if(MOBILE){const z=nearestZ(22);if(z)return Math.atan2(z.pos.z-player.pos.z,z.pos.x-player.pos.x);return Math.atan2(Math.cos(player.face||0),Math.sin(player.face||0));}return aimAng();}
+let MAIMD=null;function shAng(){if(MOBILE){if(MAIMD!=null)return MAIMD;const z=nearestZ(22);if(z)return Math.atan2(z.pos.z-player.pos.z,z.pos.x-player.pos.x);return Math.atan2(Math.cos(player.face||0),Math.sin(player.face||0));}return aimAng();}
 function spreadOf(w){let s=(1-w.a/100)*.42+.012;if(AIM)s*=.42;if(CROUCH)s*=.7;if(SH.moving)s*=1.45;if(wOff(w))s*=1.8;if(SH.setup>0)s*=.55;if(myCls()==='drum'&&w.cat==='pistol')s*=.8;if(w.gr)s*=.85;if(SH.belt>0)s*=.8;s*=rkB().acc;return s+SH.bloom;}
 function fireOnce(w){SH.shotT=performance.now();const p=player.pos,a0=shAng(),_f=(player.face=MOBILE?Math.atan2(Math.cos(shAng()),Math.sin(shAng())):player.face),spd=w.cat==='sniper'?170:120,rng=w.cat==='sniper'?75:w.cat==='mg'?48:w.cat==='smg'?36:30,sp=spreadOf(w);
   const a=a0+(Math.random()+Math.random()-1)*sp,mx=p.x+Math.cos(a0)*.95,mz=p.z+Math.sin(a0)*.95;
@@ -4749,7 +4771,7 @@ function update(dt){qTick(dt);updBossBar();if(MOBILE){$('mob').classList.toggle(
   else{
     if(inside&&mDown&&!player.target&&!player.lootT&&!player.npcT&&!drag&&performance.now()-lastPath>180&&!pickZombie()&&!pickNPC()){goTo(groundAt(mouse.x,mouse.y),false);lastPath=performance.now();}
     let moving=false;player.atkCd-=dt;const c=st.cls||'guitar',rng=RANGE[c];
-    if(shKeyMove(dt,st,p)){moving=true;}else if(JOY.on&&JOY.m>.12){player.target=null;player.dest=null;player.lootT=null;player.npcT=null;const wx0=(JOY.x+JOY.y)/Math.SQRT2,wz0=(-JOY.x+JOY.y)/Math.SQRT2,l=Math.hypot(wx0,wz0)||1,s=st.spd*dt*Math.min(1,.35+JOY.m);moving=moveEnt(p,wx0/l*s,wz0/l*s,.32)>.001;player.face=Math.atan2(wx0,wz0);}
+    if(shKeyMove(dt,st,p)){moving=true;}else if(JOY.on&&JOY.m>.12){player.target=null;player.dest=null;player.lootT=null;player.npcT=null;const wx0=(JOY.x+JOY.y)/Math.SQRT2,wz0=(-JOY.x+JOY.y)/Math.SQRT2,l=Math.hypot(wx0,wz0)||1;SH.run=JOY.m>.86&&!CROUCH&&!(AIM&&!inside);const s=st.spd*survSpd()*(SH.run?1:.6*Math.min(1,.45+JOY.m*.65))*(myCls()==='guitar'?1.15:1)*(CROUCH?.75:1)*(AIM&&!inside?.85:1)*(player.guardT>0?.75:1)*dt;SH.mvx=wx0/l;SH.mvz=wz0/l;moving=moveEnt(p,wx0/l*s,wz0/l*s,.32)>.001;player.face=Math.atan2(wx0,wz0);}
     else if(player.target){const z=player.target;if(z.dead)player.target=null;else{const d=Math.hypot(z.pos.x-p.x,z.pos.z-p.z);player.face=Math.atan2(z.pos.x-p.x,z.pos.z-p.z);
       if(d>rng||!los(p.x,p.z,z.pos.x,z.pos.z)){if(los(p.x,p.z,z.pos.x,z.pos.z)){const s=Math.min(d-rng+.1,st.spd*dt);moving=moveEnt(p,(z.pos.x-p.x)/d*s,(z.pos.z-p.z)/d*s,.4)>.001;}else player.target=null;}
       else if(player.atkCd<=0){player.atkCd=ATKCD[c]/(player.buffs.haste>0?1.4:1);basicAttack(z,d);}}}
