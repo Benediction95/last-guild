@@ -694,6 +694,10 @@ function bfs(F,seeds,maxD){const n=F.nav,GW=n.GW,GH=n.GH,walk=n.walk,q=n.QB;F.st
     if(i<GW-1){const m=c+1;if(walk[m]&&F.st[m]!==s){F.st[m]=s;F.d[m]=d+1;q[t++]=m;}}
     if(j>0){const m=c-GW;if(walk[m]&&F.st[m]!==s){F.st[m]=s;F.d[m]=d+1;q[t++]=m;}}
     if(j<GH-1){const m=c+GW;if(walk[m]&&F.st[m]!==s){F.st[m]=s;F.d[m]=d+1;q[t++]=m;}}}}
+function gfInit(){GF=[];const ec=cellAt(STUDIO.entry.x,STUDIO.entry.z),ei=ec%O.GW,ej=(ec/O.GW)|0,K=MOBILE?5:7;
+  for(let s=0;s<K;s++){const a0=s/K*6.2832+.3;let best=-1,bs=1e9;for(let r=9;r<=17;r++)for(let da=-.35;da<=.35;da+=.07){const a=a0+da,i=ei+Math.round(Math.cos(a)*r),j=ej+Math.round(Math.sin(a)*r);if(i<0||j<0||i>=O.GW||j>=O.GH)continue;const c=idx(i,j);if(!O.walk[c]||lotOf[c]===STUDIO_LOT)continue;const d=fd(FS,c);if(d>=65535||d>r*2.4)continue;const sc=Math.abs(da)*20+Math.abs(r-12);if(sc<bs){bs=sc;best=c;}}
+    if(best<0)continue;const x=wx(best%O.GW+.5),z=wz(((best/O.GW)|0)+.5);if(GF.some(g=>Math.hypot(g.x-x,g.z-z)<14))continue;const F=makeField(O);bfs(F,[best],60000);GF.push({F,x,z,a:Math.atan2(z-STUDIO.entry.z,x-STUDIO.entry.x)});}}
+function gfPick(x,z){if(!GF.length)return null;const a=Math.atan2(z-STUDIO.entry.z,x-STUDIO.entry.x);let b=0,bd=9;GF.forEach((g,i)=>{let d=Math.abs(Math.atan2(Math.sin(a-g.a),Math.cos(a-g.a)));if(d<bd){bd=d;b=i;}});return b;}
 const fd=(F,c)=>c>=0&&F.st[c]===F.stamp?F.d[c]:65535;
 const N8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 function stepDir(F,x,z){const c=cellAt(x,z);if(c<0)return null;const GW=N.GW,i=c%GW,j=(c/GW)|0;let best=fd(F,c),bi=-1,bj=-1;
@@ -1456,7 +1460,7 @@ function phK(){return PH[G.pi].k;}function phProg(){return 1-G.t/PH[G.pi].dur;}
 function zSpeedMul(){const k=phK(),q=phProg();return k==='day'?1:k==='dusk'?1+.55*q:k==='night'?1.55:1.55-.75*q;}
 // 밝기: 저녁에 어두워지고 새벽에 밝아짐
 function dayLight(){const k=phK(),q=phProg();return k==='day'?1:k==='dusk'?1-q:k==='night'?0:q;}
-let G,state='load',muted=false,inside=false,FP,FS,FD,FDi;
+let G,state='load',muted=false,inside=false,FP,FS,FD,FDi,GF=[];
 const player={pos:new THREE.Vector3(),dest:null,target:null,hp:300,atkCd:0,phase:0,swing:0,leap:null,dead:0,face:0,recall:0,shield:0,buffs:{haste:0,dmgup:0,regen:0},lootT:null,npcT:null,enterCD:0};
 let zombies=[],floats=[],amps=[],shots=[],zones=[],timers=[],bubbles=[];
 const cds={};
@@ -2909,8 +2913,8 @@ function spawnAt(x,zz,kind,mode,zone,id){id=id||++MP.zid;if(!(mode==='camp'||mod
   if(kind==='stalker'){z.cSk=ZC.dsk;z.cSh=ZC.dark;z.cPa=ZC.dark;}if(kind==='screamer')z.cSk=ZC.pale;if(kind==='spitter')z.cSk=ZC.gskin;if(kind==='conductor'){z.cSh=ZC.coat;z.cPa=ZC.coat;}if(kind==='boomer')z.cSk=ZC.bloat;
   if(kind==='ambu')ambInit(z);
   zombies.push(z);MP.zmap.set(id,z);return z;}
-function spawnZombie(mode,T){if(!T&&mode!=='base'){T=simTargets()[0];if(!T)mode='base';}if(mode!=='base'&&T&&rbOf(T.x,T.z))return [];const p=T||player.pos,PF=T?T.F:FP;let c=-1;
-  for(let t=0;t<40;t++){let i,j;if(mode==='base'){const a=Math.random()*6.28,r=rnd(28,50);i=Math.floor(gx(STUDIO.entry.x))+Math.round(Math.cos(a)*r);j=Math.floor(gz(STUDIO.entry.z))+Math.round(Math.sin(a)*r);}
+function spawnZombie(mode,T,ang){if(!T&&mode!=='base'){T=simTargets()[0];if(!T)mode='base';}if(mode!=='base'&&T&&rbOf(T.x,T.z))return [];const p=T||player.pos,PF=T?T.F:FP;let c=-1;
+  for(let t=0;t<40;t++){let i,j;if(mode==='base'){const a=ang!=null?ang+rnd(-.45,.45):Math.random()*6.28,r=rnd(28,50);i=Math.floor(gx(STUDIO.entry.x))+Math.round(Math.cos(a)*r);j=Math.floor(gz(STUDIO.entry.z))+Math.round(Math.sin(a)*r);}
     else{const a=Math.random()*6.28,r=rnd(22,40);i=Math.floor(gx(p.x))+Math.round(Math.cos(a)*r);j=Math.floor(gz(p.z))+Math.round(Math.sin(a)*r);}
     if(i<0||j<0||i>=O.GW||j>=O.GH)continue;const n=idx(i,j);if(!O.walk[n])continue;const d=fd(mode==='base'?FS:PF,n);if(d>=65535||d<14)continue;c=n;break;}
   if(c<0)return;const x=wx(c%O.GW+.5),zz=wz(((c/O.GW)|0)+.5);
@@ -4877,7 +4881,7 @@ function simWorld(dt,now){const TG=simTargets(),TGP=TG.slice(),entry=STUDIO.entr
   const A=TGP.length?TGP[(Math.random()*TGP.length)|0]:null,nearHome=A?Math.hypot(A.x-entry.x,A.z-entry.z)<110:true,pz=A?zoneAt(A.x,A.z):0,cap=TGP.length>1?Math.min(150,1+TGP.length*.35):1;
   if(G.spawnT<=0){const ph=G.phase,go=m=>spawnZombie(m,m==='base'?null:A);
     if(ph==='night'){if(alive<(MOBILE?170:420)){const b=!A||(nearHome&&Math.random()<.8)?'base':'p',n=Math.max(2,Math.round((4+Math.min(6,G.night+2))*(1-(G.nestCut||0))));for(let i=0;i<n;i++)go(b);if(Math.random()<.2+G.night*.03)for(let i=0;i<16;i++)go('base');}G.spawnT=Math.max(.15,.6-(G.night+2)*.05)/2;
-      G.hordeT=(G.hordeT??25)-dt;if(G.hordeT<=0&&alive<(MOBILE?150:380)){G.hordeT=rnd(28,42);const k=Math.round(((MOBILE?25:50)+(G.night+3)*(MOBILE?4:8))*(1-(G.nestCut||0)));for(let i=0;i<k;i++)go('base');MUS.hordeT=performance.now()+100000;if(MP.role==='host')bcast({t:'hd'});banner('⚠ 대규모 습격이 몰려온다!');setTimeout(()=>{sfxS('jet',null,null,.5,1,3000,'jet',6);setTimeout(()=>sfxS('brrt',null,null,.35,1,2500,'brrt',6),1500);},800);sysMsg('⚠ 대규모 습격! 합주실 입구를 지켜라');sfx.siren&&sfx.siren();}}
+      G.hordeT=(G.hordeT??25)-dt;if(G.hordeT<=0&&alive<(MOBILE?150:380)){G.hordeT=rnd(28,42);const k=Math.round(((MOBILE?25:50)+(G.night+3)*(MOBILE?4:8))*(1-(G.nestCut||0)));{const ns=ri(3,5),a0=Math.random()*6.28,sec=[];for(let q=0;q<ns;q++)sec.push(a0+q*6.2832/ns+rnd(-.3,.3));for(let i=0;i<k;i++)spawnZombie('base',null,sec[i%ns]);}MUS.hordeT=performance.now()+100000;if(MP.role==='host')bcast({t:'hd'});banner('⚠ 대규모 습격이 몰려온다!');setTimeout(()=>{sfxS('jet',null,null,.5,1,3000,'jet',6);setTimeout(()=>sfxS('brrt',null,null,.35,1,2500,'brrt',6),1500);},800);sysMsg('⚠ 대규모 습격! 합주실 입구를 지켜라');sfx.siren&&sfx.siren();}}
     else if(!A){G.spawnT=2;}
     else if(ph==='dusk'){const q=phProg();if(alive<[8,16,24,32][pz]*(1.3+q*1.5)*cap)go(nearHome&&Math.random()<.25*q?'base':'p');G.spawnT=Math.max(.5,[3,2.4,2,1.6][pz]*(1-q*.6))/Math.min(2,cap);}
     else if(ph==='dawn'){if(alive<90*(1-phProg()))go(nearHome&&Math.random()<.3?'base':'p');G.spawnT=1.6;}
@@ -4927,7 +4931,7 @@ function simWorld(dt,now){const TG=simTargets(),TGP=TG.slice(),entry=STUDIO.entr
             else if(k==='runner'){const px=-(az-z.pos.z),pz=ax-z.pos.x,l=Math.hypot(px,pz)||1,w=Math.sin(now/170+z.id)*1.5;ax+=px/l*w;az+=pz/l*w;}
             if(!walkable(ax,az)||Math.hypot(ax-z.pos.x,az-z.pos.z)>dp+.3){ax=tp.x;az=tp.z;}t=[ax,az];if(dp<3)spMul=1.6;}
           else t=stepDir(T.F,z.pos.x,z.pos.z);}
-        else{const de=Math.hypot(z.pos.x-entry.x,z.pos.z-entry.z);if(de<7){if(z.ang==null)z.ang=hash(z.id*13+5)*6.283;const ex=entry.x+Math.cos(z.ang)*2,ez=entry.z+Math.sin(z.ang)*2;t=walkable(ex,ez)?[ex,ez]:[entry.x,entry.z];}else t=stepDir(FS,z.pos.x,z.pos.z);}}
+        else{const de=Math.hypot(z.pos.x-entry.x,z.pos.z-entry.z);if(de<7){if(z.ang==null)z.ang=hash(z.id*13+5)*6.283;const ex=entry.x+Math.cos(z.ang)*2,ez=entry.z+Math.sin(z.ang)*2;t=walkable(ex,ez)?[ex,ez]:[entry.x,entry.z];}else{if(z.gf===undefined)z.gf=z.mode==='base'?gfPick(z.pos.x,z.pos.z):null;const g=z.gf!=null?GF[z.gf]:null;if(g&&Math.hypot(z.pos.x-g.x,z.pos.z-g.z)<7)z.gf=null;t=stepDir(g&&z.gf!=null?g.F:FS,z.pos.x,z.pos.z);if(t&&de>11){if(z.lane==null)z.lane=hash(z.id*7+3)*2-1;const vx=t[0]-z.pos.x,vz=t[1]-z.pos.z,l=Math.hypot(vx,vz)||1,ax=t[0]-vz/l*z.lane*2.2,az=t[1]+vx/l*z.lane*2.2;if(walkable(ax,az)&&walkable((ax+z.pos.x)/2,(az+z.pos.z)/2))t=[ax,az];}}}}
       if(z.unst>0){z.unst-=dt;t=[z.pos.x+Math.sin(z.unA),z.pos.z+Math.cos(z.unA)];moving=true;}}
     if(t){const dx=t[0]-z.pos.x,dz=t[1]-z.pos.z,d=Math.hypot(dx,dz)||1;z.face=Math.atan2(dx,dz);if(moving){const sp=Math.min(d,z.speed*ZSM*(z.slow>0?.4:1)*(z.haste>0?1.6:1)*(nearBarr(z.pos)?.45:1)*spMul*dt);moveEnt(z.pos,dx/d*sp,dz/d*sp,.38);z.phase+=dt*z.speed*ZSM*3*spMul;}}
     z.stT=(z.stT||0)+dt;if(z.stT>1.1){z.stT=0;if(!z.siege&&!ZT[z.kind].wb&&!okAt(z.pos.x,z.pos.z,.3)){const q=clearSpot(z.pos.x,z.pos.z);z.pos.x=q[0];z.pos.z=q[1];}const mv=Math.hypot(z.pos.x-(z.sx0??z.pos.x),z.pos.z-(z.sz0??z.pos.z));if(moving&&mv<.3&&dp>1.7&&!(z.unst>0)){z.unst=.6;z.unA=(z.face||0)+(Math.random()<.5?1.5:-1.5);}z.sx0=z.pos.x;z.sz0=z.pos.z;}
@@ -4996,7 +5000,7 @@ function loop(now){{const v=$('bgv'),off=state==='play'||state==='over';if(v.cla
 
 resize();scene.background=DAYC.bg;
 Promise.all([loadMap(),loadFx()]).then(()=>{N=O;buildWorld();buildInterior();N=O;buildVanInterior();placeVan();N=O;envBuildWorld();N=O;cpInit();N=O;shInitScene();buildMapCanvas();FP=makeField(O);FS=makeField(O);FD=makeField(O);FDi=makeField(I);
-  const seeds=[];{const ec=cellAt(STUDIO.entry.x,STUDIO.entry.z),i=ec%O.GW,j=(ec/O.GW)|0;seeds.push(ec);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const n=idx(i+a,j+b);if(O.walk[n]&&lotOf[n]!==STUDIO_LOT)seeds.push(n);});}bfs(FS,seeds,60000);initLoot();tintZones();initZI();initGuards();N=O;opInit();
+  const seeds=[];{const ec=cellAt(STUDIO.entry.x,STUDIO.entry.z),i=ec%O.GW,j=(ec/O.GW)|0;seeds.push(ec);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const n=idx(i+a,j+b);if(O.walk[n]&&lotOf[n]!==STUDIO_LOT)seeds.push(n);});}bfs(FS,seeds,60000);gfInit();initLoot();tintZones();initZI();initGuards();N=O;opInit();
   S.eq.weapon=makeItem('weapon',0,'guitar');refreshInv();updMats();newGame();$('tSub').textContent='준비 완료';requestAnimationFrame(loop);boot();
 }).catch(e=>{$('loginMsg').textContent='게임 데이터를 불러오지 못했어요';console.error(e);});
 $('again').onclick=()=>{if(state==='over')$('swap').onclick();};
