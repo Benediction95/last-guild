@@ -3874,7 +3874,7 @@ function qSync(){rbSync();nqSync();for(const [id,o] of QFX){const q=QST.list.fin
 let RHOLD=null;
 function qTick(dt){const t=performance.now()/1000;for(const [,o] of QFX){if(o.box){o.box.rotation.y+=dt*1.5;o.box.position.y=.9+Math.sin(t*2)*.15;}if(o.h)MDL.animSoldier(o.h,{mv:0,run:0,cr:1,aim:0,dirF:1,dirS:0,gun:null,rl:-1,fireT:9,swing:-1,swap:-1,T:t},dt);o.ring.scale.setScalar(1+Math.sin(t*3)*.1);}
   // 따라오는 생존자
-  for(const [id,f] of FOLW){const q=QST.list.find(q=>q.id===id);if(!q)continue;const c=q.carrier===myId()?player.pos:(NET.others.get(q.carrier)?{x:NET.others.get(q.carrier).m.g.position.x,z:NET.others.get(q.carrier).m.g.position.z}:null);if(!c)continue;
+  for(const [id,f] of FOLW){const q=QST.list.find(q=>q.id===id);if(!q)continue;const oc=NET.others.get(q.carrier),c=q.carrier===myId()?player.pos:(oc&&oc.m&&oc.m.g?{x:oc.m.g.position.x,z:oc.m.g.position.z}:null);if(!c)continue;
     if(f.x==null||Math.hypot(c.x-f.x,c.z-f.z)>30){f.x=c.x;f.z=c.z;}const dx=c.x-f.x,dz=c.z-f.z,d=Math.hypot(dx,dz);let mv=0;if(d>1.6){const s=Math.min(d-1.6,dt*(d>4?7.5:4.2));f.x+=dx/d*s;f.z+=dz/d*s;mv=1;}f.h.g.position.set(f.x,0,f.z);if(d>.1)f.h.g.rotation.y=Math.atan2(dx,dz);f.h.g.visible=!inside;
     MDL.animSoldier(f.h,{mv,run:d>4,cr:0,aim:0,dirF:1,dirS:0,gun:null,rl:-1,fireT:9,swing:-1,swap:-1,T:t},dt);}
   const mc=myCarry();if(RHOLD&&(!KEYS.KeyF||mc)){RHOLD=null;holdBar(null);}rbTick(dt);
@@ -4885,7 +4885,7 @@ function simWorld(dt,now){const TG=simTargets(),TGP=TG.slice(),entry=STUDIO.entr
     else if(!A){G.spawnT=2;}
     else if(ph==='dusk'){const q=phProg();if(alive<[8,16,24,32][pz]*(1.3+q*1.5)*cap)go(nearHome&&Math.random()<.25*q?'base':'p');G.spawnT=Math.max(.5,[3,2.4,2,1.6][pz]*(1-q*.6))/Math.min(2,cap);}
     else if(ph==='dawn'){if(alive<90*(1-phProg()))go(nearHome&&Math.random()<.3?'base':'p');G.spawnT=1.6;}
-    else{if(alive<[8,16,24,32][pz]*cap&&G.t>10)go('p');G.spawnT=[4,3,2.4,1.8][pz]/Math.min(2,cap);}}
+    else{const mm=MOBILE?.75:1;if(alive<[18,30,42,56][pz]*cap*mm&&G.t>10){go('p');if(Math.random()<.45)go('p');}G.spawnT=[2.2,1.7,1.3,1][pz]/Math.min(2,cap);}}
   const ZSM=zSpeedMul();
   const GRID=new Map(),key=(x,z)=>(Math.floor(x/1.2)+4096)*8192+Math.floor(z/1.2)+4096;
   for(const z of zombies){if(z.dead)continue;const k=key(z.pos.x,z.pos.z);let a=GRID.get(k);if(!a)GRID.set(k,a=[]);a.push(z);}
@@ -4990,13 +4990,14 @@ function drawOverlay(){oc.clearRect(0,0,W,H);oc.textAlign='center';vanOutLabel()
 function render(){renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(postScene,postCam);drawOverlay();}
 
 let last=performance.now(),mmT=0;
-function loop(now){{const v=$('bgv'),off=state==='play'||state==='over';if(v.classList.contains('off')!==off){v.classList.toggle('off',off);if(off)v.pause();else v.play().catch(()=>{});}}const dt=Math.min(.05,(now-last)/1000);last=now;
+let LERRN=0,LERRT=0;function loop(now){requestAnimationFrame(loop);try{loopBody(now);}catch(e){console.error('게임 루프 오류',e);LERRN++;const t=performance.now();if(t-LERRT>15000){LERRT=t;try{sysMsg('⚠ 오류가 났지만 게임은 계속 돼요: '+String(e&&e.message||e).slice(0,80));}catch(_){}}}}
+function loopBody(now){{const v=$('bgv'),off=state==='play'||state==='over';if(v.classList.contains('off')!==off){v.classList.toggle('off',off);if(off)v.pause();else v.play().catch(()=>{});}}const dt=Math.min(.05,(now-last)/1000);last=now;
   if(MOBILE&&state==='play')mobHud();updAuras(dt);updGearAnim();if(state==='play'){if(!PAUSED)update(dt);const hz=pickZombie(),hn=pickNPC(),hp=pickPile();glc.style.cursor=hz?'var(--cA)':(hn||hp)?'var(--cH)':'var(--cN)';
     hovRing.visible=!!(hz||hp)&&hz!==player.target;if(hz)hovRing.position.set(hz.pos.x,.09,hz.pos.z);else if(hp)hovRing.position.set(hp.x,.09,hp.z);
     tgtRing.visible=!!player.target;if(player.target)tgtRing.position.set(player.target.pos.x,.09,player.target.pos.z);
     netTick(dt);updHUD();mmT-=dt;if(mmT<=0){mmT=.1;drawMinimap();if($('wm').classList.contains('on'))drawWM();}}
   else if(MAP&&O){const e=STUDIO.entry;cam.position.set(e.x+CAM_OFF.x,CAM_OFF.y,e.z+CAM_OFF.z);cam.lookAt(e.x,0,e.z);sun.position.set(e.x-30,60,e.z-18);sun.target.position.set(e.x,0,e.z);U.uPlayer.value.set(1e5,0,1e5);}
-  if(O)render();requestAnimationFrame(loop);}
+  if(O)render();}
 
 resize();scene.background=DAYC.bg;
 Promise.all([loadMap(),loadFx()]).then(()=>{N=O;buildWorld();buildInterior();N=O;buildVanInterior();placeVan();N=O;envBuildWorld();N=O;cpInit();N=O;shInitScene();buildMapCanvas();FP=makeField(O);FS=makeField(O);FD=makeField(O);FDi=makeField(I);
