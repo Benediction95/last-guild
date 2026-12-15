@@ -2196,7 +2196,15 @@ function cpInit(){N=O;CPS=[];const ST=STUDIO,ed=new THREE.Vector3(ST.edir[0],0,S
     {const bm=new THREE.Mesh(new THREE.CylinderGeometry(.55,.9,40,10,1,true),new THREE.MeshBasicMaterial({color:i?'#3affd8':'#ffb35a',transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));bm.position.y=20;g.add(bm);c.beam=bm;}
     c.kx=c.x+3.4;c.kz=c.z;});
   DRG=buildDrone();DRG.visible=false;scene.add(DRG);}
-function buildDrone(){const g=new THREE.Group(),M=(c,o)=>STD(c,o),add=(geo,m,x,y,z,p)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;(p||g).add(o);return o;},B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+const DRS=.92;function buildDrone(){if(window.MDL&&MDL.ok&&MDL.veh){try{const g=new THREE.Group(),m=MDL.veh(['drone','drr0','drr1','drr2','drr3']);if(m.userData.N.drone){m.scale.setScalar(DRS);g.add(m);const N=m.userData.N;g.userData.rot=[N.drr0,N.drr1,N.drr2,N.drr3];
+    const disc=new THREE.MeshBasicMaterial({color:'#d8d8d8',transparent:true,opacity:.1,depthWrite:false});for(const r of g.userData.rot){const d=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,.02,24),disc);d.position.y=.01;r.add(d);}
+    const hook=new THREE.Group();g.add(hook);g.userData.hook=hook;const hm=MDL.veh(['drhook']);hm.scale.setScalar(DRS*1.3);hook.add(hm);
+    const sl=new THREE.SpotLight('#fff4d8',0,40,.5,.5,1);sl.position.set(0,-1,0);g.add(sl);sl.target.position.set(0,-20,0);g.add(sl.target);g.userData.sl=sl;
+    const L=(c,x,y,z,r)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r||.13,8,6),new THREE.MeshBasicMaterial({color:c}));o.position.set(x*DRS,y*DRS,z*DRS);g.add(o);return o;};
+    for(const [x,z] of[[-1,1],[1,1],[-1,-1],[1,-1]]){const a=Math.atan2(x*3.05,z*2.75);L(x<0?'#ff3a3a':'#3aff7a',x*3.05+Math.sin(a)*1.64,.62,z*2.75+Math.cos(a)*1.64);}
+    g.userData.beacon=L('#ff3a3a',0,1.05,-.4,.16);L('#ffe8a0',0,-.85,2.72,.09);g.userData.hookY=1.15;return g;}}catch(e){console.warn('드론 모델',e);}}
+  return buildDroneOld();}
+function buildDroneOld(){const g=new THREE.Group(),M=(c,o)=>STD(c,o),add=(geo,m,x,y,z,p)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;(p||g).add(o);return o;},B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
   add(B(3,1.1,4.6),M('#3a4038',{metalness:.4,roughness:.5}),0,0,0);add(B(2.4,.7,3.6),M('#2a2e28',{metalness:.5}),0,.85,0);add(B(3.1,.12,4.7),M('#e8b020'),0,-.5,0);
   add(B(1.6,.5,.06),new THREE.MeshStandardMaterial({color:'#9fd8ec',emissive:'#3a6a7a',emissiveIntensity:.6}),0,.3,2.32);
   g.userData.rot=[];for(const [x,z] of[[-3,-3],[3,-3],[-3,3],[3,3]]){const arm=add(B(.25,.2,1),M('#2a2e28'),x*.5,.4,z*.5);arm.lookAt(x,.4,z);arm.scale.z=4.6;add(new THREE.CylinderGeometry(.45,.5,.5,10),M('#1e2220',{metalness:.6}),x,.5,z);
@@ -2208,6 +2216,8 @@ function buildDrone(){const g=new THREE.Group(),M=(c,o)=>STD(c,o),add=(geo,m,x,y
   const sl=new THREE.SpotLight('#fff4d8',0,40,.5,.5,1);sl.position.set(0,-1,0);g.add(sl);sl.target.position.set(0,-20,0);g.add(sl.target);g.userData.sl=sl;
   const beacon=add(new THREE.SphereGeometry(.18,8,6),new THREE.MeshBasicMaterial({color:'#ff3a3a'}),0,1.3,0);g.userData.beacon=beacon;
   const lbl=null;g.scale.setScalar(1.15);return g;}
+function drHang(){if(!['up','fly','down'].includes(DR.ph))return null;const st=drState();return st?{st,y:st.y-5.2*1.15-1.9}:null;}
+function drRiderOff(id){const i=DR.riders.indexOf(id),n=DR.riders.length;if(i<0||n<2)return [0,0];const a=i/n*Math.PI*2+.6;return [Math.sin(a)*1.5,Math.cos(a)*1.5];}
 function drInDur(){const a=CPS[0],b=CPS[DR.from];if(!b||DR.from===0)return 10;return Math.max(10,Math.hypot(b.x-a.x,b.z-a.z)/DRSPD+4);}
 function drFlyDur(){const a=CPS[DR.from],b=CPS[DR.to];return Math.max(6,Math.hypot(b.x-a.x,b.z-a.z)/DRSPD);}
 function drState(){const a=CPS[DR.from],b=CPS[DR.to];if(!a||!b)return null;const ph=DR.ph,e=DR.el;let x=a.x,z=a.z,y=8,dir=Math.atan2(b.x-a.x,b.z-a.z);
@@ -2246,12 +2256,13 @@ function drTick(dt){if(!CPS.length)return;cpCheck();drNoise(dt);
   // 갈고리·줄
   DRLINES.forEach(l=>scene.remove(l));DRLINES=[];const carry=st&&['up','fly','down','drop'].includes(DR.ph);
   const lineOn=st&&['wait','up','fly','down','drop'].includes(DR.ph);const ids=lineOn?DR.riders:[];const hookPts=[];for(const id of ids){let px,pz,py;if(id===myId()){px=player.pos.x;pz=player.pos.z;py=P.g.position.y;}else{const o=NET.others.get(id);if(!o)continue;px=o.m.g.position.x;pz=o.m.g.position.z;py=carry&&DR.ph!=='drop'?st.y-5.2*1.15-1.9:0;o.m.g.position.y=py;}hookPts.push([px,py,pz]);}
-  if(st&&!inside){const hk=DRG.userData.hook;const L=DR.ph==='in'?2:DR.ph==='wait'?Math.max(2,st.y-3):5.2;hk.position.set(0,-L/1.15,0);
+  if(lineOn){if(DR.riders.includes(myId()))for(const r of MERC)if(r.x!=null&&r.h.g.visible)hookPts.push([r.x,r.h.g.position.y,r.z]);for(const [,R] of MERCR)if(DR.riders.includes(R.o)&&R.h.g.visible)hookPts.push([R.x,R.h.g.position.y,R.z]);}
+  if(st&&!inside){const hk=DRG.userData.hook;const L=DR.ph==='in'?2:DR.ph==='wait'?Math.max(2,st.y-3):5.2;hk.position.set(0,-L/DRG.scale.x,0);
     const pts=[new THREE.Vector3(st.x,st.y-.9,st.z),new THREE.Vector3(st.x,st.y-L,st.z)];hookPts.forEach(h=>{pts.push(new THREE.Vector3(st.x,st.y-.9,st.z),new THREE.Vector3(h[0],h[1]+2.1,h[2]));});
     const g=new THREE.BufferGeometry().setFromPoints(pts);const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#2a2a2a'}));scene.add(l);DRLINES.push(l);}
   // 내가 매달려 있을 때
   const me=carry&&DR.riders.includes(myId());if(me){player.carried=1;player.dest=null;player.target=null;player.lootT=null;player.npcT=null;player.enterCD=1;
-    const sway=Math.sin(now*1.7)*.5;if(DR.ph==='drop'){player.pos.set(st.x+1.5,0,st.z+1.5);P.g.position.y=0;}else{player.pos.set(st.x+sway,0,st.z);P.g.position.y=st.y-5.2*1.15-1.9;}}
+    const sway=Math.sin(now*1.7)*.5;if(DR.ph==='drop'){player.pos.set(st.x+1.5,0,st.z+1.5);P.g.position.y=0;}else{const ro=drRiderOff(myId());player.pos.set(st.x+sway+ro[0],0,st.z+ro[1]);P.g.position.y=st.y-5.2*1.15-1.9;}}
   else if(player.carried){player.carried=0;P.g.position.y=0;const c=CPS[DR.to]||CPS[0];N=O;player.pos.set(c.x+1.5,0,c.z+1.5);}
   CPS.forEach((c,i)=>{if(c.beam){c.beam.material.opacity=(cpOk(i)?.2:.12)+Math.sin(now*2+i)*.06;c.beam.material.color.set(cpOk(i)?(i?'#3affd8':'#ffb35a'):'#c8c8c8');}if(c.lt)c.lt.material.color.set(DR.ph!=='idle'&&(DR.from===i||DR.to===i)?(Math.sin(now*8)>0?'#ffb35a':'#3a2a10'):i?'#3affd8':'#ffb35a');});
   if($('drw').classList.contains('on')&&DRSEL>=0&&DR.ph==='idle'&&Math.hypot(CPS[DRSEL].x-player.pos.x,CPS[DRSEL].z-player.pos.z)>25&&!player.dest){toggleWin('drw',false);DRSEL=-1;}if($('drw').classList.contains('on')){DR._ui=(DR._ui||0)-dt;if(DR._ui<=0){DR._ui=.25;drUI();}}}
@@ -4181,7 +4192,10 @@ function mercTick(dt){if(state!=='play'||!window.MDL||!MDL.ok){return;}if(MERC.S
   const show=!inside&&!inVan,p=player.pos,now=performance.now();let saveNow=false;G.mercSv=(G.mercSv||0)-dt;if(G.mercSv<=0){G.mercSv=10;saveNow=MERC.length>0;}
   const fy=P&&P.g?P.g.rotation.y:0;
   if(mercNear()){const t=performance.now()/1000;if(!G.hireH||t-G.hireH>4){G.hireH=t;floatTxt(player.pos.clone().setY(3.2),'F로 용병 고용 (인력사무소장)','#ffd27a');}}
+  const HG=player.carried&&DR.riders.includes(myId())?drHang():null;
   MERC.slice().forEach((r,k)=>{const D=MERCD[r.c];r.h.g.visible=show;r.t+=dt;r.fT+=dt;if(!show){r.x=null;return;}
+    if(HG){const o=drRiderOff(myId()),solo=!o[0]&&!o[1],b=solo?.8:Math.atan2(o[0],o[1]),a=solo?b+k*Math.PI:b+(k?.6:-.6),Rr=solo?2.2:3.2,sw=Math.sin(performance.now()/1000*1.7+k)*.5;r.x=HG.st.x+Math.sin(a)*Rr+sw;r.z=HG.st.z+Math.cos(a)*Rr;r.carried=1;r.aimT=0;r.h.g.position.set(r.x,HG.y-.3-k*.35,r.z);r.h.g.rotation.y+=dt*.4*(k?1:-1);MDL.animSoldier(r.h,{mv:0,run:0,cr:0,aim:0,dirF:1,dirS:0,gun:r.gun,rl:-1,fireT:9,swing:-1,swap:-1,T:r.t},dt);return;}
+    if(r.carried){r.carried=0;r.h.g.position.y=0;}
     const side=k===0?-1:1,ox=p.x-Math.sin(fy)*2.2+Math.cos(fy)*side*1.8,oz=p.z-Math.cos(fy)*2.2-Math.sin(fy)*side*1.8;
     if(r.x==null||Math.hypot(r.x-p.x,r.z-p.z)>28){const n0=N;N=O;const c=clearSpot(ox,oz);N=n0;r.x=c[0];r.z=c[1];}
     // 표적
@@ -4209,13 +4223,13 @@ function mercTick(dt){if(state!=='play'||!window.MDL||!MDL.ok){return;}if(MERC.S
   const seen=new Set();for(const [id,o] of NET.others){if(!o.mc||!o.mc.length)continue;o.mc.forEach((a,k)=>{const key=id+':'+a[0];seen.add(key);let R=MERCR.get(key);const D=MERCD[a[0]];if(!D)return;
       if(!R){const h=MDL.soldier(a[0],MERC_LOOK[a[0]]||{}),gun=MDL.gun(D.gun);h.body.add(gun);scene.add(h.g);R={h,gun,x:a[1],z:a[2],t:0,fT:9,o:id,c:a[0]};MERCR.set(key,R);}
       R.n=o.n;R.hp=a[4];R.t+=dt;R.fT+=dt;const vis=show&&(o.inside||0)===0&&a[6]!==1;R.h.g.visible=vis;if(!vis)return;const dx=a[1]-R.x,dz=a[2]-R.z,l=Math.hypot(dx,dz);if(l>8){R.x=a[1];R.z=a[2];}else{R.x+=dx*Math.min(1,dt*8);R.z+=dz*Math.min(1,dt*8);}
-      if(a[5]&&R.fT>D.cd){R.fT=0;}R.h.g.position.set(R.x,0,R.z);let r2=a[3]-R.h.g.rotation.y;r2=Math.atan2(Math.sin(r2),Math.cos(r2));R.h.g.rotation.y+=r2*Math.min(1,dt*10);
+      if(a[5]&&R.fT>D.cd){R.fT=0;}const hg2=a[7]?drHang():null;R.h.g.position.set(R.x,hg2?hg2.y-.3-k*.35:0,R.z);let r2=a[3]-R.h.g.rotation.y;r2=Math.atan2(Math.sin(r2),Math.cos(r2));R.h.g.rotation.y+=r2*Math.min(1,dt*10);
       MDL.animSoldier(R.h,{mv:l>.05?1:0,run:l>.4,cr:0,aim:!!a[5]&&l<.05,dirF:1,dirS:0,gun:R.gun,rl:-1,fireT:R.fT,swing:-1,swap:-1,T:R.t},dt);});}
   for(const [key,R] of MERCR)if(!seen.has(key)){scene.remove(R.h.g);MERCR.delete(key);}}
 function mercTakeHit(c,d){const r=MERC.find(r=>r.c===c);if(!r||r.x==null)return;r.m.hp-=d*.8*rkB().mDef;r.calm=0;if(!inside&&Math.random()<.5)bleed(r.x,1.1,r.z,4,Math.random()-.5,Math.random()-.5);r.hitT=Math.min(r.hitT,0);}
-function mercTargets(){const L=[];if(!inside&&!inVan&&!player.dead)for(const r of MERC)if(r.x!=null)L.push({id:'m:'+r.c,x:r.x,z:r.z,F:FP,det:12,c:'merc',mown:'me',mc:r.c,r:1.5});
-  for(const [id,o] of NET.others){if(!o.mc||o.inside||o.dead||!o.F||!o.fAt)continue;for(const a of o.mc)L.push({id:'m:'+id+':'+a[0],x:a[1],z:a[2],F:o.F,det:12,c:'merc',mown:id,mc:a[0],r:1.5});}return L;}
-function mercState(){return MERC.filter(r=>r.x!=null).map(r=>[r.c,+r.x.toFixed(1),+r.z.toFixed(1),+r.h.g.rotation.y.toFixed(2),Math.round(100*r.m.hp/MERCD[r.c].hp),(r.aimT||0)>0?1:0,0]);}
+function mercTargets(){const L=[];if(!inside&&!inVan&&!player.dead)for(const r of MERC)if(r.x!=null&&!r.carried)L.push({id:'m:'+r.c,x:r.x,z:r.z,F:FP,det:12,c:'merc',mown:'me',mc:r.c,r:1.5});
+  for(const [id,o] of NET.others){if(!o.mc||o.inside||o.dead||!o.F||!o.fAt)continue;for(const a of o.mc)if(!a[7])L.push({id:'m:'+id+':'+a[0],x:a[1],z:a[2],F:o.F,det:12,c:'merc',mown:id,mc:a[0],r:1.5});}return L;}
+function mercState(){return MERC.filter(r=>r.x!=null).map(r=>[r.c,+r.x.toFixed(1),+r.z.toFixed(1),+r.h.g.rotation.y.toFixed(2),Math.round(100*r.m.hp/MERCD[r.c].hp),(r.aimT||0)>0?1:0,0,r.carried?1:0]);}
 function mercOverlay(){oc.font="800 11px 'Noto Sans KR',sans-serif";const one=(x0,z0,nm,c,k)=>{if(Math.hypot(x0-player.pos.x,z0-player.pos.z)>40)return;const [x,y]=project(tmp.set(x0,2.45,z0));if(x<-60||x>W+60||y<-60||y>H+60)return;const t=`${nm}의 용병 (${CLSN[c]})`;
     oc.fillStyle='rgba(0,0,0,.75)';oc.fillText(t,x+1,y+1);oc.fillStyle='#8fd0ff';oc.fillText(t,x,y);oc.fillStyle='rgba(0,0,0,.7)';oc.fillRect(x-24,y+4,48,5);oc.fillStyle=k>.5?'#7ad46a':k>.25?'#ffd27a':'#ff5a4a';oc.fillRect(x-23,y+5,46*Math.max(0,Math.min(1,k)),3);};
   for(const r of MERC)if(r.x!=null)one(r.h.g.position.x,r.h.g.position.z,MYNAME,r.c,r.m.hp/MERCD[r.c].hp);
