@@ -4481,9 +4481,6 @@ function exSmokeTex(){const c=document.createElement('canvas');c.width=c.height=
 function exFxInit(){if(EXFX.ok||!EX.ok)return;EXFX.ok=true;EXFX.tex=fireTex();const G=EX.g,mob=MOBILE;
   const [ax,azF]=exW(39.5,209.5),[,azB]=exW(39.5,243),[,azM]=exW(39.5,226);
   const spots=[];const add=(x,y,z,s)=>spots.push([x,y,z,s]);
-  for(let i=0;i<(mob?6:9);i++)add(ax-30+i*7.5+rnd(-2,2),rnd(9,22),azF-.6,rnd(3.2,5.5));      // 상가 정면 창
-  for(let i=0;i<(mob?3:5);i++)add(ax-32+rnd(0,64),24.6,azM+rnd(-30,30),rnd(4,7));             // 옥상
-  for(let i=0;i<(mob?2:4);i++)add(ax-14+rnd(-12,12),rnd(28,52),azM+rnd(-10,10)+(i%2?12:-12),rnd(3,5)); // 탑
   for(const [u,v] of [[20,214],[60,205],[18,190],[62,228],[22,236]]){const [x,z]=exW(u,v);add(x,rnd(5,14),z,rnd(3,5));}            // 옆 건물
   for(const [u,v] of [[30,160],[49,182],[45,102]]){const [x,z]=exW(u,v);add(x,1.4,z,2.6);}                                          // 불탄 차
   spots.forEach((p,i)=>{const m=new THREE.SpriteMaterial({map:EXFX.tex[i%4],transparent:true,alphaTest:.1,depthWrite:false});const sp=new THREE.Sprite(m);sp.position.set(p[0],p[1]+p[3]*.75,p[2]);sp.scale.set(p[3],p[3]*1.67,1);G.add(sp);EXFX.fires.push({sp,p,ph:Math.random()*8});});
