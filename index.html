@@ -1565,7 +1565,7 @@ function skillSound(s){const a=ac();if(!a||!AUD.sfx)return;const c=s.cls,I=INS[c
 // ---------- 하메팀 ----------
 const ZV={walker:{f:90,v:'o',r:.3,d:1.1},crawler:{f:120,v:'u',r:.6,d:.7},runner:{f:150,v:'a',r:.5,d:.5},spitter:{f:110,v:'u',r:.8,d:.9},boomer:{f:62,v:'u',r:.4,d:1.2},brute:{f:55,v:'a',r:.7,d:1.4},
   screamer:{f:420,v:'a',r:.2,d:.9},riot:{f:85,v:'o',r:.3,d:1},stalker:{f:0,v:'e',r:0,d:.8},ampman:{f:80,v:'o',r:.4,d:1},conductor:{f:70,v:'o',r:.1,d:1.6},hound:{f:48,v:'a',r:.9,d:1.3},choir:{f:300,v:'a',r:.5,d:1.2},feedback:{f:70,v:'o',r:.2,d:1.2},undertaker:{f:55,v:'o',r:.6,d:1.4},kernel:{f:40,v:'a',r:.8,d:1.6},overflow:{f:180,v:'e',r:.9,d:.8},ghost:{f:500,v:'e',r:.1,d:1.1}};
-function zSound(kind,ev,x,z){const a=ac();if(!a||!AUD.sfx)return;const t=a.currentTime,Z=ZV[kind]||ZV.walker;
+function zSound(kind,ev,x,z){const a=ac();if(!a||!AUD.sfx)return;{const r=rnd(.86,1.14);let k=null,v=.5;if(ev==='groan'){k=kind==='brute'||kind==='riot'?'s_zbrute':kind==='runner'||kind==='stalker'?'s_zrun':kind==='screamer'?'s_zscream':'s_zgroan';v=kind==='brute'?.55:.38;}else if(ev==='die'){k='s_zdie';v=.45;}else if(ev==='hit'){k='s_zbite';v=.5;}else if(ev==='scream'){k='s_zscream';v=.65;}else if(ev==='boom'){k='s_zboom';v=.8;}if(k&&smp(k,x,z,v,r,.08))return;}const t=a.currentTime,Z=ZV[kind]||ZV.walker;
   if(ev==='groan'){const d=out(x,z,kind==='brute'?.5:.32,.3,'g'+kind,.5);if(!d)return;
     if(kind==='stalker'){nz(d,t,.8,.25,'bandpass',2600,1800,4,.2);return;}
     if(kind==='crawler'){nz(d,t,.5,.2,'highpass',3000,5000,1,.05);for(let k=0;k<3;k++)nz(d,t+.15*k,.03,.25,'bandpass',1200,1200,3);}
@@ -1611,6 +1611,12 @@ const sfx={
     g.gain.setValueAtTime(.0008,t);g.gain.linearRampToValueAtTime(.09,t+.4);g.gain.setValueAtTime(.09,t+3.8);g.gain.linearRampToValueAtTime(.0008,t+4.3);o.connect(lp);lp.connect(g);g.connect(d);o.start(t);o.stop(t+4.4);},
   dusk(){const a=ac();if(!a||!AUD.sfx)return;const d=out(null,null,.5,.6,'du',3);if(!d)return;const t=a.currentTime;voice(d,180,320,'u',t,2.2,.35,.05,.6);voice(d,240,180,'o',t+1.5,1.6,.2,.05,.3);},
   dawn(){const a=ac();if(!a||!AUD.sfx)return;const d=out(null,null,.5,.6,'da',3);if(!d)return;const t=a.currentTime;[523,659,784,1046,1318].forEach((f,i)=>fm(d,f,3.5,1.5,t+i*.22,1.4,.1));}};
+/* ---- 수노로 만든 효과음: 불러왔으면 녹음 소리를, 아직이면 원래 합성 소리를 써요 ---- */
+window.smp=function(k,x,z,vol,rate,gap){if(!AC)return false;sLoad();if(!SBUF[k]||!AUD.sfx)return false;sfxS(k,x==null?null:x,z==null?null:z,vol??.8,rate??rnd(.94,1.06),14000,'s'+k,gap??.05);return true;};
+{const M={pick:['s_pick',.55],item:['s_pick',.55],coin:['s_scrap',.6],craft:['s_craft',.7],equip:['s_equip',.6],empty:['s_empty',.6],door:['s_door',.7],heal:['s_heal',.6],eat:['s_eat',.7],drink:['s_drink',.7],dawn:['s_dawn',.75],dusk:['s_dusk',.8],siren:['s_siren',.7],gatebreak:['s_fbreak',.9]};
+  for(const k in M){const o=sfx[k];if(typeof o!=='function')continue;sfx[k]=function(...a){if(smp(M[k][0],null,null,M[k][1],k==='dawn'||k==='dusk'||k==='siren'?1:undefined,.12))return;return o.apply(this,a);};}
+  const gh=sfx.gatehit;sfx.gatehit=function(x,z){if(smp('s_fhit',x,z,.7,rnd(.85,1.1),.25))return;return gh&&gh.call(this,x,z);};}
+
 // ---------- 가져온 효과음 재료 (The Over에서) ----------
 const BUFS={};function bufOf(key,len,fill){if(BUFS[key])return BUFS[key];const SR=24000,b=AC.createBuffer(1,Math.floor(SR*len),SR),d=b.getChannelData(0);fill(d,SR);let pk=0;for(let i=0;i<d.length;i++)pk=Math.max(pk,Math.abs(d[i]));if(pk>0)for(let i=0;i<d.length;i++)d[i]=d[i]/pk*.85;const fo=Math.floor(SR*.04);for(let i=0;i<fo;i++)d[d.length-1-i]*=i/fo;BUFS[key]=b;return b;}
 const boomBuf=()=>bufOf('boom',2.2,(d,SR)=>{let ph=0,lp=0;for(let i=0;i<d.length;i++){const t=i/SR,f=34+50*Math.exp(-t*6);ph+=2*Math.PI*f/SR;lp=lp*.985+(Math.random()*2-1)*.015;d[i]=Math.sin(ph)*Math.exp(-t*1.6)+lp*7*Math.exp(-t*1.2);}});
@@ -2186,7 +2192,7 @@ function envBuildWorld(){N=O;const GW=O.GW,GH=O.GH;const L=[];const SXc=O.SX,SYc
     const b=new THREE.Mesh(new THREE.BoxGeometry(1.9,.75,4.1),wk);b.position.y=.55;b.rotation.z=.08;g.add(b);const cb=new THREE.Mesh(new THREE.BoxGeometry(1.6,.5,2),wk);cb.position.set(0,1.1,-.2);g.add(cb);
     const fl=[];for(let k=0;k<3;k++){const sz=1.4+hash(t+k)*1.1;const f=new THREE.Sprite(new THREE.SpriteMaterial({map:fireTex()[(cnt+k)%4],transparent:true,alphaTest:.1,depthWrite:false}));f.userData.s=sz;f.scale.set(sz,sz*1.67,1);f.position.set((hash(t*5+k)-.5)*1.2,1.1+sz*.8,(hash(t*7+k)-.5)*2.8);g.add(f);fl.push(f);}
     ENV.fires.push({x,z,g,fl});cnt++;}}
-function bossIntro(x,z,col){ENV.dark=Math.max(ENV.dark,.65);camShake=Math.max(camShake,.6);if(!inside){wfx&&wfx('holypillar',x,z,{size:1.6,cap:1.4,tint:col||0xff3a2a});oring(x,z,7,'#ff3a2a',.9);}}
+function bossIntro(x,z,col){smp('s_boss',null,null,.85,1,1.5);ENV.dark=Math.max(ENV.dark,.65);camShake=Math.max(camShake,.6);if(!inside){wfx&&wfx('holypillar',x,z,{size:1.6,cap:1.4,tint:col||0xff3a2a});oring(x,z,7,'#ff3a2a',.9);}}
 function envTick(dt){envInit();const now=performance.now()/1000,p=player.pos;ENV.t+=dt;const U=postMat.uniforms;U.time.value=now;
   // 화면: 피격·체력 낮음·어둡게
   ENV.hurt=Math.max(0,ENV.hurt-dt*3);ENV.dark=Math.max(0,ENV.dark-dt*.5);U.hurt.value=ENV.hurt;U.dark.value=ENV.dark;
@@ -2289,7 +2295,7 @@ function drNoise(dt){if(MP.role==='client'||state!=='play')return;const ph=DR.ph
   for(let i=0;i<k;i++)spawnZombie('p',TG[i%TG.length]);
   for(const z of zombies)if(!z.dead&&Math.hypot(z.pos.x-c.x,z.pos.z-c.z)<70)z.agro=Math.max(z.agro||0,6);}
 function drTick(dt){if(!CPS.length)return;cpCheck();drNoise(dt);
-  if(DR._lph!==DR.ph){const st0=drState();if(st0&&(DR.ph==='in'||DR.ph==='up')&&Math.hypot(st0.x-player.pos.x,st0.z-player.pos.z)<70&&!inside)sfxS('prop',st0.x,st0.z,.9,DR.ph==='up'?1.1:.95,4000,'prop',1);DR._lph=DR.ph;}
+  if(DR._lph!==DR.ph){const st0=drState();if(st0&&(DR.ph==='in'||DR.ph==='up')&&Math.hypot(st0.x-player.pos.x,st0.z-player.pos.z)<70&&!inside)(SBUF.s_drone?sfxS('s_drone',st0.x,st0.z,.8,DR.ph==='up'?1.08:.96,9000,'prop',1):sfxS('prop',st0.x,st0.z,.9,DR.ph==='up'?1.1:.95,4000,'prop',1));DR._lph=DR.ph;}
   if(DR.ph==='wait'&&!inside){const c=CPS[DR.from],n=Math.ceil(DRDUR.wait-DR.el);if(c&&n>=1&&n<=10&&n!==DR._cd&&(Math.hypot(c.x-player.pos.x,c.z-player.pos.z)<30||DR.riders.includes(myId()))){DR._cd=n;sfxS('cd'+n,null,null,1,1,7000,'cd',.3);}}else DR._cd=0;DR.cd=Math.max(0,DR.cd-dt);if(DR.ph!=='idle'){DR.el+=dt;if(MP.role!=='client'){const lim=DR.ph==='fly'?drFlyDur():DR.ph==='in'?drInDur():DRDUR[DR.ph];if(DR.el>=lim)drNext();}}
   const st=drState(),now=performance.now()/1000;DRG.visible=!!st&&!inside;if(st){DRG.position.set(st.x,st.y,st.z);let r=st.dir-DRG.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));DRG.rotation.y+=r*Math.min(1,dt*2);DRG.rotation.x=DR.ph==='fly'?.12:0;
     DRG.userData.rot.forEach((q,i)=>q.rotation.y+=dt*(i%2?-38:38));DRG.userData.beacon.visible=Math.sin(now*6)>0;DRG.userData.sl.intensity=(1-dayLight())*2.5;}
@@ -2508,7 +2514,7 @@ function dronesTick(dt){for(let i=DRONES.length-1;i>=0;i--){const d=DRONES[i];d.
     if(d.t<=0||inside){scene.remove(d.mesh);DRONES.splice(i,1);}}}}
 /* ---- 소리 ---- */
 const SBUF={};let SLOAD=false;
-function sLoad(){if(SLOAD||!AC)return;SLOAD=true;['r1','r2','r3','r4','h1','h2','m1','m2','g25','g30','g50','gspin','atgm','mega','mlrs','jet','prop','vwin','vlose','brrt','cd1','cd2','cd3','cd4','cd5','cd6','cd7','cd8','cd9','cd10'].forEach(k=>fetch('snd/'+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(b=>SBUF[k]=b).catch(()=>{}));}
+function sLoad(){if(SLOAD||!AC)return;SLOAD=true;['r1','r2','r3','r4','h1','h2','m1','m2','g25','g30','g50','gspin','atgm','mega','mlrs','jet','prop','vwin','vlose','brrt','cd1','cd2','cd3','cd4','cd5','cd6','cd7','cd8','cd9','cd10','s_zgroan','s_zrun','s_zbrute','s_zscream','s_zboom','s_zdie','s_zbite','s_boss','s_mortar','s_shell','s_fhit','s_fbreak','s_drone','s_pick','s_scrap','s_craft','s_equip','s_empty','s_door','s_heal','s_eat','s_drink','s_dawn','s_dusk','s_siren','s_win'].forEach(k=>fetch('snd/'+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(b=>SBUF[k]=b).catch(()=>{}));}
 function sPlay(d,k,t,vol,rate,cut){const b=SBUF[k];if(!b)return false;const s=AC.createBufferSource(),lp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;s.playbackRate.value=rate;lp.type='lowpass';lp.frequency.value=cut;g.gain.value=vol;s.connect(lp);lp.connect(g);g.connect(d);s.start(t);return true;}
 function gunSfx(w,x,z,vm){const a=ac();if(!a||!AUD.sfx)return;sLoad();const sup=w.sup,cat=w.cat,d=out(x,z,(sup?.35:.9)*(vm||1),sup?.02:.18,'gun'+(x==null?'m':'o'),cat==='mg'||cat==='smg'?.03:.05);if(!d)return;const t=a.currentTime;
   if(sup){nz(d,t,.07,.55,'bandpass',2600,1400,1.5);osc(d,'triangle',420,120,t,.05,.18);return;}
@@ -4320,7 +4326,7 @@ function exHost(dt){if(EX.st==='off')return;EX.sendT-=dt;if(EX.sendT<=0){EX.send
     EX.nsd-=dt;if(EX.nsd<=0&&EX.ev+EX.lost<EXSURV){EX.nsd=20;const k=Math.min(3,EXSURV-EX.ev-EX.lost);EX.ev+=k;exSay(`🚁 생존자 ${k}명 드론으로 피신! (${EX.ev}/${EXSURV})`);exPush();}
     // 광장까지 온 놈이 생존자를 공격
     EX.atkT=(EX.atkT||0)-dt;if(EX.atkT<=0){EX.atkT=.5;let dm=0,n=0;for(const z of zombies){if(z.dead||z.mode!=='ex')continue;const c=cellAt(z.pos.x,z.pos.z);if(fd(EXF,c)<2.5){dm+=z.dmg*(ZT[z.kind].wb?2:1)*.25;n++;}}
-      if(dm>0){EX.fh-=dm;if(n&&Math.random()<.3&&sfx.gatehit)sfx.gatehit();const r=EX.fh/EX.fm;for(const q of [.75,.5,.25,.1])if(r<q&&!(EX.fw||[]).includes(q)){(EX.fw=EX.fw||[]).push(q);exSay(`🚧 울타리가 무너지고 있다! (${Math.round(r*100)}% 남음)`,`🚧 울타리 ${Math.round(r*100)}%`);}if(EX.fh<=0){EX.fh=0;return exEnd(false,'fence');}}}
+      if(dm>0){EX.fh-=dm;if(n&&Math.random()<.35){const [fx0,fz0]=exW(30+Math.random()*20,EXFV);if(!smp('s_fhit',fx0,fz0,.75,rnd(.85,1.1),.2)&&sfx.gatehit)sfx.gatehit();}const r=EX.fh/EX.fm;for(const q of [.75,.5,.25,.1])if(r<q&&!(EX.fw||[]).includes(q)){(EX.fw=EX.fw||[]).push(q);exSay(`🚧 울타리가 무너지고 있다! (${Math.round(r*100)}% 남음)`,`🚧 울타리 ${Math.round(r*100)}%`);}if(EX.fh<=0){EX.fh=0;return exEnd(false,'fence');}}}
     EX.puT=(EX.puT||0)-dt;if(EX.puT<=0){EX.puT=1;exPush();}
     if(T>=EXDUR){EX.st='extract';EX.t=0;exSay('🚁 철수 드론 도착! 방어선 한가운데 착륙장으로 모여라!','🚁 철수 드론 도착 — 착륙장으로!');exPush();}return;}
   if(EX.st==='extract'){EX.t+=dt;if(T2())exSpawnTrickle(dt);const [px,pz]=exPad();const on=alive.filter(a=>Math.hypot(a.x-px,a.z-pz)<9).length;
@@ -4334,7 +4340,7 @@ function exEnd(win,why){exSupClear();if(win)exScore(myId(),exMine());EX.rs=win?e
   exSay(win?`🎖 원정 성공! 생존자 ${EX.ev}명이 무사히 피신했어요 (잃음 ${EX.lost})`:(why==='fence'?'💀 울타리가 뚫렸다… 하메팀이 피난민 쪽으로 쏟아져 들어갔어요':'💀 원정 실패… 원정대가 전멸했어요'),win?'🎖 원정 성공 — 격전지 낙원상가':'💀 원정 실패');exPush();}
 /* ---- 모두: 알림 받기 ---- */
 function exOn(m){if(m.sh)m.sh.forEach((h,i)=>{if(EX.sol[i])EX.sol[i].hp=h;});EX.st=m.s;EX.t=m.tm;EX.mem=m.m||[];EX.wave=m.w;EX.startBy=m.by||'';EX.ev=m.ev;EX.lost=m.lo;if(m.rs)EX.rs=m.rs;if(m.fm){EX.fh=m.fh;EX.fm=m.fm;}}
-function exState(prev){const mine=EX.mem.includes(myId());if(EX.st==='done'||EX.st==='fail'||EX.st==='off')exSupClear();
+function exState(prev){const mine=EX.mem.includes(myId());if(EX.st==='fail'&&prev!=='fail'&&EX.fm&&EX.fh<=0)smp('s_fbreak',null,null,1,1,1);if(EX.st==='done'&&prev!=='done'&&mine)smp('s_win',null,null,.85,1,1);if(EX.st==='done'||EX.st==='fail'||EX.st==='off')exSupClear();
   if(EX.st==='go'&&prev!=='go'&&mine)exGo();
   if(EX.st==='done'&&prev!=='done'&&mine&&EX.lifted)exHome(true);
   if(EX.st==='fail'&&prev!=='fail'&&mine&&exIn(player.pos.x))exHome(false);
@@ -4377,18 +4383,18 @@ function exHud(){let h=$('exhud');const on=EX.st!=='off'&&(EX.mem.includes(myId(
 function mortarFire(n){const a0=n.face+n.yaw;let tx,tz;if(MOBILE){let best=null,bs=0;for(const z of zombies){if(z.dead)continue;const dx=z.pos.x-n.x,dz=z.pos.z-n.z,d=Math.hypot(dx,dz);if(d<12||d>75)continue;let c=0;for(const o of zombies)if(!o.dead&&Math.abs(o.pos.x-z.pos.x)<5&&Math.abs(o.pos.z-z.pos.z)<5)c++;if(c>bs){bs=c;best=z;}}if(best){tx=best.pos.x;tz=best.pos.z;}else{tx=n.x+Math.sin(a0)*40;tz=n.z+Math.cos(a0)*40;}}
   else{const g=groundAt(mouse.x,mouse.y);tx=g.x;tz=g.z;const dx=tx-n.x,dz=tz-n.z,d=Math.hypot(dx,dz)||1;if(d<12){tx=n.x+dx/d*12;tz=n.z+dz/d*12;}if(d>75){tx=n.x+dx/d*75;tz=n.z+dz/d*75;}}
   boomSfx(n.x,n.z,false);ofx('boom',n.x,n.z+0,{size:.5,cap:.4});makeNoise(n.x,n.z,30);const m={t:'mo',x:+tx.toFixed(1),z:+tz.toFixed(1),sx:+n.x.toFixed(1),sz:+n.z.toFixed(1)};if(MP.role==='client')sendHost(m);else if(MP.role==='host')bcast(m);mortarShell(m,true);}
-function mortarShell(m,mine){const s=new THREE.Mesh(new THREE.SphereGeometry(.25,6,5),new THREE.MeshBasicMaterial({color:'#2a2a2a'}));OUT.add(s);const T0=performance.now();
+function mortarShell(m,mine){smp('s_mortar',m.sx,m.sz,.8,rnd(.95,1.05),.1);const s=new THREE.Mesh(new THREE.SphereGeometry(.25,6,5),new THREE.MeshBasicMaterial({color:'#2a2a2a'}));OUT.add(s);const T0=performance.now();
   EXSH.push({s,m,mine,t:0});oring(m.x,m.z,5,'#ff5a3a',.5);}
 const EXSH=[];
 function mortarTick(dt){for(let i=EXSH.length-1;i>=0;i--){const q=EXSH[i];q.t+=dt;const k=Math.min(1,q.t/1.4),m=q.m;q.s.position.set(m.sx+(m.x-m.sx)*k,1.5+Math.sin(k*Math.PI)*28,m.sz+(m.z-m.sz)*k);q.s.visible=!inside;
-  if(q.t>=1.4){OUT.remove(q.s);EXSH.splice(i,1);ofx('boom',m.x,m.z,{size:1.6,cap:1});boomSfx(m.x,m.z,true);if(Math.hypot(player.pos.x-m.x,player.pos.z-m.z)<30){HF.kick.x+=rnd(-.15,.15);HF.kick.z+=rnd(-.15,.15);}
+  if(q.t>=1.4){OUT.remove(q.s);EXSH.splice(i,1);ofx('boom',m.x,m.z,{size:1.6,cap:1});if(!smp('s_shell',m.x,m.z,.95,rnd(.9,1.08),.1))boomSfx(m.x,m.z,true);if(Math.hypot(player.pos.x-m.x,player.pos.z-m.z)<30){HF.kick.x+=rnd(-.15,.15);HF.kick.z+=rnd(-.15,.15);}
     if(q.mine)for(const z of zombies){if(z.dead)continue;const d=Math.hypot(z.pos.x-m.x,z.pos.z-m.z);if(d<5.2)hurt(z,Math.round(320*(1-d/9)),{ax:m.x,az:m.z,mod:'knock',hitfx:false});}}}}
 
 
 
 
 /* ---- 길드 옆 드론 탑승소: 원정 드론 (모집 20초 → 갈고리 건 사람만 들어 올려 출발) ---- */
-function exGuildDrone(dt){const on=(EX.st==='gather'||EX.st==='go')&&CPS.length;let d=EX.gd;
+function exGuildDrone(dt){const on=(EX.st==='gather'||EX.st==='go')&&CPS.length;let d=EX.gd;if(on&&d){d.snd=(d.snd||0)-dt;if(d.snd<=0){d.snd=11;smp('s_drone',CPS[0].x,CPS[0].z,.7,EX.st==='go'?1.08:.96,1);}}
   if(!on){if(d){OUT.remove(d.g);OUT.remove(d.L);EX.gd=null;}return;}
   const c=CPS[0],vis=!inside&&!inVan;if(!d){const g=buildDrone();OUT.add(g);const L=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:'#1a1a1a'}));OUT.add(L);d=EX.gd={g,L,y:55,ui:0};}
   const go=EX.st==='go',ty=go?10+EX.t*12:10;d.y+=(ty-d.y)*Math.min(1,dt*(go?2.5:1.1));d.g.position.set(c.x,d.y,c.z);d.g.rotation.y=Math.sin(performance.now()/2500)*.08;if(d.g.userData.rot)for(const r of d.g.userData.rot)r.rotation.y+=dt*40;d.g.visible=vis;
