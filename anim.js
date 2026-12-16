@@ -67,7 +67,7 @@ const CLIP={
   walk:(o,ph)=>gait(o,ph,.44,.06,.8,.022,.06),
   run:(o,ph)=>{gait(o,ph,.86,.14,1.55,.045,.22);o.by+=.03;},
   cidle:(o,ph,T)=>{o.by-=.36;o.bx+=.3;o.lx-=.95;o.rx-=.5;o.lk+=1.75;o.rk+=1.47;o.rz+=.1;o.lz-=.12;o.by+=.003*Math.sin(T*1.9);o.hx-=.22;},
-  cwalk:(o,ph)=>{const t=ph*TAU,s=Math.sin(t),c=Math.cos(t);o.by+=-.36+.022*Math.cos(2*t);o.bx+=.32;o.lx+=-.85+.42*s;o.rx+=-.85-.42*s;o.lk+=1.6+.38*Math.max(0,-c);o.rk+=1.6+.38*Math.max(0,c);o.lz-=.08;o.rz+=.08;o.bry+=.06*s;o.hx-=.25;},
+  cwalk:(o,ph)=>{const t=ph*TAU,s=Math.sin(t),c=Math.cos(t);o.by+=-.38+.02*Math.cos(2*t);o.bx+=.8;o.lx+=-1.7+.4*s;o.rx+=-1.7-.4*s;o.lk+=1.32-.38*s+.55*Math.max(0,-c);o.rk+=1.32+.38*s+.55*Math.max(0,c);o.lz-=.08;o.rz+=.08;o.bry+=.06*s;o.hx-=.55;},
 };
 function zeroPose(o){o.by=o.bx=o.bz=o.bry=o.hx=o.hy=o.lx=o.rx=o.lz=o.rz=o.lk=o.rk=o.alx=o.arx=o.alz=o.arz=o.ale=o.are=0;return o;}
 function addPose(o,f,w,ph,T){if(w<.001)return;const t=zeroPose({});f(t,ph,T);for(const k in t)o[k]+=t[k]*w;}
