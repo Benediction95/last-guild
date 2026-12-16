@@ -1612,7 +1612,8 @@ const sfx={
   dusk(){const a=ac();if(!a||!AUD.sfx)return;const d=out(null,null,.5,.6,'du',3);if(!d)return;const t=a.currentTime;voice(d,180,320,'u',t,2.2,.35,.05,.6);voice(d,240,180,'o',t+1.5,1.6,.2,.05,.3);},
   dawn(){const a=ac();if(!a||!AUD.sfx)return;const d=out(null,null,.5,.6,'da',3);if(!d)return;const t=a.currentTime;[523,659,784,1046,1318].forEach((f,i)=>fm(d,f,3.5,1.5,t+i*.22,1.4,.1));}};
 /* ---- 수노로 만든 효과음: 불러왔으면 녹음 소리를, 아직이면 원래 합성 소리를 써요 ---- */
-window.smp=function(k,x,z,vol,rate,gap){if(!AC)return false;sLoad();if(!SBUF[k]||!AUD.sfx)return false;sfxS(k,x==null?null:x,z==null?null:z,vol??.8,rate??rnd(.94,1.06),14000,'s'+k,gap??.05);return true;};
+const SMPV=.4; // 수노 효과음 전체 크기 (1이 원래 크기)
+window.smp=function(k,x,z,vol,rate,gap){if(!AC)return false;sLoad();if(!SBUF[k]||!AUD.sfx)return false;sfxS(k,x==null?null:x,z==null?null:z,(vol??.8)*SMPV,rate??rnd(.94,1.06),14000,'s'+k,gap??.05);return true;};
 {const M={pick:['s_pick',.55],item:['s_pick',.55],coin:['s_scrap',.6],craft:['s_craft',.7],equip:['s_equip',.6],empty:['s_empty',.6],door:['s_door',.7],heal:['s_heal',.6],eat:['s_eat',.7],drink:['s_drink',.7],dawn:['s_dawn',.75],dusk:['s_dusk',.8],siren:['s_siren',.7],gatebreak:['s_fbreak',.9]};
   for(const k in M){const o=sfx[k];if(typeof o!=='function')continue;sfx[k]=function(...a){if(smp(M[k][0],null,null,M[k][1],k==='dawn'||k==='dusk'||k==='siren'?1:undefined,.12))return;return o.apply(this,a);};}
   const gh=sfx.gatehit;sfx.gatehit=function(x,z){if(smp('s_fhit',x,z,.7,rnd(.85,1.1),.25))return;return gh&&gh.call(this,x,z);};}
