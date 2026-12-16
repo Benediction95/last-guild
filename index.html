@@ -893,7 +893,7 @@ function addAmmo(o){const parts=[];for(const k in o){if(!o[k])continue;{const r=
 function startSearch(pl){const L=LOOT[pl.type];player.search={pl,t:0,dur:(1.2+(L.eq?1.3:0)+pl.zone*.3)/rkB().farm,x:player.pos.x,z:player.pos.z};player.face=Math.atan2(pl.x-player.pos.x,pl.z-player.pos.z);}
 function addSup(o){const parts=[];for(const k in o){if(!o[k]||!SUP[k])continue;{const r=invRoom(k,o[k]);invFull(SUP[k].n,o[k]-r);o[k]=r;if(!r)continue;}S.sup[k]=(S.sup[k]||0)+o[k];parts.push(`${SUP[k].n} +${o[k]}`);}if(parts.length)floats.push({p:player.pos.clone().setY(3.1),txt:parts.join(' · '),col:'#7ae0ff',t:1.3});save();updMats();}
 /* ================= 구역 ================= */
-const ZONES=[{n:'안전권 · 삼거리',c:'#8fe07a',d:0,info:'잿빛 행인 · 포복귀'},{n:'주택가 골목',c:'#ffd27a',d:45,info:'핏발 질주자 · 산성 토혈귀 · 고름주머니 출몰'},{n:'낙성대 외곽',c:'#ff9a3a',d:100,info:'철거반장 · 곡소리 · 방패 진압귀 · 그늘 사냥꾼 출몰'},{n:'사지(死地)',c:'#ff4a3a',d:170,info:'되울림 괴인 · 마지막 지휘자 출몰 — 물자가 가장 많음'}];
+const ZONES=[{n:'안전권 · 삼거리',c:'#8fe07a',d:0,info:'잿빛 행인 · 포복귀'},{n:'주택가 골목',c:'#ffd27a',d:45,info:'핏발 질주자 · 산성 토혈귀 · 고름주머니 출몰'},{n:'낙성대 외곽',c:'#ff9a3a',d:100,info:'철거반장 · 곡소리 · 방패 진압귀 · 그늘 사냥꾼 출몰'},{n:'사지(死地)',c:'#ff4a3a',d:170,info:'☠ 체력 3배 · 공격력 2배 넘는 놈들, 포위 습격 — 물자가 가장 많음'}];
 function zoneOfCell(c){if(c<0)return 0;let d=FS?fd(FS,c):65535;if(d>=65535){const i=c%O.GW,j=(c/O.GW)|0;d=Math.hypot(i-O.SX,j-O.SY)*1.25;}return d>=170?3:d>=100?2:d>=45?1:0;}
 const QCOL={rescue:'#ff8ad8',data:'#b48cff',sup:'#ffd27a',fetch:'#ffd27a',op:'#ff7a5a',gene:'#7aff9a',sci:'#7ad8ff',truck:'#ffb35a',relay:'#9affd0',nest:'#ff6a3a',miss:'#d6c8ff',drop:'#ffe05a'};const qCol=q=>q.mk!=null&&q.type!=='rescue'&&q.type!=='data'?'#ff7a5a':QCOL[q.type]||'#ffd27a';
 function rbMap(x,z){const b=rbOf(x,z),o=b&&(b.out||b.lastOut);return o?{x:o.x,z:o.z}:{x,z};}
@@ -2712,7 +2712,7 @@ const ZT={
 const WBK=['hound','choir','undertaker','kernel','overflow','ghost'];
 const ZW=[{walker:85,crawler:15},{walker:55,crawler:12,runner:15,spitter:10,boomer:8},
   {walker:35,crawler:8,runner:14,spitter:10,boomer:9,brute:8,screamer:6,riot:6,stalker:4},
-  {walker:25,crawler:6,runner:12,spitter:9,boomer:9,brute:10,screamer:7,riot:8,stalker:7,ampman:6,conductor:1.2}];
+  {walker:8,crawler:4,runner:18,spitter:10,boomer:9,brute:14,screamer:9,riot:11,stalker:12,ampman:9,conductor:2.4}];
 const C3=h=>new THREE.Color(h);
 const ZSKIN=['#7d8a6a','#8a8f70','#6f7a5e','#8a7d70'].map(C3),ZSHIRT=['#5b4a3a','#3e4a5a','#6a5f4a','#4a3030','#a09888','#2e3a2e'].map(C3),ZPANTS=['#2a2d33','#3a3328','#24262b'].map(C3);
 const ZC={white:C3('#ffffff'),eye:C3('#ff3a22'),shoe:C3('#1a1714'),dark:C3('#121214'),dsk:C3('#3a3a44'),pale:C3('#cfd2c4'),hair:C3('#0c0a0a'),green:C3('#6ad040'),gskin:C3('#7fa060'),bloat:C3('#9a8a60'),pus:C3('#c8e050'),steel:C3('#4a525c'),visor:C3('#20262e'),amp:C3('#141414'),grille:C3('#3a3530'),ampg:C3('#ff4ab0'),coat:C3('#0e0e12'),collar:C3('#eeeeee'),gold:C3('#ffd23a'),cyan:C3('#7ae0ff'),brute:C3('#5a4a3a')};
@@ -2915,10 +2915,15 @@ function zExtra(k,BODY,HEAD,f,W){
 function zFlush(){if(window.MDL)MDL.zFlush();for(const [id,H] of BIG)if(H.mark!==houndFrame){OUT.remove(H.g);BIG.delete(id);}houndFrame++;for(const k in ZI){const m=ZI[k];m.count=m.userData.n;m.userData.n=0;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;}}
 function nearBase(p,r){const c=cellAt(p.x,p.z);if(c<0)return false;const i=c%O.GW,j=(c/O.GW)|0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const n=idx(i+di,j+dj);if(lotOf[n]===STUDIO_LOT){
   const cx=wx(i+di+.5),cz=wz(j+dj+.5);if(Math.abs(p.x-cx)<O.CELL/2+r+.15&&Math.abs(p.z-cz)<O.CELL/2+r+.15)return true;}}return false;}
+/* 사지: 매복·포위 무리 */
+function sajiTick(dt,A,pz,alive){if(!A||pz!==3||G.phase==='night'){G.sjT=Math.max(G.sjT??0,8);return;}G.sjT=(G.sjT??12)-dt;if(G.sjT>0||alive>(MOBILE?150:300))return;G.sjT=rnd(18,30);
+  const kinds=Math.random()<.5?['stalker','stalker','runner','runner','runner','brute']:['riot','riot','screamer','runner','runner','ampman','brute'];const a0=Math.random()*6.28,two=Math.random()<.6;let n=0;
+  for(const k of kinds){const a=a0+(two&&n%2?Math.PI:0)+rnd(-.5,.5),r=rnd(14,22),x=A.x+Math.cos(a)*r,z=A.z+Math.sin(a)*r;if(!walkable(x,z)||rbOf(x,z))continue;const zz=spawnAt(x,z,k,'p',3);if(zz){zz.haste=4;n++;}}
+  if(n){if(MP.role==='host')bcast({t:'qm',txt:'☠ 사지: 놈들이 포위해 온다!'});sysMsg('☠ 사지: 놈들이 '+(two?'양쪽에서 ':'')+'포위해 온다!');sfx.siren&&sfx.siren();}}
 function pickKind(z){const W=ZW[z];let tot=0;for(const k in W)tot+=W[k];let r=Math.random()*tot;for(const k in W){r-=W[k];if(r<=0)return k;}return 'walker';}
 function clearSpot(x,z){const n0=N;N=O;try{const R=.5;if(okAt(x,z,R))return [x,z];for(let r=.6;r<=8;r+=.6){const k=Math.max(6,Math.round(r*5));for(let a=0;a<k;a++){const t=a/k*6.2832,px=x+Math.cos(t)*r,pz=z+Math.sin(t)*r;if(okAt(px,pz,R))return [px,pz];}}const c=nearestWalk(Math.floor(gx(x)),Math.floor(gz(z)),25);return c>=0?[wx(c%O.GW+.5),wz(((c/O.GW)|0)+.5)]:[x,z];}finally{N=n0;}}
-function spawnAt(x,zz,kind,mode,zone,id){id=id||++MP.zid;if(!(mode==='camp'||mode==='int')){const q=clearSpot(x,zz);x=q[0];zz=q[1];}const T=ZT[kind],n=G.night,D=DIFF[MP.diff]||DIFF[0],hp=(60+n*12)*(1+zone*.35)*T.hp*D.hp;let pk=0;const pick=a=>a[Math.floor(hash(id*31+(pk++)*7)*a.length)];
-  const z={pos:new THREE.Vector3(x,0,zz),hp,max:hp,kind,mode,zone,speed:rnd(T.sp[0],T.sp[1]),id,dmg:Math.round(T.dmg*(1+zone*.25+n*.06)*D.dmg),cd:0,cd2:rnd(1,3),phase:rnd(0,6),stun:0,slow:0,burn:0,haste:0,dead:false,flash:0,face:0,rotY:rnd(0,6),sx:-999,sy:-999,att:0,
+function spawnAt(x,zz,kind,mode,zone,id){id=id||++MP.zid;if(!(mode==='camp'||mode==='int')){const q=clearSpot(x,zz);x=q[0];zz=q[1];}const T=ZT[kind],n=G.night,D=DIFF[MP.diff]||DIFF[0],hp=(60+n*12)*[1,1.35,1.75,3.2][zone|0]*T.hp*D.hp;let pk=0;const pick=a=>a[Math.floor(hash(id*31+(pk++)*7)*a.length)];
+  const z={pos:new THREE.Vector3(x,0,zz),hp,max:hp,kind,mode,zone,speed:rnd(T.sp[0],T.sp[1])*(zone===3?1.22:1),id,dmg:Math.round(T.dmg*([1,1.25,1.55,2.4][zone|0]+n*.06)*D.dmg),cd:0,cd2:rnd(1,3),phase:rnd(0,6),stun:0,slow:0,burn:0,haste:0,dead:false,flash:0,face:0,rotY:rnd(0,6),sx:-999,sy:-999,att:0,
     sc:T.sc.map(v=>v*rnd(.95,1.05)),cSk:pick(ZSKIN),cSh:pick(ZSHIRT),cPa:pick(ZPANTS),bx:.18,bz:0,by:0,hz:0,lL:0,lR:0,aL:-1.35,aR:-1.35,armor:T.armor?hp*T.armor:0};z.armorMax=z.armor;
   if(kind==='stalker'){z.cSk=ZC.dsk;z.cSh=ZC.dark;z.cPa=ZC.dark;}if(kind==='screamer')z.cSk=ZC.pale;if(kind==='spitter')z.cSk=ZC.gskin;if(kind==='conductor'){z.cSh=ZC.coat;z.cPa=ZC.coat;}if(kind==='boomer')z.cSk=ZC.bloat;
   if(kind==='ambu')ambInit(z);
@@ -4713,7 +4718,7 @@ function updHUD(){const isN=G.phase==='night'||G.phase==='dusk',s=Math.ceil(G.t)
   const w=weapon();{const T=setSkill(),el=document.querySelector('#slots .tslot');if(T&&el&&el.querySelector('.cd')){const c=cds[T.id]||0;el.querySelector('.cd').style.setProperty('--p',(c>0?Math.min(1,c/SETCD)*100:0)+'%');el.querySelector('.cdn').textContent=c>0?Math.ceil(c):'';}}
   document.querySelectorAll('#slots .slot.old').forEach((el,i)=>{const s=w?SKMAP[w.skills[i]]:null;const c=s?(cds[s.id]||0):0,mx=s?s.cd:1;el.querySelector('.cd').style.setProperty('--p',(c>0?Math.min(1,c/mx)*100:0)+'%');el.querySelector('.cdn').textContent=c>0?Math.ceil(c):'';});
 
-  if(!inside){const zn=zoneAt(player.pos.x,player.pos.z),Z=ZONES[zn];if(updHUD.z!==zn){if(updHUD.z!==undefined)banner(`${Z.n} — ${Z.info}`);updHUD.z=zn;$('zone').textContent='◆ '+Z.n;$('zone').style.color=Z.c;}}else{updHUD.z=undefined;$('zone').textContent='◆ 안전지대';$('zone').style.color='#8fe0c0';}
+  if(!inside){const zn=zoneAt(player.pos.x,player.pos.z),Z=ZONES[zn];if(updHUD.z!==zn){if(updHUD.z!==undefined){banner(`${Z.n} — ${Z.info}`);if(zn===3&&updHUD.z<3){sysMsg('☠ 사지에 들어왔다. 놈들이 훨씬 질기고 세다. 혼자라면 돌아가라.');sfx.siren&&sfx.siren();}}updHUD.z=zn;$('zone').textContent='◆ '+Z.n;$('zone').style.color=Z.c;}}else{updHUD.z=undefined;$('zone').textContent='◆ 안전지대';$('zone').style.color='#8fe0c0';}
   const sq=player.search;$('srch').style.display=sq?'block':'none';if(sq){$('srT').textContent=`${LOOT[sq.pl.type].n} 뒤지는 중…`;$('srB').style.width=Math.min(100,sq.t/sq.dur*100)+'%';}
   $('recall').style.display=player.recall>0?'block':'none';if(player.recall>0)$('rcT').textContent=Math.ceil(player.recall);}
 
@@ -4893,9 +4898,10 @@ function simWorld(dt,now){const TG=simTargets(),TGP=TG.slice(),entry=STUDIO.entr
     if(ph==='night'){if(alive<(MOBILE?170:420)){const b=!A||(nearHome&&Math.random()<.8)?'base':'p',n=Math.max(2,Math.round((4+Math.min(6,G.night+2))*(1-(G.nestCut||0))));for(let i=0;i<n;i++)go(b);if(Math.random()<.2+G.night*.03)for(let i=0;i<16;i++)go('base');}G.spawnT=Math.max(.15,.6-(G.night+2)*.05)/2;
       G.hordeT=(G.hordeT??25)-dt;if(G.hordeT<=0&&alive<(MOBILE?150:380)){G.hordeT=rnd(28,42);const k=Math.round(((MOBILE?25:50)+(G.night+3)*(MOBILE?4:8))*(1-(G.nestCut||0)));{const ns=ri(3,5),a0=Math.random()*6.28,sec=[];for(let q=0;q<ns;q++)sec.push(a0+q*6.2832/ns+rnd(-.3,.3));for(let i=0;i<k;i++)spawnZombie('base',null,sec[i%ns]);}MUS.hordeT=performance.now()+100000;if(MP.role==='host')bcast({t:'hd'});banner('⚠ 대규모 습격이 몰려온다!');setTimeout(()=>{sfxS('jet',null,null,.5,1,3000,'jet',6);setTimeout(()=>sfxS('brrt',null,null,.35,1,2500,'brrt',6),1500);},800);sysMsg('⚠ 대규모 습격! 합주실 입구를 지켜라');sfx.siren&&sfx.siren();}}
     else if(!A){G.spawnT=2;}
-    else if(ph==='dusk'){const q=phProg();if(alive<[8,16,24,32][pz]*(1.3+q*1.5)*cap)go(nearHome&&Math.random()<.25*q?'base':'p');G.spawnT=Math.max(.5,[3,2.4,2,1.6][pz]*(1-q*.6))/Math.min(2,cap);}
+    else if(ph==='dusk'){const q=phProg();if(alive<[8,16,24,60][pz]*(1.3+q*1.5)*cap){go(nearHome&&Math.random()<.25*q?'base':'p');if(pz===3)go('p');}G.spawnT=Math.max(.35,[3,2.4,2,1][pz]*(1-q*.6))/Math.min(2,cap);}
     else if(ph==='dawn'){if(alive<90*(1-phProg()))go(nearHome&&Math.random()<.3?'base':'p');G.spawnT=1.6;}
-    else{const mm=MOBILE?.75:1;if(alive<[18,30,42,56][pz]*cap*mm&&G.t>10){go('p');if(Math.random()<.45)go('p');}G.spawnT=[2.2,1.7,1.3,1][pz]/Math.min(2,cap);}}
+    else{const mm=MOBILE?.75:1;if(alive<[18,30,42,110][pz]*cap*mm&&G.t>10){go('p');if(Math.random()<.45)go('p');if(pz===3){go('p');if(Math.random()<.5)go('p');}}G.spawnT=[2.2,1.7,1.3,.45][pz]/Math.min(2,cap);}}
+  sajiTick(dt,A,pz,alive);
   const ZSM=zSpeedMul();
   const GRID=new Map(),key=(x,z)=>(Math.floor(x/1.2)+4096)*8192+Math.floor(z/1.2)+4096;
   for(const z of zombies){if(z.dead)continue;const k=key(z.pos.x,z.pos.z);let a=GRID.get(k);if(!a)GRID.set(k,a=[]);a.push(z);}
