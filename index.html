@@ -415,6 +415,19 @@ body.mobile .win *{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body.mobile #chat.typing #cbtns{display:flex;gap:6px;order:-1;margin:0 0 6px}
 body.mobile #chat.typing #cbtns button{flex:1;min-height:0;margin:0;padding:7px 0;font:700 13px 'Noto Sans KR';border-radius:8px;border:1px solid rgba(232,192,112,.6);background:rgba(14,17,11,.9);color:#e8c070}
 body.mobile #chat.typing #cSend{background:#e8c070;color:#14140c}
+
+#ipr{position:fixed;left:50%;bottom:250px;transform:translateX(-50%) translateY(6px);display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;background:rgba(12,14,10,.82);border:1px solid rgba(255,210,122,.55);border-radius:10px;z-index:41;font:700 13px 'Noto Sans KR',sans-serif;color:#f0e6cc;pointer-events:none;opacity:0;transition:opacity .15s,transform .15s;white-space:nowrap;text-shadow:0 1px 2px #000}
+#ipr.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#ipr .kc{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:#ffd27a;color:#141008;font:900 16px 'Black Han Sans',sans-serif;box-shadow:0 3px 0 #8a6a2a;text-shadow:none}
+#ipr .hv{color:#ffd27a}#ipr .hv.h{color:#7ae0ff}
+#ipr .tx{color:#e8dcc0;font-weight:500}
+#ipr .hring{width:14px;height:14px;border-radius:50%;border:2px solid #7ae0ff;border-right-color:transparent;animation:iprSpin 1s linear infinite}
+@keyframes iprSpin{to{transform:rotate(360deg)}}
+body.mobile #ipr{bottom:calc(116px + env(safe-area-inset-bottom));font-size:12px}
+#mbtR .mf.hold::after,#mbtR .mf.tap::after{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font:700 10px 'Noto Sans KR';color:#ffd27a;white-space:nowrap;text-shadow:0 1px 2px #000}
+#mbtR .mf.hold::after{content:'꾹';color:#7ae0ff}#mbtR .mf.tap::after{content:'탭'}
+#mbtR .mf.hold{border-color:#7ae0ff;box-shadow:0 0 12px rgba(122,224,255,.6);animation:mfPulse 1s ease-in-out infinite}#mbtR .mf.tap{border-color:#ffd27a;box-shadow:0 0 12px rgba(255,210,122,.6)}
+@keyframes mfPulse{50%{box-shadow:0 0 18px rgba(122,224,255,.95)}}
 </style>
 </head>
 <body>
@@ -1740,6 +1753,7 @@ if(MOBILE){document.body.classList.add('mobile');
   const key=(code,k)=>{dispatchEvent(new KeyboardEvent('keydown',{code,key:k||code.replace('Key','').toLowerCase()}));};
   document.querySelectorAll('[data-mk]').forEach(b=>{b.innerHTML+='<i class="c"></i>';b.addEventListener('pointerdown',e=>{e.preventDefault();ac();mAim();key('Key'+b.dataset.mk,b.dataset.mk.toLowerCase());});});
   document.querySelectorAll('[data-mk2]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();ac();const c=b.dataset.mk2;key(c,c==='Escape'?'Escape':undefined);}));
+  document.querySelectorAll('[data-mk2]').forEach(b=>['pointerup','pointercancel','pointerleave'].forEach(v=>b.addEventListener(v,()=>{const c=b.dataset.mk2;if(c in KEYS&&KEYS[c])dispatchEvent(new KeyboardEvent('keyup',{code:c}));})));
   $('mChat').addEventListener('pointerdown',e=>e.preventDefault());$('mChat').addEventListener('click',e=>{e.preventDefault();openChatM();});
   {const ab=$('mAtk'),dot=$('mAimDot');let st=null,pid=null;
   ab.addEventListener('pointerdown',e=>{e.preventDefault();ac();FIRE=true;pid=e.pointerId;st=lpt(e);MAIMD=null;try{ab.setPointerCapture(pid);}catch(_){}dot.style.transform='';ab.classList.add('drag');});
@@ -3829,10 +3843,13 @@ function rbTp(b,out){const p=player.pos;if(out){const o=b.out||b.lastOut||STUDIO
   player.dest=null;player.target=null;sfx.door&&sfx.door();for(const [,f] of FOLW){f.x=null;}}
 function rbNear(){if(!RB.ok||inside||inVan||player.dead||player.carried||player.mount)return null;const p=player.pos;for(const b of RBB){if(b.pad&&rbOf(p.x,p.z)===b&&Math.hypot(p.x-b.pad.x,p.z-b.pad.z)<1.8)return {b,k:'out'};if(b.door&&Math.hypot(p.x-b.door.x,p.z-b.door.z)<2.6)return {b,k:'in'};}return null;}
 function rbTick(dt){rbInit();if(!RB.ok)return;const t=performance.now()/1000;for(const b of RBB){if(b.glow)b.glow.material.opacity=.3+Math.sin(t*3+b.i)*.15;if(b.padM)b.padM.material.opacity=.45+Math.sin(t*4)*.25;}
-  const nr=rbNear();if(nr&&(!RB.hintT||t-RB.hintT>3)){RB.hintT=t;floatTxt(player.pos.clone().setY(3.2),nr.k==='in'?'F로 구조 건물 들어가기':'F로 밖으로 나가기','#7ae0ff');}
+  const nr=rbNear();if(nr)iPr(nr.k==='in'?'구조 건물 들어가기':'밖으로 나가기',false);if(nr&&(!RB.hintT||t-RB.hintT>3)){RB.hintT=t;floatTxt(player.pos.clone().setY(3.2),nr.k==='in'?'F로 구조 건물 들어가기':'F로 밖으로 나가기','#7ae0ff');}
   if(MP.role==='client')return;const TG=simTargets();
   for(const b of RBB){if(!b.out)continue;b.popT-=dt;if(!TG.some(T=>rbOf(T.x,T.z)===b)||b.popT>0)continue;b.popT=150;const zn=Math.max(1,zoneAt(b.out.x,b.out.z)),mul=1+zn*.35;
     for(const R of b.rooms){const k=Math.round((R.n==='거실'?ri(2,4):ri(1,3))*mul);for(let i=0;i<k;i++){const x=rnd(R.x0,R.x1),z=rnd(R.z0,R.z1);if(!walkable(x,z))continue;const zz=spawnAt(x,z,pickKind(zn),'p',zn);if(zz)zz.camp={x:R.cx,z:R.cz};}}}}
+let IPR={t:0,k:''};function iPr(txt,hold){const now=performance.now();IPR.t=now;IPR.hold=hold;const k=txt+'|'+hold;let e=$('ipr');if(!e){e=document.createElement('div');e.id='ipr';document.body.appendChild(e);}
+  if(IPR.k!==k){IPR.k=k;e.innerHTML=`<b class="kc">F</b><span class="hv${hold?' h':''}">${MOBILE?(hold?'버튼 꾹 누르기':'버튼 누르기'):(hold?'꾹 누르기':'누르기')}</span><span class="tx">${esc(txt)}</span>${hold?'<i class="hring"></i>':''}`;}e.classList.add('on');const mf=$('mF');if(mf){mf.classList.toggle('hold',!!hold);mf.classList.toggle('tap',!hold);}}
+function iPrTick(){if(performance.now()-IPR.t>180||NHOLD||RHOLD){const e=$('ipr');if(e&&e.classList.contains('on')){e.classList.remove('on');IPR.k='';}const mf=$('mF');if(mf){mf.classList.remove('hold');mf.classList.remove('tap');}}}
 function holdBar(v,txt){let b=$('holdbar');if(!b){b=document.createElement('div');b.id='holdbar';b.innerHTML='<span></span><i><b></b></i>';document.body.appendChild(b);}
   if(v==null){b.classList.remove('on');return;}b.classList.add('on');b.querySelector('span').textContent=txt||'';b.querySelector('b').style.width=Math.round(Math.min(1,v)*100)+'%';}
 
@@ -3903,12 +3920,12 @@ function qTick(dt){const t=performance.now()/1000;for(const [,o] of QFX){if(o.bo
     MDL.animSoldier(f.h,{mv,run:d>4,cr:0,aim:0,dirF:1,dirS:0,gun:null,rl:-1,fireT:9,swing:-1,swap:-1,T:t},dt);}
   const mc=myCarry();if(RHOLD&&(!KEYS.KeyF||mc)){RHOLD=null;holdBar(null);}rbTick(dt);
   if(!inside&&!player.dead&&!mc){for(const q of QST.list){if(q.st!=='go'||NQX.has(q.type)||Math.hypot(q.x-player.pos.x,q.z-player.pos.z)>=(q.type==='rescue'?2.9:2.4))continue;
-      if(q.type==='rescue'){if(KEYS.KeyF){RHOLD=RHOLD&&RHOLD.id===q.id?RHOLD:{id:q.id,t:0};RHOLD.t+=dt;holdBar(RHOLD.t/(2.5/rkB().farm),`${q.hide||'숨은 곳'}에서 ${q.item} 꺼내는 중…`);if(RHOLD.t>=2.5/rkB().farm){RHOLD=null;holdBar(null);qAct('pick',q.id);floatTxt(player.pos.clone().setY(3.2),'생존자 확보! 따라와요','#7ae0ff');}}else{if(RHOLD){RHOLD=null;holdBar(null);}if(!q.hint||t-q.hint>4){q.hint=t;floatTxt(player.pos.clone().setY(3.2),`${q.hide||''}에 누가 숨어 있다 · F를 꾹 눌러 구출`,'#7ae0ff');}}break;}
-      if(q.type==='op'&&q.kd!=='beacon')continue;if(!q.hint||t-q.hint>4){q.hint=t;floatTxt(player.pos.clone().setY(3.2),q.kd==='beacon'?'F로 신호기 켜기':`F로 ${q.type==='nest'?'연료통':q.item} 챙기기`,'#ffd27a');}break;}}
+      if(q.type==='rescue'){if(KEYS.KeyF){RHOLD=RHOLD&&RHOLD.id===q.id?RHOLD:{id:q.id,t:0};RHOLD.t+=dt;holdBar(RHOLD.t/(2.5/rkB().farm),`${q.hide||'숨은 곳'}에서 ${q.item} 꺼내는 중…`);if(RHOLD.t>=2.5/rkB().farm){RHOLD=null;holdBar(null);qAct('pick',q.id);floatTxt(player.pos.clone().setY(3.2),'생존자 확보! 따라와요','#7ae0ff');}}else{if(RHOLD){RHOLD=null;holdBar(null);}iPr(`${q.hide||'숨은 곳'}의 생존자 구출`,true);if(!q.hint||t-q.hint>4){q.hint=t;floatTxt(player.pos.clone().setY(3.2),`${q.hide||''}에 누가 숨어 있다 · F를 꾹 눌러 구출`,'#7ae0ff');}}break;}
+      if(q.type==='op'&&q.kd!=='beacon')continue;iPr(q.kd==='beacon'?'신호기 켜기':`${q.type==='nest'?'연료통':q.item} 챙기기`,false);if(!q.hint||t-q.hint>4){q.hint=t;floatTxt(player.pos.clone().setY(3.2),q.kd==='beacon'?'F로 신호기 켜기':`F로 ${q.type==='nest'?'연료통':q.item} 챙기기`,'#ffd27a');}break;}}
   if(mc&&!inside&&!player.dead){if(mc.type==='data'){const o=OPS[mc.dest];if(o&&Math.hypot(o.x-player.pos.x,o.z-player.pos.z)<5){qAct('del',mc.id);}}
     else if(mc.type==='rescue'&&mc.dest!=null){const o=OPS[mc.dest];if(o&&Math.hypot(o.x-player.pos.x,o.z-player.pos.z)<6)qAct('del',mc.id);}
     else if((mc.type==='rescue'||mc.type==='fetch'||mc.type==='miss')&&Math.hypot(STUDIO.entry.x-player.pos.x,STUDIO.entry.z-player.pos.z)<7){qAct('del',mc.id);}}
-  nqHost(dt);nqClient(dt);nqVis(dt);mercTick(dt);stTick(dt);heatTick(dt);ambTick(dt);farTick(dt);
+  nqHost(dt);nqClient(dt);nqVis(dt);mercTick(dt);stTick(dt);heatTick(dt);iPrTick();ambTick(dt);farTick(dt);
   msTick(dt);
   opTick(dt);evacTick(dt);G.qtT=(G.qtT||0)-dt;if(G.qtT<=0){G.qtT=.5;updQTrack();}}
 function qDest(q){if(q.type==='nest')return {x:q.nx,z:q.nz,n:'하메팀 둥지'};if(q.type==='miss'||q.type==='sci'||q.type==='truck')return {x:STUDIO.entry.x,z:STUDIO.entry.z,n:'합주실 입구'};if(q.type==='relay'||q.type==='drop')return {x:q.x,z:q.z,n:q.item};if(q.type==='data'||(q.type==='rescue'&&q.dest!=null)){const o=OPS[q.dest];return o?{x:o.x,z:o.z,n:o.n}:null;}if(q.type==='rescue'||q.type==='fetch')return {x:STUDIO.entry.x,z:STUDIO.entry.z,n:'합주실 입구'};if(q.type==='op')return {x:q.x,z:q.z,n:q.title};return {x:STUDIO.entry.x,z:STUDIO.entry.z,n:q.giver==='buck'?'버크 훌리':'서울촌놈'};}
@@ -4104,7 +4121,7 @@ function nqDropNow(){const n0=N;N=O;const sp=randSpot(50,200,QST.list,40);N=n0;i
 // 참가자 공통: F를 꾹 누르는 행동
 let NHOLD=null;
 function nqHold(key,need,txt,dt,done){if(!KEYS.KeyF){if(NHOLD&&NHOLD.key===key){NHOLD=null;holdBar(null);}return false;}if(!NHOLD||NHOLD.key!==key)NHOLD={key,t:0};NHOLD.t+=dt*rkB().farm;holdBar(NHOLD.t/need,txt);if(NHOLD.t>=need){NHOLD=null;holdBar(null);done();}return true;}
-function nqHint(q,txt){const t=performance.now()/1000;if(!q._h||t-q._h>4){q._h=t;floatTxt(player.pos.clone().setY(3.2),txt,'#ffd27a');}}
+function nqHint(q,txt){iPr(txt.replace(/^F를 꾹 눌러 |^F로 /,''),/꾹/.test(txt));const t=performance.now()/1000;if(!q._h||t-q._h>4){q._h=t;floatTxt(player.pos.clone().setY(3.2),txt,'#ffd27a');}}
 function nqClient(dt){if(inside||inVan||player.dead||state!=='play'){if(NHOLD){NHOLD=null;holdBar(null);}return;}const p=player.pos,now=performance.now();let act=false;const mc=myCarry();
   for(const q of QST.list){if(!NQT.has(q.type)||q.st==='open'||act)continue;if(q._w&&now-q._w<1500)continue;const go=()=>{q._w=now;};
     if(q.type==='truck'&&q.st==='go'&&q.bars){for(let i=0;i<q.bars.length;i++){const b=q.bars[i];if(b.ok||Math.hypot(b.x-p.x,b.z-p.z)>3.8)continue;act=true;if(!nqHold('bar'+q.id+'_'+i,3,'잔해 치우는 중…',dt,()=>{go();qAct('bar',q.id,i);floatTxt(p.clone().setY(3.2),'길이 뚫렸다!','#8fe07a');}))nqHint(q,'F를 꾹 눌러 잔해 치우기');break;}}
@@ -4219,7 +4236,7 @@ function mercTick(dt){if(state!=='play'||!window.MDL||!MDL.ok){return;}if(MERC.S
   for(const m of L)if(!MERC.some(r=>r.c===m.c)){const D=MERCD[m.c];if(!D)continue;const h=MDL.soldier(m.c,MERC_LOOK[m.c]||{}),gun=MDL.gun(D.gun);h.body.add(gun);scene.add(h.g);MERC.push({c:m.c,m,h,gun,x:null,z:null,face:0,cd:rnd(0,1),fT:9,hitT:0,calm:0,sk:rnd(2,5),t:0,mv:0});}
   const show=!inside&&!inVan,p=player.pos,now=performance.now();let saveNow=false;G.mercSv=(G.mercSv||0)-dt;if(G.mercSv<=0){G.mercSv=10;saveNow=MERC.length>0;}
   const fy=P&&P.g?P.g.rotation.y:0;
-  if(mercNear()){const t=performance.now()/1000;if(!G.hireH||t-G.hireH>4){G.hireH=t;floatTxt(player.pos.clone().setY(3.2),'F로 용병 고용 (인력사무소장)','#ffd27a');}}
+  if(mercNear()){iPr('용병 고용 (인력사무소장)',false);const t=performance.now()/1000;if(!G.hireH||t-G.hireH>4){G.hireH=t;floatTxt(player.pos.clone().setY(3.2),'F로 용병 고용 (인력사무소장)','#ffd27a');}}
   const HG=player.carried&&DR.riders.includes(myId())?drHang():null;
   MERC.slice().forEach((r,k)=>{const D=MERCD[r.c];r.h.g.visible=show;r.t+=dt;r.fT+=dt;if(!show){r.x=null;return;}
     if(HG){const o=drRiderOff(myId()),solo=!o[0]&&!o[1],b=solo?.8:Math.atan2(o[0],o[1]),a=solo?b+k*Math.PI:b+(k?.6:-.6),Rr=solo?2.2:3.2,sw=Math.sin(performance.now()/1000*1.7+k)*.5;r.x=HG.st.x+Math.sin(a)*Rr+sw;r.z=HG.st.z+Math.cos(a)*Rr;r.carried=1;r.aimT=0;r.h.g.position.set(r.x,HG.y-.3-k*.35,r.z);r.h.g.rotation.y+=dt*.4*(k?1:-1);MDL.animSoldier(r.h,{mv:0,run:0,cr:0,aim:0,dirF:1,dirS:0,gun:r.gun,rl:-1,fireT:9,swing:-1,swap:-1,T:r.t},dt);return;}
