@@ -390,7 +390,7 @@ body.mobile #chat.typing{display:flex!important;flex-direction:column;left:50%!i
 body.mobile #chat.typing #cin{order:-1;display:block!important;font-size:16px;margin:0 0 6px}
 body.mobile #chat.typing #clog{max-height:calc(32*var(--vh,1vh))!important}
 body.mobile #chat.typing #cmode{display:none}
-html.rot body.mobile #chat.typing{left:0!important;top:0!important;width:calc(100*var(--vh,1vh))!important;transform-origin:0 0;transform:translateY(calc(100*var(--vh,1vh))) rotate(-90deg)!important}
+html.rot body.mobile #chat.typing{left:0!important;top:0!important;bottom:auto!important;width:calc(100*var(--vh,1vh))!important;transform-origin:0 0!important;transform:translateY(calc(100*var(--vh,1vh))) rotate(-90deg)!important}
 html.rot body.mobile #chat.typing::before{content:'📱 폰을 세로로 들고 입력하세요';display:block;font:700 11px 'Noto Sans KR';color:#e8c070;margin-bottom:4px}
 body.mobile.mchat #mback{display:block;position:fixed;inset:0;z-index:43;background:rgba(0,0,0,.35)}
 body.mobile.mchat #mob{display:none!important}
@@ -411,6 +411,10 @@ body.mobile #qtrack :is(button,.btn){font-size:10px!important;padding:2px 6px!im
 #mbtR .atk.drag #mAimDot{opacity:1}
 html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
 body.mobile .win *{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#cbtns{display:none}
+body.mobile #chat.typing #cbtns{display:flex;gap:6px;order:-1;margin:0 0 6px}
+body.mobile #chat.typing #cbtns button{flex:1;min-height:0;margin:0;padding:7px 0;font:700 13px 'Noto Sans KR';border-radius:8px;border:1px solid rgba(232,192,112,.6);background:rgba(14,17,11,.9);color:#e8c070}
+body.mobile #chat.typing #cSend{background:#e8c070;color:#14140c}
 </style>
 </head>
 <body>
@@ -433,7 +437,7 @@ body.mobile .win *{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <div id="slots" class="pn"></div>
   <div id="kbtn">WASD 걷기 · Shift 달리기 · 좌클릭 사격 · R 재장전 · C 앉기 · 1~4 무기 · Q E 기술 · F 줍기·사용 · G 핀</div>
 </div>
-<div id="chat" class="ui pn"><button class="chclr" type="button" title="채팅 지우기" style="position:absolute;right:6px;top:4px;z-index:2;padding:1px 8px;font-size:11px;min-height:0;background:#151810;border:1px solid #3e4430;color:#c8ccb4">지우기</button><div id="clog"></div><input id="cin" maxlength="120" placeholder="메시지 입력 후 Enter · Esc 취소" autocomplete="off"><small id="cmode">무전기 · 연습 모드 (서버 연결 전에는 내 메시지만 보여요)</small></div>
+<div id="chat" class="ui pn"><button class="chclr" type="button" title="채팅 지우기" style="position:absolute;right:6px;top:4px;z-index:2;padding:1px 8px;font-size:11px;min-height:0;background:#151810;border:1px solid #3e4430;color:#c8ccb4">지우기</button><div id="clog"></div><input id="cin" maxlength="120" placeholder="메시지 입력 후 Enter · Esc 취소" autocomplete="off" enterkeyhint="send"><div id="cbtns"><button type="button" id="cSend">보내기</button><button type="button" id="cX">닫기</button></div><small id="cmode">무전기 · 연습 모드 (서버 연결 전에는 내 메시지만 보여요)</small></div>
 
 <div id="skw" class="ui pn win"><button class="x" data-close="skw" aria-label="닫기">×</button><h2 id="skT">스킬 도감</h2><p class="s">직업마다 Q와 E 두 가지 기술이 있어요. 기술은 재사용 시간이 지나면 다시 쓸 수 있어요.</p><div class="tabs" id="skTabs"></div><div id="sklist"></div></div>
 <div id="inv" class="ui pn win"><button class="x" data-close="inv" aria-label="닫기">×</button><h2>인벤토리</h2><p class="s">누르거나 몸에 끌어 놓으면 사용 · 끌어서 자리 옮기기(끄는 중 R로 돌리기) · 가방 밖으로 끌어내면 바닥에 내려놓기</p>
@@ -1704,12 +1708,12 @@ let MHT=0;function mobHud(){const now=performance.now();const L=S&&S.ld,w=curW()
 if(MOBILE){let unread=0;const lg=$('clog'),ml=$('mlog'),ub=$('mUnread');
   const sync=add=>{const L=[...lg.children].slice(-3);ml.innerHTML='';L.forEach((c,k)=>{const d=document.createElement('div');d.textContent=c.textContent;d.style.color=getComputedStyle(c).color;if(add&&k===L.length-1)d.className='new';ml.appendChild(d);});};
   new MutationObserver(()=>{sync(true);if($('chat').classList.contains('typing'))return;unread++;ub.textContent=unread>9?'9+':unread;ub.classList.add('on');}).observe(lg,{childList:true});
-  ml.addEventListener('pointerdown',e=>{e.preventDefault();$('mChat').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));});
+  ml.addEventListener('pointerdown',e=>e.preventDefault());ml.addEventListener('click',e=>{e.preventDefault();openChatM();});
   $('mChat').addEventListener('pointerdown',()=>{unread=0;ub.classList.remove('on');lg.scrollTop=1e9;});
   sync(false);}
 function mWinOpen(){return !!document.querySelector('.win.on')||$('dlg').classList.contains('on')||!$('imenu').classList.contains('hide');}
 function mWinSync(){if(!MOBILE)return;document.body.classList.toggle('mwin',state==='play'&&mWinOpen());document.body.classList.toggle('mchat',$('chat').classList.contains('typing'));}
-function mCloseAll(){const ci=$('cin');if(document.activeElement===ci){ci.blur();}$('chat').classList.remove('typing');if(mWinOpen())dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape'}));setTimeout(mWinSync,30);}
+function mCloseAll(){const ci=$('cin');if(document.activeElement===ci){ci.blur();}$('chat').classList.remove('typing');ci.style.display='';if(mWinOpen())dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape'}));setTimeout(mWinSync,30);}
 if(MOBILE){setInterval(mWinSync,100);['mback','mwX'].forEach(id=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();mCloseAll();}));
   $('cin').addEventListener('blur',()=>setTimeout(mWinSync,30));}
 if(MOBILE){let sc=null,last=null,mv=0,zs=1;
@@ -1718,6 +1722,9 @@ if(MOBILE){let sc=null,last=null,mv=0,zs=1;
   document.addEventListener('touchmove',e=>{if(!sc)return;const p=lpt(e.touches[0]),dx=p.x-last.x,dy=p.y-last.y;last=p;mv+=Math.abs(dx)+Math.abs(dy);sc.scrollTop-=dy/zs;sc.scrollLeft-=dx/zs;if(e.cancelable)e.preventDefault();},{passive:false,capture:true});
   document.addEventListener('touchend',()=>{if(sc&&mv>8){const k=ev=>{ev.stopPropagation();ev.preventDefault();};document.addEventListener('click',k,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',k,{capture:true}),350);}sc=null;},{capture:true});}
 if(MOBILE&&window.visualViewport){const vv=visualViewport,ch=$('chat');const fix=()=>{if(!ch.classList.contains('typing')){ch.style.removeProperty('margin-top');ch.style.removeProperty('margin-left');return;}scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;const off=vv.offsetTop||0;if(ROT)ch.style.setProperty('margin-left',off+'px');else ch.style.setProperty('margin-top',off+'px');};vv.addEventListener('resize',fix);vv.addEventListener('scroll',fix);$('cin').addEventListener('focus',()=>{setTimeout(fix,50);setTimeout(fix,350);});$('cin').addEventListener('blur',()=>setTimeout(fix,50));}
+function openChatM(){const ch=$('chat'),ci=$('cin');ch.classList.add('typing');ci.style.display='block';ci.placeholder='여기를 눌러 메시지 입력';try{ci.focus({preventScroll:true});}catch(_){ci.focus();}const u=$('mUnread');if(u){u.classList.remove('on');u.textContent='';}$('clog').scrollTop=1e9;mWinSync();}
+function closeChatM(){const ch=$('chat'),ci=$('cin');if(document.activeElement===ci)ci.blur();ch.classList.remove('typing');ci.style.display='';mWinSync();}
+if(MOBILE){$('cSend').addEventListener('pointerdown',e=>e.preventDefault());$('cSend').addEventListener('click',e=>{e.preventDefault();const ci=$('cin');if(ci.value.trim())sendChat(ci.value);ci.value='';closeChatM();});$('cX').addEventListener('click',e=>{e.preventDefault();closeChatM();});}
 function fitOv(){if(!MOBILE)return;const aw=LWW()-6,ah=LHH()-6;document.querySelectorAll('.ov:not(.hide)').forEach(o=>{const p=[...o.children].filter(e=>e.classList.contains('pn')).pop();if(!p)return;p.style.zoom=1;const w=p.offsetWidth,h=p.offsetHeight;if(!w||!h)return;const z=Math.max(.5,Math.min(1,aw/w,ah/h));p.style.zoom=z.toFixed(3);});}
 if(MOBILE){setInterval(()=>{if(state!=='play'||document.querySelector('.ov:not(.hide) .pn'))fitOv();},400);addEventListener('resize',()=>setTimeout(fitOv,60));}
 if(MOBILE){document.body.classList.add('mobile');
@@ -1728,7 +1735,7 @@ if(MOBILE){document.body.classList.add('mobile');
   const key=(code,k)=>{dispatchEvent(new KeyboardEvent('keydown',{code,key:k||code.replace('Key','').toLowerCase()}));};
   document.querySelectorAll('[data-mk]').forEach(b=>{b.innerHTML+='<i class="c"></i>';b.addEventListener('pointerdown',e=>{e.preventDefault();ac();mAim();key('Key'+b.dataset.mk,b.dataset.mk.toLowerCase());});});
   document.querySelectorAll('[data-mk2]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();ac();const c=b.dataset.mk2;key(c,c==='Escape'?'Escape':undefined);}));
-  $('mChat').addEventListener('pointerdown',e=>{e.preventDefault();$('chat').classList.add('typing');setTimeout(()=>$('cin').focus(),30);});$('cin').addEventListener('blur',()=>$('chat').classList.remove('typing'));
+  $('mChat').addEventListener('pointerdown',e=>e.preventDefault());$('mChat').addEventListener('click',e=>{e.preventDefault();openChatM();});
   {const ab=$('mAtk'),dot=$('mAimDot');let st=null,pid=null;
   ab.addEventListener('pointerdown',e=>{e.preventDefault();ac();FIRE=true;pid=e.pointerId;st=lpt(e);MAIMD=null;try{ab.setPointerCapture(pid);}catch(_){}dot.style.transform='';ab.classList.add('drag');});
   ab.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!st)return;const q=lpt(e);let dx=q.x-st.x,dy=q.y-st.y;const l=Math.hypot(dx,dy);if(l>14){const wx=(dx+dy)/Math.SQRT2,wz=(-dx+dy)/Math.SQRT2;MAIMD=Math.atan2(wz,wx);}const k=l>34?34/l:1;dot.style.transform=`translate(${dx*k}px,${dy*k}px)`;});
@@ -1752,7 +1759,7 @@ glc.addEventListener('contextmenu',e=>e.preventDefault());
 glc.addEventListener('wheel',e=>{e.preventDefault();VIEW=clamp(VIEW+Math.sign(e.deltaY)*2,10,52);updateCam();},{passive:false});
 const cin=$('cin');
 addEventListener('keydown',e=>{if(state!=='play')return;if(!$('pause').classList.contains('hide')){if(e.key==='Escape')openPause(false);return;}
-  if(document.activeElement===cin){if(e.key==='Enter'){sendChat(cin.value);cin.value='';cin.blur();cin.style.display='none';}else if(e.key==='Escape'){cin.value='';cin.blur();cin.style.display='none';}return;}
+  if(document.activeElement===cin){if(e.key==='Enter'){sendChat(cin.value);cin.value='';cin.blur();cin.style.display='none';if(MOBILE)closeChatM();}else if(e.key==='Escape'){cin.value='';cin.blur();cin.style.display='none';}return;}
   if(e.key==='Enter'){e.preventDefault();cin.style.display='block';cin.focus();return;}
   if(e.code==='KeyF')KEYS.KeyF=true;
   if(e.code==='KeyF'&&state==='play'&&mercNear()){openHire();return;}
