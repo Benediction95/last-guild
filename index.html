@@ -547,7 +547,7 @@ body.mobile #exhud{top:auto;bottom:calc(150px + env(safe-area-inset-bottom));fon
 <div id="lobby" class="ov hide"><div class="gbook" data-g></div><div class="pn wide" style="max-width:1040px;flex:0 1 1040px">
   <h1 style="font-size:34px">작전 본부 · 무전 채널</h1><p id="lobLine" style="margin:0 0 6px"></p>
   <div class="lob"><div class="lcol"><h3>진행 중인 작전</h3><div id="rooms"></div>
-      <div class="row"><button id="lJoin" disabled>합류</button><button id="lMake" class="sec">작전 만들기</button><button id="lRef" class="sec">새로고침</button></div></div>
+      <div class="row"><button id="lPub" style="background:#3a8ad8;color:#fff">🌐 공개 서버 입장 (최대 30명)</button><button id="lJoin" disabled>합류</button><button id="lMake" class="sec">작전 만들기</button><button id="lRef" class="sec">새로고침</button></div></div>
     <div class="lcol"><h3>길드 채팅 <button class="sec chclr" type="button" style="float:right;padding:2px 10px;min-height:0;font-size:12px">채팅 지우기</button></h3><div id="lchat"></div><input id="lcin" maxlength="120" placeholder="메시지 입력 후 Enter" autocomplete="off"></div></div>
   <div class="bdh"><h3>📌 길드 게시판</h3><button id="bdNew">✏ 포스트잇 쓰기</button><button id="bdRef" class="sec">새로고침</button></div>
   <div id="board"></div>
@@ -3329,10 +3329,10 @@ function showLobby(){state='menu';setTimeout(loadBoard,0);$('lobby').classList.r
 let ROOMS=[];
 async function loadRooms(){if(!NET.sb)return;const r=await NET.sb.from('rooms').select('*').gt('heartbeat_at',new Date(Date.now()-30000).toISOString()).order('created_at',{ascending:false}).limit(60);
   if(r.error){$('rooms').innerHTML=`<div class="empty">목록을 불러오지 못했어요: ${esc(r.error.message)}</div>`;return;}ROOMS=r.data||[];renderRooms();}
-function renderRooms(){const box=$('rooms');if(!ROOMS.length){box.innerHTML='<div class="empty">진행 중인 작전이 없어요. 작전 만들기로 첫 작전을 열어보세요</div>';$('lJoin').disabled=true;return;}
-  box.innerHTML='<div class="rm hd"><span>작전 이름</span><span>기기</span><span>지휘관</span><span>대원</span><span>위험 등급</span></div>'+ROOMS.map(r=>{const D=DIFF[r.difficulty]||DIFF[0];return `<div class="rm ${MP.sel===r.id?'sel':''}" data-id="${r.id}"><b>${r.has_pw?'🔒 ':''}${esc(r.name)}</b><span style="color:${r.device==='mobile'?'#7fd6ff':'#cfc4a8'}">${r.device==='mobile'?'📱 모바일':'🖥 PC'}</span><span>${esc(r.host_name||'')}</span><span>${r.players}/${r.max_players}</span><span style="color:${D.c}">${D.n}</span></div>`;}).join('');
+function renderRooms(){ROOMS.sort((a,b)=>(b.name===PUBN)-(a.name===PUBN));{const pr=ROOMS.find(r=>r.name===PUBN);const b=$('lPub');if(b)b.textContent=pr?`🌐 공개 서버 입장 (${pr.players}/${pr.max_players}명)`:'🌐 공개 서버 열기 (최대 30명)';}const box=$('rooms');if(!ROOMS.length){box.innerHTML='<div class="empty">진행 중인 작전이 없어요. 작전 만들기로 첫 작전을 열어보세요</div>';$('lJoin').disabled=true;return;}
+  box.innerHTML='<div class="rm hd"><span>작전 이름</span><span>기기</span><span>지휘관</span><span>대원</span><span>위험 등급</span></div>'+ROOMS.map(r=>{const D=DIFF[r.difficulty]||DIFF[0];return `<div class="rm ${MP.sel===r.id?'sel':''}" data-id="${r.id}"><b style="${r.name===PUBN?'color:#7fc4ff':''}">${r.has_pw?'🔒 ':''}${esc(r.name)}${r.name===PUBN?' <small style="color:#7fc4ff">공식</small>':''}</b><span style="color:${r.device==='mobile'?'#7fd6ff':'#cfc4a8'}">${r.device==='mobile'?'📱 모바일':'🖥 PC'}</span><span>${esc(r.host_name||'')}</span><span>${r.players}/${r.max_players}</span><span style="color:${D.c}">${D.n}</span></div>`;}).join('');
   box.querySelectorAll('.rm[data-id]').forEach(el=>{el.onclick=()=>{MP.sel=el.dataset.id;renderRooms();};el.ondblclick=()=>{MP.sel=el.dataset.id;tryJoin();};});$('lJoin').disabled=!ROOMS.some(r=>r.id===MP.sel);}
-$('lRef').onclick=loadRooms;$('lJoin').onclick=()=>tryJoin();$('lBack').onclick=()=>{clearInterval(roomTimer);$('lobby').classList.add('hide');showChars();};
+$('lRef').onclick=loadRooms;$('lPub').onclick=pubJoin;$('lJoin').onclick=()=>tryJoin();$('lBack').onclick=()=>{clearInterval(roomTimer);$('lobby').classList.add('hide');showChars();};
 $('lcin').addEventListener('keydown',e=>{if(e.key==='Enter'){sendChat($('lcin').value);$('lcin').value='';}});
 let MK={mode:'room',diff:0};
 function openMake(mode){MK={mode,diff:0};$('mkT').textContent=mode==='solo'?'단독 작전':'작전 만들기';$('mkOk').textContent=mode==='solo'?'투입':'만들기';['mkNameW','mkPwW','mkMaxW'].forEach(i=>$(i).style.display=mode==='solo'?'none':'');
@@ -3345,6 +3345,14 @@ $('mkOk').onclick=async()=>{if(MK.mode==='solo'){$('mkroom').classList.add('hide
   if(r.error){$('mkErr').textContent=r.error.code==='23505'?'같은 이름의 게임이 이미 열려 있어요':'만들기 실패: '+r.error.message;return;}
   $('mkroom').classList.add('hide');enterGame({role:'host',room:{id:r.data,name,max_players:mx,difficulty:MK.diff,host_id:NET.uid},diff:MK.diff});};
 let pwRoom=null;
+/* ---- 공개 서버: 이름이 정해진 공식 방 (암호 없음, 최대 30명). 열려 있으면 들어가고, 없으면 내가 열어요 ---- */
+const PUBN='🌐 공개 서버 · 낙성대';
+async function pubJoin(){if(!NET.sb)return;const b=$('lPub');b.disabled=true;try{await loadRooms();let pr=ROOMS.find(r=>r.name===PUBN);
+  if(!pr){const r=await NET.sb.rpc('create_room',{p_name:PUBN,p_pw:'',p_max:30,p_diff:0,p_host_name:MYNAME});
+    if(!r.error){enterGame({role:'host',room:{id:r.data,name:PUBN,max_players:30,difficulty:0,host_id:NET.uid},diff:0});return;}
+    if(r.error.code!=='23505'){$('lobLine').innerHTML=`<span style="color:var(--red)">공개 서버를 열지 못했어요: ${esc(r.error.message)}</span>`;return;}
+    await loadRooms();pr=ROOMS.find(r=>r.name===PUBN);if(!pr){$('lobLine').innerHTML='<span style="color:var(--red)">공개 서버가 막 열리는 중이에요. 잠시 뒤 다시 눌러 주세요</span>';return;}}
+  MP.sel=pr.id;renderRooms();await tryJoin('');}finally{b.disabled=false;}}
 async function tryJoin(pw){const room=ROOMS.find(r=>r.id===MP.sel);if(!room)return;if(room.has_pw&&pw===undefined){pwRoom=room;$('pwRoom').textContent=room.name;$('pwIn').value='';$('pwErr').textContent='';$('pwbox').classList.remove('hide');$('pwIn').focus();return;}
   const r=await NET.sb.rpc('check_room',{p_room:room.id,p_pw:pw||''});const v=r.data;const msg={gone:'이미 닫힌 게임이에요',full:'인원이 가득 찼어요',pw:'비밀번호가 틀렸어요',auth:'로그인이 필요해요'}[v];
   if(r.error||v!=='ok'){const m=r.error?r.error.message:msg;if(!$('pwbox').classList.contains('hide'))$('pwErr').textContent=m;else{$('lobLine').innerHTML=`<span style="color:var(--red)">${esc(m)}</span>`;}loadRooms();return;}
