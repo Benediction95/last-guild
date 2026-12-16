@@ -4540,7 +4540,9 @@ function mercTick(dt){if(state!=='play'||!window.MDL||!MDL.ok){return;}if(MERC.S
   for(let i=MERC.length-1;i>=0;i--)if(!L.some(m=>m.c===MERC[i].c)){scene.remove(MERC[i].h.g);MERC.splice(i,1);}
   for(const m of L)if(!MERC.some(r=>r.c===m.c)){const D=MERCD[m.c];if(!D)continue;const h=MDL.soldier(m.c,MERC_LOOK[m.c]||{}),gun=MDL.gun(D.gun);h.body.add(gun);scene.add(h.g);MERC.push({c:m.c,m,h,gun,x:null,z:null,face:0,cd:rnd(0,1),fT:9,hitT:0,calm:0,sk:rnd(2,5),t:0,mv:0});}
   const show=!inside&&!inVan,p=player.pos,now=performance.now();let saveNow=false;G.mercSv=(G.mercSv||0)-dt;if(G.mercSv<=0){G.mercSv=10;saveNow=MERC.length>0;}
-  const fy=P&&P.g?P.g.rotation.y:0;
+  // 용병 자리: 내가 바라보는 방향이 아니라 '걸어가는 방향' 기준. 제자리에서 돌아보거나 조준만 할 때는 자리를 안 바꿔요
+  {const lp=MERC.lp||(MERC.lp={x:p.x,z:p.z,hd:P&&P.g?P.g.rotation.y:0});const mx=p.x-lp.x,mz=p.z-lp.z,ml=Math.hypot(mx,mz);if(ml>.6){MERC.lp.hd=Math.atan2(mx,mz);lp.x=p.x;lp.z=p.z;MERC.mvT=.6;}else MERC.mvT=(MERC.mvT||0)-dt;}
+  const fy=MERC.lp.hd,still=MERC.mvT<=0;
   if(mercNear()){iPr('용병 고용 (인력사무소장)',false);const t=performance.now()/1000;if(!G.hireH||t-G.hireH>4){G.hireH=t;floatTxt(player.pos.clone().setY(3.2),'F로 용병 고용 (인력사무소장)','#ffd27a');}}
   const HG=player.carried&&DR.riders.includes(myId())?drHang():null;
   MERC.slice().forEach((r,k)=>{const D=MERCD[r.c];r.h.g.visible=show;r.t+=dt;r.fT+=dt;if(!show){r.x=null;return;}
@@ -4551,7 +4553,7 @@ function mercTick(dt){if(state!=='play'||!window.MDL||!MDL.ok){return;}if(MERC.S
     // 표적
     r.cd-=dt;r.sk-=dt;let tg=null,td=D.rng;{for(const z of zombies){if(z.dead||z.by<-.3)continue;const d=Math.hypot(z.pos.x-r.x,z.pos.z-r.z);if(d<td){const n0=N;N=O;const ok=d<3||los(r.x,r.z,z.pos.x,z.pos.z);N=n0;if(ok){td=d;tg=z;}}}}
     const dp=Math.hypot(ox-r.x,oz-r.z),far=Math.hypot(p.x-r.x,p.z-r.z);r.mv=0;
-    if(dp>1.2&&(!tg||far>12)){const n0=N;N=O;let tx=ox,tz=oz;if(!los(r.x,r.z,ox,oz)){const s=typeof FP!=='undefined'&&FP?stepDir(FP,r.x,r.z):null;if(s){tx=s[0];tz=s[1];}}
+    if(dp>(still&&far<7?99:1.2)&&(!tg||far>12)){const n0=N;N=O;let tx=ox,tz=oz;if(!los(r.x,r.z,ox,oz)){const s=typeof FP!=='undefined'&&FP?stepDir(FP,r.x,r.z):null;if(s){tx=s[0];tz=s[1];}}
       const dx=tx-r.x,dz=tz-r.z,l=Math.hypot(dx,dz)||1,MCR=CROUCH&&!player.dead&&far<14,sp=Math.min(l,D.sp*rkB().mSpd*(MCR?.7:far>8?1.5:1)*dt),pos={x:r.x,z:r.z};moveEnt(pos,dx/l*sp,dz/l*sp,.3);r.x=pos.x;r.z=pos.z;N=n0;r.face=Math.atan2(dx,dz);r.mv=1;}
     if(tg){r.face=Math.atan2(tg.pos.x-r.x,tg.pos.z-r.z);r.aimT=1.5;
       if(r.cd<=0){r.cd=D.cd*rnd(.9,1.1);r.fT=0;const ang=Math.atan2(tg.pos.z-r.z,tg.pos.x-r.x),mul=(1+(G.night||0)*.12),mx=r.x+Math.cos(ang)*.8,mz=r.z+Math.sin(ang)*.8;
