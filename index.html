@@ -702,6 +702,7 @@ const idx=(i,j)=>j*N.GW+i;
 const gx=x=>x/N.CELL+N.SX,gz=z=>z/N.CELL+N.SY,wx=i=>(i-N.SX)*N.CELL,wz=j=>(j-N.SY)*N.CELL;
 function occluded(p){if(!cellH||!CAM_DIR)return false;for(const y0 of[.3,1.1,1.9])for(const sx of[-.35,0,.35]){const bx=p.x+sx*.7,bz=p.z-sx*.7;for(let t=.6;t<34;t+=.5){const qx=bx+CAM_DIR.x*t,qy=y0+CAM_DIR.y*t,qz=bz+CAM_DIR.z*t;if(qy>40)break;const c=cellAt(qx,qz);if(c>=0&&cellH[c]>qy)return true;}}return false;}
 function cellAt(x,z){const i=Math.floor(gx(x)),j=Math.floor(gz(z));if(i<0||j<0||i>=N.GW||j>=N.GH)return -1;return j*N.GW+i;}
+function bulPass(x,z){if(!EX.ok||!exIn(x)||N!==O)return false;const c=cellAt(x,z);return c>=0&&cls[c]===6&&cellH[c]>0&&cellH[c]<=2;}
 function walkable(x,z){const c=cellAt(x,z);return c>=0&&N.walk[c]===1;}
 async function loadMap(){
   const res=await fetch('map.json');const total=+res.headers.get('Content-Length')||0;const rd=res.body.getReader();let got=0,chunks=[];
@@ -2565,7 +2566,7 @@ function shTick(dt,moving){const p=player.pos;SH.moving=moving;SH.faceAim=!insid
 function bulletsTick(dt){let n=0;const n0=N;N=O;
   for(let i=BUL.length-1;i>=0;i--){const b=BUL[i];const step=Math.min(b.left,b.spd*dt);const ox=b.x,oz=b.z;let dead=false;
     // 벽
-    const k=Math.ceil(step/.5);let nx=ox,nz2=oz;for(let s=1;s<=k;s++){const tx=ox+b.dx*step*s/k,tz=oz+b.dz*step*s/k;if(!walkable(tx,tz)){dead=true;fx('hit',nx,nz2,{size:.25,y:.8,cap:.25});break;}nx=tx;nz2=tz;}
+    const k=Math.ceil(step/.5);let nx=ox,nz2=oz;for(let s=1;s<=k;s++){const tx=ox+b.dx*step*s/k,tz=oz+b.dz*step*s/k;if(!walkable(tx,tz)&&!bulPass(tx,tz)){dead=true;fx('hit',nx,nz2,{size:.25,y:.8,cap:.25});break;}nx=tx;nz2=tz;}
     // 하메팀
     if(b.mine){let bestT=1e9,bz=null;for(const z of zombies){if(z.dead||(b.hit&&b.hit.has(z)))continue;const r=(ZT[z.kind].wb||z.siege)?1.4:ZT[z.kind].elite?.85:.6;const fx0=z.pos.x-ox,fz0=z.pos.z-oz,L=Math.hypot(nx-ox,nz2-oz)||.001,ux=(nx-ox)/L,uz=(nz2-oz)/L,tt=fx0*ux+fz0*uz;if(tt<-.2||tt>L+.2)continue;const ex=fx0-ux*tt,ez=fz0-uz*tt;if(ex*ex+ez*ez<r*r&&tt<bestT){bestT=tt;bz=z;}}
       if(bz){let mk=SH.mark.has(bz)?1.3:1;if(SH.assT===bz){mk*=5;SH.assT=null;floatTxt(bz.pos,'암살!','#ff6a4a');}if(SH.exAmmo>0)sBoom(bz.pos.x,bz.pos.z,2.5,b.dmg*.5,{mod:''});hurt(bz,b.dmg*mk,{basic:true,hitfx:false,ax:player.pos.x,az:player.pos.z});fx('hit',bz.pos.x,bz.pos.z,{size:.35,y:.9,cap:.3});SH.combat=20;
@@ -3703,7 +3704,7 @@ function wbTick(dt){if(G.wbPh!==G.phase){G.wbPh=G.phase;if(G.phase==='day'){G.wb
   if(G.wb&&G.wb.id!=null){const z=zombies.find(q=>q.id===G.wb.id);if(!z){G.wb=null;return;}if(z.dead)return;G.wb.x=z.pos.x;G.wb.z=z.pos.z;G.wb.left=wbLeft();
     if(G.phase==='night'||G.phase==='dawn'){z.dead=true;z.deadT=9;const m={t:'wb',ev:'gone',k:G.wb.k};if(MP.role==='host')bcast(m);onWB(m);}}}
 function bossAI(z,dt,now,TG){const T0=ZT[z.kind],H=z.home||(z.home={x:z.pos.x,z:z.pos.z});let T=null,dp=1e9;const cdReady=z.cd2<=0;
-  const SE=STUDIO.entry;for(const q of TG){const d=Math.hypot(q.x-z.pos.x,q.z-z.pos.z);if(d<26&&Math.hypot(q.x-H.x,q.z-H.z)<50&&Math.hypot(q.x-SE.x,q.z-SE.z)>45&&d<dp){dp=d;T=q;}}
+  const SE=STUDIO.entry;const isEx=z.mode==='ex';for(const q of TG){const d=Math.hypot(q.x-z.pos.x,q.z-z.pos.z);if(isEx?(d<22&&d<dp):(d<26&&Math.hypot(q.x-H.x,q.z-H.z)<50&&Math.hypot(q.x-SE.x,q.z-SE.z)>45&&d<dp)){dp=d;T=q;}}
   let t=null,moving=true,k=z.kind;
   if(T){const tp=T;t=[tp.x,tp.z];
     if(z.cd2<=0){
@@ -3722,6 +3723,7 @@ function bossAI(z,dt,now,TG){const T0=ZT[z.kind],H=z.home||(z.home={x:z.pos.x,z:
     z.fightT=(z.fightT||0)+dt;if(!z.enr&&(z.fightT>100||z.hp<z.max*.3)){z.enr=1;z.speed*=1.3;z.dmg=Math.round(z.dmg*1.35);const nm=T0.n;banner(`☠ ${nm} 격노!`);sysMsg(`☠ [${nm}]가 격노했다! 공격이 훨씬 거세진다`);if(MP.role==='host')bcast({t:'qm',txt:`☠ [${nm}]가 격노했다!`});wring(z.pos.x,z.pos.z,10,'#ff3a2a',.8);camShake=.3;}
     if(dp<(T0.reach||3)){moving=false;if(z.cd<=0){hitTarget(T,z.dmg);z.cd=z.enr?.8:1.1;z.att=.4;}}
     else if(!(dp<8&&los(z.pos.x,z.pos.z,tp.x,tp.z))){const st=stepDir(T.F,z.pos.x,z.pos.z);if(st)t=st;}}
+  else if(isEx&&EXF){const st=exStep(z);if(st)t=st;else{moving=false;t=null;}}
   else{if(z.hp<z.max){z.hp=Math.min(z.max,z.hp+z.max*.04*dt);}z.fightT=Math.max(0,(z.fightT||0)-dt*2);if(z.enr&&z.hp>=z.max*.95&&z.fightT<=0){z.enr=0;z.speed/=1.3;z.dmg=Math.round(z.dmg/1.35);}z.wpT=(z.wpT||0)+dt;if(!z.wp||Math.hypot(z.wp.x-z.pos.x,z.wp.z-z.pos.z)<2.5||z.wpT>22){z.wpT=0;for(let i=0;i<24;i++){const a=rnd(0,6.28),r=rnd(12,32),x=z.pos.x+Math.cos(a)*r,zz=z.pos.z+Math.sin(a)*r;if(walkable(x,zz)&&!(RB.minX!=null&&x>RB.minX)&&Math.hypot(x-SE.x,zz-SE.z)>60&&los(z.pos.x,z.pos.z,x,zz)){z.wp={x,z:zz};break;}}if(!z.wp)z.wp={x:H.x,z:H.z};}
     H.x=z.pos.x;H.z=z.pos.z;t=[z.wp.x,z.wp.z];}
   if(t){const dx=t[0]-z.pos.x,dz=t[1]-z.pos.z,d=Math.hypot(dx,dz)||1;z.face=Math.atan2(dx,dz);if(moving){const sp=Math.min(d,z.speed*(z.slow>0?.5:1)*dt);moveEnt(z.pos,dx/d*sp,dz/d*sp,.6);z.phase+=dt*z.speed*3;}}
@@ -4462,7 +4464,7 @@ function exResShow(R,mySc){const o=$('exres');if(!o)return;if(!R){R={pool:mySc,e
 const EXSOLP=[[28.5,200],[33,201],[37,200.5],[42,200.5],[46,201],[51,200]];
 function exSolReset(){for(const o of EX.sol){o.hp=o.max;}}
 function exSolBuild(){if(EX.sol.length||!EX.ok)return;const looks=[{outfit:'#5a6440',hat:'cls'},{outfit:'#6a6e72',hat:'cls'},{outfit:'#5a6440',hat:'cls',mask:'black'},{outfit:'#6a6e72',hat:'cls'},{outfit:'#5a6440',hat:'cls'},{outfit:'#6a6e72',hat:'cls',mask:'black'}],cl=['bass','guitar','keys','bass','guitar','keys'],gk=['lmg','dmr','smg','gpmg','dmr','smg'];
-  EXSOLP.forEach(([u,v],i)=>{const [x,z]=exW(u,v);const h=MDL.soldier(cl[i],looks[i]),gun=MDL.gun(gk[i]);h.body.add(gun);h.g.position.set(x,0,z);EX.g.add(h.g);EX.sol.push({i,x,z,h,gun,hp:1400,max:1400,cd:Math.random(),fT:9,yaw:0,dmg:gk[i]==='dmr'?95:gk[i]==='smg'?26:34,rate:gk[i]==='dmr'?1.1:gk[i]==='smg'?.16:.13,rng:gk[i]==='dmr'?42:30});});}
+  EXSOLP.forEach(([u,v],i)=>{const [x,z]=exW(u,v);const h=MDL.soldier(cl[i],looks[i]),gun=MDL.gun(gk[i]);h.body.add(gun);h.g.position.set(x,0,z);EX.g.add(h.g);EX.sol.push({i,x,z,h,gun,hp:800,max:800,cd:Math.random(),fT:9,yaw:0,dmg:gk[i]==='dmr'?50:gk[i]==='smg'?9:12,rate:gk[i]==='dmr'?2:gk[i]==='smg'?.32:.32,rng:gk[i]==='dmr'?32:24});});}
 function exSolTargets(){if(EX.st!=='fight'&&EX.st!=='extract')return [];const L=[];for(const o of EX.sol)if(o.hp>0)L.push({id:'xs:'+o.i,x:o.x,z:o.z,F:EXF,det:14,c:'merc',xs:o.i,r:1.6});return L;}
 function exSolHit(i,d){const o=EX.sol[i];if(!o||o.hp<=0)return;o.hp-=d*.75;if(Math.random()<.4)bleed(o.x,1.1,o.z,4,Math.random()-.5,Math.random()-.5);if(o.hp<=0){exSay(`💀 아군 병사가 쓰러졌다! (남은 병사 ${EX.sol.filter(s=>s.hp>0).length})`);exPush();}}
 const _xsv=new THREE.Vector3();
